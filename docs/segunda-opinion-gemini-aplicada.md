@@ -149,3 +149,38 @@ no se tocó el DNS, no se instaló nada junto a Windows, no se
 borró ningún frente y no se declaró probado en hardware lo que
 solo está probado en simulación. Eso no es lentitud: es la
 corrección principal de la segunda opinión.
+
+## Adenda PDF — 2026-12-16
+
+Lucas subió el PDF *Segunda Opinión Técnica y Estratégica —
+Chase y ChaseOS* (6 páginas, 203.049 bytes, SHA-256
+`f5814003ba016da256083de691b73d92399728b75130d726bed42090d5d5157b`).
+Es la misma segunda opinión ya adjudicada arriba, en formato
+documento; no se duplica la aplicación. Su sección libre aporta
+tres deltas que quedan aceptados:
+
+1. **Privacidad y retención de datos de campo.** Si Chase registra
+   costos, jornales o datos de fincas de terceros, cada
+   despliegue define dónde se guardan, cuánto se conservan, cómo
+   se respaldan y cómo se borran, en lenguaje simple y antes de
+   recogerlos. Datos de terceros nunca salen del equipo sin
+   autorización expresa del dueño del dato; la USB con esos
+   datos se trata como llave física. `REVISION_LEGAL` si se
+   procesan datos personales de terceros de forma habitual.
+2. **Degradación ante caídas externas.** Si Hugging Face,
+   OpenRouter, GitHub u otro proveedor cambia rutas, políticas o
+   cae, Chase falla con mensaje claro en español, conserva las
+   herramientas locales deterministas y no inventa resultados.
+   Ningún proveedor externo es dependencia dura del núcleo.
+3. **Tabla hechos/supuestos/desconocidos por release.** Cada
+   release y cada reporte de avance separa hechos probados,
+   supuestos razonables y desconocidos, con la etiqueta de
+   evidencia de arriba. Lo desconocido declarado no es debilidad:
+   es el freno contra el autoengaño que la segunda opinión
+   señala.
+
+Puntuación del PDF (base): precisión 70, utilidad 75,
+originalidad 80, exhaustividad 77; tras las dos rondas de
+mejora que este documento ya aplica: 83, 85, 82 y 85. Se
+registra como opinión externa adjudicada, no como medición
+propia.
