@@ -21,6 +21,8 @@ dentro del arranque.
 
 La visión completa —dos caminos (Alpine hoy, Rust nativo mañana), edición liviana solo terminal y edición desktop, PCs viejos como primera frontera y monetización después del proyecto sólido— está en [docs/vision.md](docs/vision.md). La vitrina pública con instaladores y repos es [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) (fuente en `site/`).
 
+Chase como proveedor y gestionador de modelos locales —viabilidad frente a Ollama, diseño por etapas y por qué hoy es módulo y no repo nuevo— está en [docs/chase-proveedor-modelos-locales.md](docs/chase-proveedor-modelos-locales.md).
+
 ## Cómo funciona
 
 - Alpine Linux diskless mínimo corre en RAM desde la USB.
