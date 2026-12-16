@@ -1,0 +1,18 @@
+[package]
+name = "chaseos-kernel"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "ChaseOS from-scratch Rust kernel seed (UEFI x86_64, no_std, zero external crates)"
+license = "MIT"
+
+# Zero external crates on purpose: the kernel seed must build offline
+# from a stock stable toolchain plus the x86_64-unknown-uefi target.
+[dependencies]
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

@@ -49,6 +49,16 @@ sh tests/test-usb-os.sh
 
 Preparar la USB y arrancar: [docs/guia-usb.md](docs/guia-usb.md).
 
+## Vía nativa: sistema operativo desde cero en Rust
+
+La ruta Alpine de arriba es el producto que funciona hoy y queda
+intacta. En paralelo comenzó la vía nativa: `kernel-rust/` es la
+semilla de un núcleo Rust `no_std` UEFI x86_64, cero crates externos,
+que arranca sin sistema operativo debajo, reporta el mapa de memoria
+real y se verifica en QEMU/OVMF con marcador serial. Etapa 1 de una
+hoja de ruta por etapas; todavía no corre al agente. Detalle:
+[docs/kernel-rust.md](docs/kernel-rust.md).
+
 ## Límites honestos
 
 - Hoy x86_64 (Intel/AMD). ARM, Raspberry Pi y Apple Silicon fuera.

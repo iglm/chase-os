@@ -48,6 +48,16 @@ sh tests/test-usb-os.sh
 
 USB preparation and boot: [docs/usb-guide.en.md](docs/usb-guide.en.md).
 
+## Native track: from-scratch operating system in Rust
+
+The Alpine route above is the product that works today and stays
+untouched. In parallel, the native track has begun: `kernel-rust/`
+is the seed of a `no_std` UEFI x86_64 Rust kernel, zero external
+crates, booting with no operating system underneath, reporting the
+real memory map and verified in QEMU/OVMF by a serial marker. Stage
+1 of a staged roadmap; it does not run the agent yet. Details:
+[docs/kernel-rust.en.md](docs/kernel-rust.en.md).
+
 ## Honest limits
 
 - x86_64 (Intel/AMD) today. ARM, Raspberry Pi and Apple Silicon out.

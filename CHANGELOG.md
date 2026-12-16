@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar — 2026-12-16
+
+- Vía nativa: nace `kernel-rust/`, semilla de sistema operativo desde cero en Rust (`no_std`, UEFI x86_64, cero crates externos), consola UEFI + serial, mapa de memoria real, prueba QEMU/OVMF con marcador. La ruta Alpine queda intacta como producto vigente.
+
 ## 0.1.0 — 2026-12-16
 
 - Nace ChaseOS como repo hermanito de Chase: capa USB mini sistema operativo separada del agente.

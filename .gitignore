@@ -6,3 +6,7 @@ cerebro/
 ChaseUSB/
 .env
 *.env
+
+# Rust kernel build artifacts
+kernel-rust/target/
+kernel-rust/esp/

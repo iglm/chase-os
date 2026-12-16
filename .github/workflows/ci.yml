@@ -8,6 +8,21 @@ jobs:
       - name: Shell syntax
         run: |
           sh -n scripts/build-overlay.sh tests/test-usb-os.sh
+          sh -n scripts/build-kernel-rust.sh scripts/test-kernel-rust-qemu.sh
           sh -n rootfs/usr/local/bin/chase-usb-init rootfs/usr/local/bin/chase-usb-console rootfs/etc/local.d/chase-usb.start
       - name: USB OS simulation tests
         run: sh tests/test-usb-os.sh
+  kernel-rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust stable + UEFI target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-uefi
+      - name: Build kernel seed
+        run: sh scripts/build-kernel-rust.sh
+      - name: Install QEMU + OVMF
+        run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
+      - name: Boot kernel seed in QEMU/OVMF
+        run: sh scripts/test-kernel-rust-qemu.sh
