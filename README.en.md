@@ -43,7 +43,7 @@ operating-system logic inside the agent or agent logic inside boot.
 |---|---|---|
 | **Chase** | [`iglm/chase`](https://github.com/iglm/chase) | The agent: router, memory, tools, models, channels, brakes |
 | **ChaseOS** | `iglm/chase-os` (this repo) | USB boot: diskless Alpine, console, networking, persistence, mode |
-| **Rust kernel** | [`kernel-rust/`](kernel-rust/) | From-scratch native track, stage 1 verified in QEMU |
+| **Rust kernel** | [`kernel-rust/`](kernel-rust/) | From-scratch native track, stage 2 interactive terminal verified in QEMU |
 | **Showcase** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) ([`site/`](site/)) | Installers, repos and public presentation |
 
 ---
@@ -113,7 +113,7 @@ Full detail: [docs/architecture.en.md](docs/architecture.en.md).
 
 | | **ChaseOS on Alpine (today)** | **Native Rust ChaseOS (tomorrow)** |
 |---|---|---|
-| Honest status | Current product: diskless Alpine on USB + Chase on console/desktop | Stage 1 verified in QEMU/OVMF: `no_std` UEFI kernel, console and real memory map |
+| Honest status | Current product: diskless Alpine on USB + Chase on console/desktop | Stage 2 verified in QEMU/OVMF: terminal-only system, `chase>` prompt with real commands, real memory map |
 | Base | Minimal Alpine Linux in RAM + apkovl overlay | From-scratch kernel in [`kernel-rust/`](kernel-rust/), zero external crates |
 | Agent | Chase (Go) really running | Does not run the agent yet |
 | Persistence | `CHASEDATA` / `ChaseUSB/` | Once disk and user space are verified |
@@ -166,7 +166,7 @@ contents without hardware. USB preparation and boot:
 | The USB stick holds keys in `config/chase.env` | Treat it as a key: encrypted backup and rotation if lost |
 | Real-hardware proof per machine still pending | Boot a concrete USB stick and confirm networking, console and persistence after reboot; the layer is tested without hardware by [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
 | No release of its own in this repo | The overlay is downloaded from [Chase releases](https://github.com/iglm/chase/releases/latest) |
-| Rust kernel at stage 1 | Boots and reports memory in QEMU; does not run the agent yet and promises no dates |
+| Rust kernel at stage 2 | Interactive terminal verified in QEMU by typing commands over serial; still lives on boot services, does not run the agent yet and promises no dates |
 
 ---
 
