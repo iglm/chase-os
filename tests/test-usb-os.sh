@@ -21,4 +21,16 @@ sh "$ROOT/scripts/build-overlay.sh" "$TMP/fake-chase" "$TMP/chaseusb.apkovl.tar.
 tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './usr/local/bin/chase$'
 tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './etc/inittab$'
 tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './etc/runlevels/default/local$'
+# Live installer: plan-only by default, Windows-aware, space-gated.
+printf 'sda 500G disk\nsda2 400G part ntfs\n' > "$TMP/lsblk.txt"
+printf '32' > "$TMP/free.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'LISTO PARA INSTALAR JUNTO A WINDOWS'
+printf '0' > "$TMP/free.txt"
+if CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" junto >/dev/null; then echo "junto sin espacio debio fallar" >&2; exit 1; fi
+"$ROOT/rootfs/usr/local/bin/chase-install" probar | grep -q 'PROBAR SIN INSTALAR'
+"$ROOT/rootfs/usr/local/bin/chase-install" todo | grep -q 'BORRA todo el disco'
+if "$ROOT/rootfs/usr/local/bin/chase-install" ejecutar todo 2>/dev/null; then echo "ejecutar sin activacion debio bloquear" >&2; exit 1; fi
+tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './usr/local/bin/chase-install$'
 echo "usb-os tests ok"

@@ -1,0 +1,141 @@
+#!/bin/sh
+# ChaseOS live installer (guided, Spanish-first, safe by default).
+# Live mode never touches the internal disk. Installing is a separate,
+# explicit choice: alongside Windows (dual boot) or whole disk.
+# Default action is a verified PLAN. Destructive execution is locked
+# behind root + explicit env + typed phrase + tool checks, and the
+# alongside-Windows path additionally requires real unallocated space:
+# this installer never shrinks a Windows/NTFS partition by itself.
+set -eu
+
+MIN_GB=${CHASE_INSTALL_MIN_GB:-16}
+# Injectable probes make the logic testable without hardware.
+LSBLK_FILE=${CHASE_INSTALL_LSBLK_FILE:-}
+FREE_FILE=${CHASE_INSTALL_FREE_FILE:-}
+
+probe_lsblk() {
+  if [ -n "$LSBLK_FILE" ]; then cat "$LSBLK_FILE";
+  elif command -v lsblk >/dev/null 2>&1; then lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINT 2>/dev/null || true;
+  else echo "(lsblk no disponible)"; fi
+}
+
+has_windows() {
+  # NTFS partition or a Microsoft EFI boot entry means Windows lives here.
+  probe_lsblk | grep -qi 'ntfs' && return 0
+  [ -d /sys/firmware/efi ] && ls /boot/efi/EFI/Microsoft >/dev/null 2>&1 && return 0
+  return 1
+}
+
+free_gb() {
+  if [ -n "$FREE_FILE" ] && [ -f "$FREE_FILE" ]; then tr -dc '0-9' < "$FREE_FILE"; echo; return 0; fi
+  echo 0
+}
+
+plan_probar() {
+  cat <<'EOF'
+PROBAR SIN INSTALAR (modo live)
+- ChaseOS ya esta corriendo desde la USB, en RAM.
+- El disco interno y Windows no se tocan.
+- Tu cerebro y configuracion viven en la USB (CHASEDATA/ChaseUSB).
+- Cuando quieras instalar, escribe: chase-install
+EOF
+}
+
+plan_junto() {
+  echo "INSTALAR AL LADITO DE WINDOWS (arranque dual)"
+  if has_windows; then echo "- Windows detectado en este equipo: se conserva intacto."
+  else echo "- No se detecto Windows; si no hay Windows, usa la opcion de todo el disco."; fi
+  fg=$(free_gb)
+  echo "- Espacio libre sin asignar detectado: ${fg} GB (minimo ${MIN_GB} GB)."
+  cat <<EOF
+- ChaseOS se instala SOLO en espacio libre sin asignar, nunca
+  encogiendo la particion de Windows por su cuenta.
+- Si no hay espacio libre: en Windows, Administracion de discos ->
+  Reducir volumen (deja al menos ${MIN_GB} GB sin asignar), reinicia
+  Windows una vez, y vuelve a arrancar ChaseOS desde la USB.
+- Antes: respaldo de tus archivos y, si usas BitLocker, ten a mano
+  tu clave de recuperacion. ChaseOS no la pide ni la guarda.
+- Se reutiliza la particion EFI existente y se agrega una entrada
+  "ChaseOS" al menu de arranque; Windows sigue siendo opcion.
+- Al terminar retiras la USB y el PC pregunta: Windows o ChaseOS.
+EOF
+  if [ "$fg" -lt "$MIN_GB" ] 2>/dev/null; then
+    echo "ESTADO: NO LISTO - falta espacio libre sin asignar."
+    return 3
+  fi
+  echo "ESTADO: LISTO PARA INSTALAR JUNTO A WINDOWS."
+}
+
+plan_todo() {
+  cat <<EOF
+INSTALAR TOMANDO TODO EL DISCO
+- ATENCION: esto BORRA todo el disco elegido, incluido Windows
+  y todos los archivos que no tengan respaldo.
+- Es la opcion para PCs viejos dedicados a ChaseOS.
+- Antes: respaldo verificado fuera de este equipo.
+- Se crea particion EFI + sistema ChaseOS (Alpine hoy; la via
+  Rust nativa madura por etapas sin cambiar esta experiencia).
+ESTADO: REQUIERE CONFIRMACION ESCRITA EXPLICITA.
+EOF
+}
+
+detectar() {
+  echo "Discos y particiones detectados:"
+  probe_lsblk
+  if has_windows; then echo "Windows: detectado"; else echo "Windows: no detectado"; fi
+  echo "Espacio libre sin asignar: $(free_gb) GB"
+  if [ -d /sys/firmware/efi ]; then echo "Arranque: UEFI"; else echo "Arranque: BIOS/legado o no detectado"; fi
+}
+
+ejecutar() {
+  modo=$1
+  if [ "${CHASE_INSTALL_EJECUTAR:-}" != "SI" ]; then
+    echo "Ejecucion bloqueada: primero revisa el plan. La instalacion real exige CHASE_INSTALL_EJECUTAR=SI y confirmacion escrita." >&2
+    return 4
+  fi
+  [ "$(id -u)" = 0 ] || { echo "Se requiere root." >&2; return 4; }
+  case "$modo" in
+    junto)
+      plan_junto >/dev/null || { echo "No listo: falta espacio libre sin asignar." >&2; return 3; }
+      echo "La escritura junto a Windows queda bloqueada hasta su prueba en hardware real con respaldo; el plan de arriba es el contrato verificado." >&2
+      return 5 ;;
+    todo)
+      printf 'Escribe BORRAR TODO EL DISCO para continuar: '
+      read -r frase
+      [ "$frase" = "BORRAR TODO EL DISCO" ] || { echo "Cancelado." >&2; return 4; }
+      command -v setup-disk >/dev/null 2>&1 || { echo "setup-disk de Alpine no disponible en esta imagen." >&2; return 5; }
+      echo "Ejecuta setup-disk eligiendo el disco destino y modo sys; ChaseOS no adivina el disco por ti."
+      exec setup-disk -m sys ;;
+    *) echo "Modo no ejecutable: $modo" >&2; return 2 ;;
+  esac
+}
+
+menu() {
+  cat <<'EOF'
+ChaseOS - ¿que quieres hacer?
+  1) Probar sin instalar (seguir en vivo desde la USB)
+  2) Instalar al ladito de Windows (arranque dual)
+  3) Instalar tomando todo el disco (borra Windows)
+  4) Ver discos detectados
+  5) Salir
+EOF
+  printf 'Elige 1-5: '
+  read -r op
+  case "$op" in
+    1) plan_probar ;;
+    2) plan_junto || true ;;
+    3) plan_todo ;;
+    4) detectar ;;
+    *) echo "Sin cambios. Sigues en modo live." ;;
+  esac
+}
+
+case "${1:-menu}" in
+  menu) menu ;;
+  probar|--probar) plan_probar ;;
+  junto|--junto) plan_junto ;;
+  todo|--todo) plan_todo ;;
+  detectar|--detectar) detectar ;;
+  ejecutar) ejecutar "${2:-}" ;;
+  *) echo "Uso: chase-install [menu|probar|junto|todo|detectar|ejecutar junto|ejecutar todo]" >&2; exit 2 ;;
+esac

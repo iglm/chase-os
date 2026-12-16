@@ -82,3 +82,10 @@ If ChaseOS helps you, you can support the work of Lucas Mateo Tabares Franco:
 - USDT (BEP20): `0x21a82b85832c9bd69f09481ade36322aff25d125`
 - BTC: `16QGQmpUQBnkSLtwcQQk8oYvLP9Er6EJQT`
 - TRX (Tron/TRC20, minimum >0,99 TRX): `TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv`
+
+## Live and guided installer
+
+Try without installing from USB, install alongside Windows (dual
+boot), or take the whole disk: `chase-install` detects, shows the
+plan, and never shrinks the Windows partition by itself. Detail:
+[docs/live-and-installer.en.md](docs/live-and-installer.en.md).

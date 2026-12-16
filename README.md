@@ -82,3 +82,10 @@ Si ChaseOS te sirve, puedes apoyar el trabajo de Lucas Mateo Tabares Franco:
 - USDT (BEP20): `0x21a82b85832c9bd69f09481ade36322aff25d125`
 - BTC: `16QGQmpUQBnkSLtwcQQk8oYvLP9Er6EJQT`
 - TRX (Tron/TRC20, mínimo >0,99 TRX): `TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv`
+
+## Live e instalador guiado
+
+Probar sin instalar desde la USB, instalar al ladito de Windows
+(arranque dual) o tomar todo el disco: `chase-install` detecta,
+muestra el plan y nunca encoge la partición de Windows por su
+cuenta. Detalle: [docs/live-e-instalador.md](docs/live-e-instalador.md).
