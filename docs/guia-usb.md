@@ -114,7 +114,7 @@ equipo y confirmar red, consola y persistencia tras reiniciar.
 No necesitas una clave API para usar ChaseOS. En el primer arranque,
 Chase mira la RAM del PC donde conectaste la USB y te ofrece, en
 lenguaje simple, descargar el mejor modelo local probado para ese
-equipo (2 GB → Qwen2.5 0.5B, 4 GB → 1.5B, 8 GB+ → 3B) para trabajar
+equipo (2 GB → Qwen2.5 0.5B, 4 GB → 1.5B, 8 GB+ → 1.5B (3B excluido: licencia no comercial)) para trabajar
 sin internet y sin costo por uso, o pegar tu clave API si la tienes.
 El modelo y la configuración quedan guardados en la USB
 (`CHASEDATA`/`ChaseUSB`), así que el siguiente PC ya arranca listo.

@@ -113,6 +113,6 @@ confirming networking, console and persistence after reboot.
 No API key is required. On first boot Chase checks the RAM of the
 PC the USB is plugged into and offers, in plain language, to
 download the best tested local model for that machine (2 GB →
-Qwen2.5 0.5B, 4 GB → 1.5B, 8 GB+ → 3B) to work offline at no
+Qwen2.5 0.5B, 4 GB → 1.5B, 8 GB+ → 1.5B (3B excluded: non-commercial license)) to work offline at no
 per-use cost, or to paste your API key if you have one. Model and
 config stay on the USB. See `chase modelo-local` in `iglm/chase`.
