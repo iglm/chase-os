@@ -149,3 +149,37 @@ was not touched, nothing was installed beside Windows, no front
 was deleted, and nothing proven only in simulation was declared
 proven on hardware. That is not slowness: it is the second
 opinion's main correction.
+
+## PDF addendum — 2026-12-16
+
+Lucas uploaded the PDF *Segunda Opinión Técnica y Estratégica —
+Chase y ChaseOS* (6 pages, 203,049 bytes, SHA-256
+`f5814003ba016da256083de691b73d92399728b75130d726bed42090d5d5157b`).
+It is the same second opinion already adjudicated above, in
+document form; the application is not duplicated. Its free
+section adds three deltas, accepted here:
+
+1. **Field-data privacy and retention.** If Chase records costs,
+   day-labor, or third-party farm data, each deployment defines
+   where data is stored, how long it is kept, how it is backed
+   up, and how it is deleted, in plain language and before
+   collecting it. Third-party data never leaves the machine
+   without the data owner's express authorization; a USB holding
+   such data is treated as a physical key. `LEGAL_REVIEW` if
+   third-party personal data is processed routinely.
+2. **Degradation when external services fail.** If Hugging Face,
+   OpenRouter, GitHub, or another provider changes routes or
+   policies or goes down, Chase fails with a clear Spanish
+   message, keeps deterministic local tools working, and does not
+   invent results. No external provider is a hard dependency of
+   the core.
+3. **Facts/assumptions/unknowns table per release.** Every
+   release and progress report separates proven facts, reasonable
+   assumptions, and unknowns, using the evidence labels above.
+   Declared unknowns are not weakness: they are the brake against
+   the self-deception the second opinion warns about.
+
+PDF scores (base): precision 70, usefulness 75, originality 80,
+completeness 77; after the two improvement rounds this document
+already applies: 83, 85, 82, and 85. Recorded as adjudicated
+external opinion, not as our own measurement.
