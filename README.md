@@ -25,6 +25,8 @@ El mapa canónico de interconexiones entre Chase, ChaseOS, GemBridge y demás he
 
 Chase como proveedor y gestionador de modelos locales —viabilidad frente a Ollama, diseño por etapas y por qué hoy es módulo y no repo nuevo— está en [docs/chase-proveedor-modelos-locales.md](docs/chase-proveedor-modelos-locales.md).
 
+La segunda opinión de Gemini ya aplicada —foco 30/90 días, niveles de evidencia, puertas de seguridad y criterios de pausa del kernel Rust— está en [docs/segunda-opinion-gemini-aplicada.md](docs/segunda-opinion-gemini-aplicada.md).
+
 ## Cómo funciona
 
 - Alpine Linux diskless mínimo corre en RAM desde la USB.
