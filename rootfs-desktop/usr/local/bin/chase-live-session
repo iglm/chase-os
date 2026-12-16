@@ -1,0 +1,20 @@
+#!/bin/sh
+# ChaseOS live tty1 entrypoint: desktop (default) or terminal, chosen in
+# the boot menu via chaseos.mode=desktop|terminal on the kernel cmdline.
+# Live mode never touches the internal disk. If X fails or the desktop
+# session ends, fall back to the Chase console instead of a dead screen.
+# Autor: Lucas Mateo Tabares Franco - MIT
+mode=desktop
+for arg in $(cat /proc/cmdline 2>/dev/null); do
+  case "$arg" in
+    chaseos.mode=terminal) mode=terminal ;;
+    chaseos.mode=desktop) mode=desktop ;;
+  esac
+done
+if [ "$mode" = desktop ] && command -v startx >/dev/null 2>&1; then
+  echo "ChaseOS live: escritorio liviano (Openbox). Consola de rescate en tty2 (Ctrl+Alt+F2)."
+  startx /usr/local/bin/chase-desktop-session -- :0 vt1 -nolisten tcp
+  echo "El escritorio termino o fallo; pasando a la consola Chase."
+  sleep 3
+fi
+exec /usr/local/bin/chase-usb-console

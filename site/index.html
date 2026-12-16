@@ -4,57 +4,176 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chase — el agente liviano · ChaseOS, sistema operativo agéntico</title>
-<meta name="description" content="Chase es el agente personal liviano de Lucas Mateo Tabares Franco: herramientas locales primero e IA extremadamente eficiente. ChaseOS lo lleva a una USB como mini sistema operativo agéntico, sobre Alpine hoy y nativo en Rust mañana.">
+<meta name="description" content="Chase es el agente personal liviano de Lucas Mateo Tabares Franco: herramientas locales primero, IA extremadamente eficiente, modelo local propio sin Ollama, desktop, Telegram, WhatsApp, USB portable y ChaseOS sobre Alpine y núcleo Rust. Open source MIT, para equipos humildes y de alta gama.">
 <link rel="canonical" href="https://chase.lucasmateo.cloud/">
 <meta property="og:title" content="Chase · ChaseOS">
-<meta property="og:description" content="Un agente liviano que habita tu computador. Una USB que despierta PCs viejos como máquinas agénticas.">
+<meta property="og:description" content="Un agente liviano que habita tu computador: un solo binario, manos locales a 0 tokens y modelo solo cuando hace falta. Una USB que despierta PCs viejos como máquinas agénticas.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chase.lucasmateo.cloud/">
 <meta property="og:image" content="https://raw.githubusercontent.com/iglm/chase/main/docs/assets/hero-chase.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chase","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, Linux, macOS, Android","author":{"@type":"Person","name":"Lucas Mateo Tabares Franco"},"license":"https://opensource.org/licenses/MIT","url":"https://chase.lucasmateo.cloud/","downloadUrl":"https://github.com/iglm/chase/releases"}</script>
 <style>
-:root{--bg:#0b0f0a;--panel:#131a11;--panel2:#182114;--ink:#eef5e6;--muted:#b9c7ab;--lime:#b6f09c;--lime2:#7ed957;--line:#2a3a24;--radius:18px}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#22351b 0,var(--bg) 55%);color:var(--ink);line-height:1.6}
-a{color:var(--lime)}header{position:sticky;top:0;backdrop-filter:blur(10px);background:rgba(11,15,10,.82);border-bottom:1px solid var(--line);z-index:5}
-nav{max-width:1120px;margin:auto;display:flex;gap:1.2rem;align-items:center;padding:.8rem 1.2rem;flex-wrap:wrap}nav b{font-size:1.15rem}nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--lime)}nav .sp{flex:1}
-main{max-width:1120px;margin:auto;padding:0 1.2rem 4rem}.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:2.2rem;align-items:center;padding:3.2rem 0 2rem}
-h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.08;margin:.4rem 0}h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:2.8rem 0 .8rem}h3{margin:.2rem 0 .5rem}
+:root{--bg:#0b0f0a;--panel:#131a11;--panel2:#1a2614;--ink:#f2f7ea;--muted:#c6d6b4;--lime:#b6f09c;--lime2:#7ed957;--line:#33482a;--radius:18px;--mono:ui-monospace,"SF Mono",Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#243a1c 0,var(--bg) 55%);color:var(--ink);line-height:1.65}
+a{color:var(--lime)}a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--lime2);outline-offset:2px}
+header{position:sticky;top:0;backdrop-filter:blur(10px);background:rgba(11,15,10,.88);border-bottom:1px solid var(--line);z-index:5}
+nav{max-width:1120px;margin:auto;display:flex;gap:1.1rem;align-items:center;padding:.8rem 1.2rem;flex-wrap:wrap}
+nav b{font-size:1.15rem}nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--lime)}nav .sp{flex:1}
+main{max-width:1120px;margin:auto;padding:0 1.2rem 4rem}
+section{scroll-margin-top:80px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:2.2rem;align-items:center;padding:3.2rem 0 1.6rem}
+h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.08;margin:.5rem 0}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:3rem 0 .7rem;line-height:1.2}
+h3{margin:.2rem 0 .5rem;font-size:1.08rem}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.15rem .8rem;color:var(--lime);font-size:.9rem}
-.lead{font-size:1.18rem;color:var(--muted)}.hero img{width:100%;border-radius:var(--radius);border:1px solid var(--line)}
-.btns{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}.btn{display:inline-block;padding:.75rem 1.3rem;border-radius:12px;text-decoration:none;font-weight:650;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
-.btn.primary{background:var(--lime2);color:#0c1408;border-color:var(--lime2)}.btn:hover{filter:brightness(1.1)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
-.card p{color:var(--muted)}table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-th,td{text-align:left;padding:.8rem 1rem;border-bottom:1px solid var(--line)}th{color:var(--lime)}tr:last-child td{border-bottom:0}
-code{background:#0a1207;border:1px solid var(--line);border-radius:8px;padding:.1rem .45rem;word-break:break-all}.note{border-left:4px solid var(--lime2);background:var(--panel);padding:1rem 1.2rem;border-radius:0 var(--radius) var(--radius) 0;color:var(--muted)}
+.lead{font-size:1.18rem;color:var(--muted)}
+.hero img,figure img{width:100%;border-radius:var(--radius);border:1px solid var(--line);display:block}
+figure{margin:1.2rem 0}figcaption{color:var(--muted);font-size:.94rem;margin-top:.45rem}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
+.btn{display:inline-block;padding:.75rem 1.3rem;border-radius:12px;text-decoration:none;font-weight:650;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+.btn.primary{background:var(--lime2);color:#0c1408;border-color:var(--lime2)}.btn:hover{filter:brightness(1.12)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.9rem;margin:1.6rem 0 .4rem}
+.stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+.stat b{display:block;font-size:1.55rem;color:var(--lime);line-height:1.15}
+.stat span{color:var(--muted);font-size:.94rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin-top:1rem}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
+.card p{color:var(--muted)}.card p:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:1rem}
+th,td{text-align:left;padding:.8rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--lime)}tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);background:#081106;border:1px solid var(--line);border-radius:8px;padding:.1rem .45rem;word-break:break-all;font-size:.93em}
+.note{border-left:4px solid var(--lime2);background:var(--panel);padding:1rem 1.2rem;border-radius:0 var(--radius) var(--radius) 0;color:var(--muted);margin-top:1rem}
+.note strong{color:var(--ink)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-top:1rem;counter-reset:paso}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem}
+.step::before{counter-increment:paso;content:counter(paso);display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--lime2);color:#0c1408;font-weight:800;margin-bottom:.5rem}
+.step p{color:var(--muted);margin:.3rem 0 0}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.12rem .7rem;margin:.15rem .25rem .15rem 0;color:var(--muted);font-size:.94rem}
+.soon{border-style:dashed}
+.soon .tag{color:#ffd98a;border-color:#6b5a2a}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.9rem 1.2rem;margin-top:.7rem}
+summary{cursor:pointer;font-weight:650}details p{color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;text-align:center}
-@media(max-width:820px){.hero{grid-template-columns:1fr}table{font-size:.94rem}}
+@media(max-width:820px){.hero{grid-template-columns:1fr}table{font-size:.94rem}th,td{padding:.65rem .7rem}}
 </style>
 </head>
 <body>
-<header><nav><b>🐶 Chase</b><a href="#instalar">Instalar</a><a href="#chaseos">ChaseOS</a><a href="#vision">Visión</a><a href="#repos">Repos</a><a href="#apoyar">Apoyar</a><span class="sp"></span><a href="https://github.com/iglm/chase">GitHub</a></nav></header>
+<header><nav><b>🐶 Chase</b><a href="#que-es">Qué es</a><a href="#como-trabaja">Cómo trabaja</a><a href="#instalar">Instalar</a><a href="#chaseos">ChaseOS</a><a href="#videos">Videos</a><a href="#faq">Preguntas</a><a href="#apoyar">Apoyar</a><span class="sp"></span><a href="https://github.com/iglm/chase">GitHub</a></nav></header>
 <main>
+
 <section class="hero">
 <div>
-<span class="tag">Agente liviano · MIT · Lucas Mateo Tabares Franco</span>
+<span class="tag">Agente liviano · Open source MIT · Lucas Mateo Tabares Franco</span>
 <h1>Las manos hacen el trabajo.<br>La boca solo explica.</h1>
-<p class="lead">Chase es un agente personal de un solo binario: herramientas locales exactas primero, memoria en Markdown tuya y modelo solo cuando hace falta. <strong>Sí usa IA, extremadamente eficientemente.</strong> Sin servidor obligatorio, sin aprender comandos: escribes <code>chase</code> y hablas en lenguaje natural.</p>
+<p class="lead">Chase es un agente personal de <strong>un solo binario</strong> que vive en tu computador o tu celular: herramientas locales exactas primero, memoria en Markdown que es tuya, y modelo de IA solo cuando de verdad hace falta. <strong>Sí usa IA, extremadamente eficientemente.</strong> Sin servidor obligatorio, sin aprender comandos: escribes <code>chase</code> y hablas en lenguaje natural.</p>
 <div class="btns">
 <a class="btn primary" href="#instalar">⬇️ Instalar Chase</a>
+<a class="btn" href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">🎬 30 videos tutoriales</a>
 <a class="btn" href="https://github.com/iglm/chase/releases">Todas las versiones</a>
-<a class="btn" href="https://www.youtube.com/playlist?list=PLVBhUsRwKPb0">🎬 Videos tutoriales</a>
 </div>
 </div>
 <img src="https://raw.githubusercontent.com/iglm/chase/main/docs/assets/hero-chase.webp" alt="Chase, el Shih Tzu, en una finca cafetera colombiana con sus herramientas">
 </section>
 
-<h2 id="instalar">Instalar — un solo comando</h2>
+<div class="stats" aria-label="Cifras de Chase">
+<div class="stat"><b>~12 MB</b><span>un solo binario en Go, sin instalador pesado</span></div>
+<div class="stat"><b>4,6–5,2 MB</b><span>lo que pesa la descarga según tu plataforma</span></div>
+<div class="stat"><b>~33–35 MB</b><span>de RAM en reposo: casi nada</span></div>
+<div class="stat"><b>128 MB</b><span>le bastan como puerta de enlace; con 256 MB va cómodo</span></div>
+<div class="stat"><b>0 tokens</b><span>el trabajo frecuente lo hacen las manos locales</span></div>
+<div class="stat"><b>30 videos</b><span>de tutoriales en YouTube, en orden de aprendizaje</span></div>
+</div>
+
+<section id="que-es">
+<h2>¿Qué es Chase, en simple?</h2>
+<p class="lead">Piensa en un ayudante de finca muy juicioso. La mayoría de agentes de IA llaman al «ingeniero caro» (el modelo grande en la nube) para todo: hasta para pesar el café o anotar la fecha. Chase no. Chase primero usa sus <strong>manos</strong>: herramientas locales exactas que corren en tu equipo, gratis y al instante. Solo cuando el problema necesita criterio —redactar, razonar, decidir— llama a la <strong>boca</strong>: un modelo de IA, escogido por ti, y le pasa el encargo ya masticado para gastar lo mínimo.</p>
+<div class="grid">
+<div class="card"><h3>🌱 Ejemplo de finca</h3><p>Le dices: «anota que hoy apliqué 2 bultos de fertilizante en el lote de arriba y recuérdame revisar la broca el viernes». Chase lo guarda en tu memoria, crea el recordatorio y hace las cuentas con sus herramientas locales: <strong>0 tokens</strong>, sin internet, sin gastar un peso de API.</p></div>
+<div class="card"><h3>🧠 ¿Y cuándo piensa?</h3><p>Le dices: «ayúdame a redactar el informe del lote con estos datos y dime qué te preocupa». Ahí sí entra el modelo —local en tu equipo o en la nube, tú eliges—, pero recibe solo lo necesario, no toda tu vida en cada mensaje.</p></div>
+<div class="card"><h3>🐶 ¿Por qué se llama Chase?</h3><p>Por Chase, el Shih Tzu de Lucas Mateo Tabares Franco: pequeño, fiel, siempre al lado, y mucho más capaz de lo que su tamaño sugiere. Esa es exactamente la idea del programa.</p></div>
+</div>
+</section>
+
+<section id="como-trabaja">
+<h2>Cómo trabaja: local primero, modelo después</h2>
+<div class="flow">
+<div class="step"><h3>Entiende el encargo</h3><p>Hablas o escribes en lenguaje natural, en terminal, desktop, Telegram o WhatsApp. Sin comandos que memorizar.</p></div>
+<div class="step"><h3>Usa las manos</h3><p>Archivos, cuentas, fechas, búsquedas, memoria y tareas frecuentes se resuelven localmente, exactos y a 0 tokens.</p></div>
+<div class="step"><h3>Llama al modelo solo si hace falta</h3><p>Para razonar o redactar usa el modelo que tú configuraste, con el contexto justo y presupuesto cuidado.</p></div>
+<div class="step"><h3>Verifica y te cuenta</h3><p>Lo hecho queda con evidencia: qué hizo, con qué herramienta y qué sigue. Tu memoria vive en Markdown tuyo, no en una nube ajena.</p></div>
+</div>
+<figure>
+<img src="https://raw.githubusercontent.com/iglm/chase/main/docs/assets/arquitectura-chase.svg" alt="Diagrama de la arquitectura de Chase: manos primero, modelo después" loading="lazy">
+<figcaption>La arquitectura en una imagen: las manos locales resuelven lo frecuente; el modelo entra solo donde aporta criterio.</figcaption>
+</figure>
+<p class="note"><strong>Honestidad ante todo:</strong> Chase no es «sin IA». Sí usa IA, extremadamente eficientemente. La gracia no es fingir que no la usa: es no pagarla para lo que una herramienta local exacta hace mejor, más rápido y gratis.</p>
+</section>
+
+<section id="modelo-local">
+<h2>Modelo local propio, sin Ollama</h2>
+<p class="lead">Chase trae su propio proveedor de modelos locales: descarga el modelo y el motor (llama.cpp) verificando su huella SHA-256, y razona en tu propio equipo, sin depender de Ollama ni de ningún servicio externo.</p>
+<div class="grid">
+<div class="card"><h3>🐣 Qwen2.5 0.5B</h3><p>El liviano: pensado para equipos con unos <strong>2 GB</strong> de RAM disponibles. Ideal para computadores humildes y tareas del día a día.</p></div>
+<div class="card"><h3>🐕 Qwen2.5 1.5B</h3><p>El más capaz: pide <strong>4 GB o más</strong> de RAM y razona mejor. Ambos con licencia Apache-2.0, abiertos y verificados por SHA-256 al descargar.</p></div>
+<div class="card"><h3>☁️ ¿Prefieres la nube?</h3><p>OpenRouter viene listo en el setup: pegas tu clave y eliges entre cientos de modelos, con modelos auxiliares y respaldo automático si uno falla.</p></div>
+</div>
+</section>
+
+<section id="auxiliares">
+<h2>Auxiliares por categoría: cada tarea con su especialista</h2>
+<p>Un solo modelo para todo es como usar la misma herramienta para sembrar y para cosechar. Chase reparte el trabajo entre <strong>modelos auxiliares por categoría</strong>, locales o vía OpenRouter, para que cada encargo lo haga el más adecuado y el más barato que lo haga bien:</p>
+<p>
+<span class="pill">✍️ Texto</span><span class="pill">🖼️ Imagen</span><span class="pill">🎬 Video</span><span class="pill">🔊 Voz</span><span class="pill">🎙️ Transcripción</span><span class="pill">🔎 Reordenamiento (rerank)</span><span class="pill">🧭 Decisiones</span><span class="pill">🧬 Embeddings</span>
+</p>
+<p>Y para escoger con datos, no a ciegas, el proyecto mantiene un <strong>panel mensual de modelos LLM</strong> con <strong>774 modelos</strong> comparados en la documentación del repo: precios, contexto y capacidades, actualizado para decidir qué modelo conviene en cada categoría.</p>
+<figure>
+<img src="https://raw.githubusercontent.com/iglm/chase/main/docs/assets/proveedores-chase.webp" alt="Proveedores y modelos que Chase puede usar" loading="lazy">
+<figcaption>Chase no te casa con un solo proveedor: modelo local propio, OpenRouter o APIs oficiales, a tu elección.</figcaption>
+</figure>
+</section>
+
+<section id="desktop">
+<h2>Desktop, conectores, MCP y CLI</h2>
+<div class="grid">
+<div class="card"><h3>🖥️ Desktop con chats paralelos</h3><p>Interfaz de escritorio real, con varias conversaciones a la vez: una para el trabajo, otra para la casa, sin mezclar contextos.</p></div>
+<div class="card"><h3>🔌 Conectores y MCP</h3><p>Conectores y servidores MCP se activan con <strong>botones reales</strong> en la interfaz, sin editar archivos de configuración a mano.</p></div>
+<div class="card"><h3>⌨️ CLI y terminal</h3><p>Para quien vive en la terminal: el mismo Chase, el mismo cerebro, sin interfaz gráfica de por medio.</p></div>
+</div>
+<figure>
+<img src="https://raw.githubusercontent.com/iglm/chase/main/docs/assets/plataformas-chase.svg" alt="Un binario Go para todas las plataformas: Linux, macOS, Windows, Android y Termux" loading="lazy">
+<figcaption>Un solo binario en Go, compilado para cada plataforma: el mismo agente en todas partes.</figcaption>
+</figure>
+</section>
+
+<section id="canales">
+<h2>Donde tú estés, ahí está Chase</h2>
+<div class="grid">
+<div class="card"><h3>💬 Telegram y WhatsApp</h3><p>Le hablas desde el celular como a un contacto más; el cerebro sigue viviendo en tu equipo.</p></div>
+<div class="card"><h3>📱 Android y Termux</h3><p>APK directo para Android y binario para Termux: Chase de bolsillo, sin tienda de por medio.</p></div>
+<div class="card"><h3>💾 USB portable</h3><p>Chase entero —cerebro y configuración incluidos— viajando en una memoria USB, listo para abrir en otro computador.</p></div>
+<div class="card"><h3>🖥️ Terminal y desktop</h3><p>En tu PC de siempre, con chats paralelos y conectores a un botón de distancia.</p></div>
+</div>
+</section>
+
+<section id="en-camino">
+<h2>En camino <span class="tag">en construcción, aún no en producción</span></h2>
+<p>Chase crece en público y sin humo: esto es lo que se está construyendo ahora mismo. Lo marcamos como «en camino» porque todavía no está en la versión que descargas hoy.</p>
+<div class="grid">
+<div class="card soon"><span class="tag">En camino</span><h3>🐜 Enjambre de subagentes</h3><p>Chase repartiendo encargos entre subagentes que trabajan en paralelo y se reportan entre sí, con una «filita» de espera visible, como personas haciendo fila con orden.</p></div>
+<div class="card soon"><span class="tag">En camino</span><h3>💭 Pensamientos visibles</h3><p>Ver el razonamiento de Chase mientras trabaja —qué está pensando y por qué— en vez de una caja negra que solo entrega el resultado.</p></div>
+</div>
+</section>
+
+<section id="instalar">
+<h2>Instalar — un solo comando</h2>
 <div class="grid">
 <div class="card"><h3>🪟 Windows · PowerShell</h3><p><code>irm https://raw.githubusercontent.com/iglm/chase/main/scripts/install.ps1 | iex</code></p><p>Luego <code>chase setup</code> una vez y después solo <code>chase</code>.</p></div>
-<div class="card"><h3>🐧 Linux · 🍎 macOS · 📱 Termux</h3><p><code>curl -fsSL https://raw.githubusercontent.com/iglm/chase/main/scripts/install.sh | sh</code></p><p>OpenRouter listo en el setup: solo pegas tu clave.</p></div>
+<div class="card"><h3>🐧 Linux · 🍎 macOS · 📱 Termux</h3><p><code>curl -fsSL https://raw.githubusercontent.com/iglm/chase/main/scripts/install.sh | sh</code></p><p>OpenRouter listo en el setup: solo pegas tu clave, o eliges modelo local y no pagas API.</p></div>
 <div class="card"><h3>🤖 Android</h3><p><a href="https://github.com/iglm/chase/releases/latest/download/Chase.apk">⬇️ Descargar Chase.apk</a></p><p>APK directo, sin depender de tienda.</p></div>
 </div>
-<p class="note">Ya tienes Chase: no descargues nada, escribe <code>/update</code> dentro del chat. Sube solo a la última versión, con checksum verificado e informe de mejoras.</p>
+<p class="note"><strong>¿Ya tienes Chase?</strong> No descargues nada: escribe <code>/update</code> dentro del chat. Sube solo a la última versión, con checksum verificado e informe de mejoras.</p>
 
 <h2>Descarga directa de instaladores</h2>
 <table>
@@ -65,29 +184,82 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <tr><td>🍎 macOS Apple Silicon</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-macos-arm64.tar.gz">chase-macos-arm64.tar.gz</a></td><td>Descomprime y <code>./chase setup</code></td></tr>
 <tr><td>🍎 macOS Intel</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-macos-amd64.tar.gz">chase-macos-amd64.tar.gz</a></td><td>Descomprime y <code>./chase setup</code></td></tr>
 <tr><td>📱 Termux</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-termux-android-arm64.tar.gz">chase-termux-android-arm64.tar.gz</a></td><td>Descomprime en Termux y <code>chase setup</code></td></tr>
+<tr><td>💾 USB portable</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-usb-portable.zip">chase-usb-portable.zip</a></td><td>Descomprime en la USB y abre el lanzador en Windows, Linux o macOS</td></tr>
+<tr><td>🐶 USB mini sistema operativo</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chaseusb.apkovl.tar.gz">chaseusb.apkovl.tar.gz</a></td><td>ChaseOS sobre Alpine: arranca el PC desde la USB, sin tocar el disco</td></tr>
+<tr><td>💿 ISO booteable — escritorio liviano</td><td><a href="https://chase.lucasmateo.cloud/descargas/chaseos-0.21.16-x86_64.iso">⬇️ chaseos-0.21.16-x86_64.iso</a> (426 MB) · <a href="https://chase.lucasmateo.cloud/descargas/chaseos-0.21.16-x86_64.iso.sha256">SHA-256</a></td><td>Grábala en una USB, arranca el PC desde ahí y ChaseOS aparece en vivo con escritorio liviano, sin tocar el disco. UEFI y BIOS. <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">Guía paso a paso</a></td></tr>
+<tr><td>💿 ISO booteable — solo terminal</td><td><a href="https://chase.lucasmateo.cloud/descargas/chaseos-0.21.16-terminal-x86_64.iso">⬇️ chaseos-0.21.16-terminal-x86_64.iso</a> (383 MB) · <a href="https://chase.lucasmateo.cloud/descargas/chaseos-0.21.16-terminal-x86_64.iso.sha256">SHA-256</a></td><td>La misma base sin escritorio, para PCs muy viejos o con poca RAM (desde 1 GB)</td></tr>
 <tr><td>🔐 Verificar</td><td><a href="https://github.com/iglm/chase/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a></td><td>Compara el SHA-256 de tu archivo</td></tr>
 </table>
+</section>
 
-<h2 id="chaseos">ChaseOS — el mini sistema operativo agéntico</h2>
-<p class="lead">Una USB que arranca un PC x86_64 y despierta a Chase en la consola, sin tocar el disco interno. Para revivir computadores viejos como máquinas agénticas útiles.</p>
+<section id="chaseos">
+<h2>ChaseOS — el mini sistema operativo agéntico</h2>
+<p class="lead">Una USB que arranca un PC x86_64 y despierta a Chase en la consola, sin tocar el disco interno. Para revivir computadores viejos como máquinas agénticas útiles: el equipo que ya no servía para el sistema de siempre, sirve para tener un agente residente.</p>
 <div class="grid">
 <div class="card"><h3>💾 USB portable</h3><p><a href="https://github.com/iglm/chase/releases/latest/download/chase-usb-portable.zip">⬇️ chase-usb-portable.zip</a></p><p>Descomprime en la USB y abre el lanzador en Windows, Linux o macOS. Cerebro y configuración viajan en la USB.</p></div>
 <div class="card"><h3>🐶 ChaseOS sobre Alpine</h3><p><a href="https://github.com/iglm/chase/releases/latest/download/chaseusb.apkovl.tar.gz">⬇️ chaseusb.apkovl.tar.gz</a></p><p>Alpine Linux diskless mínimo + Chase en consola. Edición liviana solo terminal y modo desktop con la interfaz de <code>chase desktop</code>.</p></div>
-<div class="card"><h3>🦀 ChaseOS nativo en Rust</h3><p>Núcleo UEFI desde cero, etapa 1 verificada en QEMU: consola y mapa de memoria sin sistema operativo debajo.</p><p><a href="https://github.com/iglm/chase-os/blob/main/docs/kernel-rust.md">Hoja de ruta por etapas →</a></p></div>
+<div class="card"><h3>🦀 ChaseOS nativo en Rust</h3><p>Núcleo UEFI escrito desde cero, ya en su etapa 3: terminal propio tras <code>ExitBootServices</code>, sin sistema operativo debajo, en apenas <strong>10.240 bytes</strong>. La base propia que madura etapa por etapa.</p><p><a href="https://github.com/iglm/chase-os/blob/main/docs/kernel-rust.md">Hoja de ruta por etapas →</a></p></div>
 </div>
-
-<h2 id="vision">La visión</h2>
+<div class="note"><strong>💿 ISO booteable de ChaseOS: lista y probada arrancando.</strong> <a href="https://chase.lucasmateo.cloud/descargas/chaseos-0.21.16-x86_64.iso">Descargar chaseos-0.21.16-x86_64.iso</a> (306 MB, <a href="https://chase.lucasmateo.cloud/descargas/chaseos-0.21.16-x86_64.iso.sha256">SHA-256</a>). Arranca en vivo a un escritorio liviano con Chase visible y también ofrece solo terminal; probada en QEMU UEFI y BIOS. Guía: <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">grabar, probar e instalar</a>.</div>
+<figure>
+<img src="https://raw.githubusercontent.com/iglm/chase-os/main/docs/assets/modos.svg" alt="Modos de ChaseOS: chat, Telegram, desktop, programador de tareas y shell de rescate" loading="lazy">
+<figcaption>ChaseOS despierta en el modo que necesites: chat en consola, Telegram, desktop, tareas programadas o shell de rescate.</figcaption>
+</figure>
+<h3>La visión</h3>
 <p>Un sistema operativo tradicional arranca y espera órdenes programa por programa. Un <strong>sistema operativo agéntico</strong> arranca con un agente residente que conoce su memoria, sus herramientas, sus límites y su trabajo pendiente, y coordina las piezas en lenguaje natural. ChaseOS sobre Alpine es el producto de hoy; ChaseOS nativo en Rust es la base propia que madura etapa por etapa; Chase, el agente en Go, habita ambos sin cambiar su esquema.</p>
 <p><a href="https://github.com/iglm/chase-os/blob/main/docs/vision.md">Leer la visión completa en GitHub →</a></p>
+</section>
 
-<h2 id="repos">Repos</h2>
+<section id="filosofia">
+<h2>La filosofía: nació de la necesidad</h2>
+<p class="lead">Chase no nació en una oficina de Silicon Valley. Nació de la necesidad de un colombiano campesino, agrónomo y extensionista cafetero, sin plata para pagar APIs caras por cada bobada. Si el agente iba a servirle a él —en una finca, con equipos humildes y conectividad irregular—, tenía que ser liviano, barato de operar y suyo de verdad.</p>
 <div class="grid">
-<div class="card"><h3>🐶 iglm/chase</h3><p>El agente: binario Go único, terminal y desktop, instaladores y releases.</p><p><a href="https://github.com/iglm/chase">github.com/iglm/chase</a></p></div>
-<div class="card"><h3>💾 iglm/chase-os</h3><p>El repo hermanito: cáscara USB Alpine, núcleo Rust desde cero y esta página.</p><p><a href="https://github.com/iglm/chase-os">github.com/iglm/chase-os</a></p></div>
-<div class="card"><h3>🎬 Aprender</h3><p>Playlist “Chase desde cero — tutoriales”, en orden de aprendizaje.</p><p><a href="https://www.youtube.com/playlist?list=PLVBhUsRwKPb0">Ver en YouTube</a></p></div>
+<div class="card"><h3>🦠 Diseño bacteriano</h3><p>Como una bacteria: diminuto, autónomo, capaz de vivir en casi cualquier ambiente y de reproducirse en una USB. No necesita un servidor gigante para existir; se adapta al equipo que haya.</p></div>
+<div class="card"><h3>🌾 Para equipos humildes y de alta gama</h3><p>El mismo Chase corre en un PC viejo revivido con ChaseOS y en una estación potente. La eficiencia no es castigo para el pobre: es respeto por el bolsillo de todos.</p></div>
+<div class="card"><h3>🔓 Abierto y tuyo</h3><p>Open source con licencia MIT. Tu memoria es Markdown en tu equipo, tus claves son tuyas y el modelo lo eliges tú: local, OpenRouter o API oficial.</p></div>
+<div class="card"><h3>🤝 Mano externa opcional, nunca dependencia</h3><p>GemBridge permite pedirle una mano a un modelo externo grande para encargos puntuales, con verificación. Pero Chase completo funciona sin él: la mano ayuda, no manda.</p></div>
 </div>
+<figure>
+<img src="https://raw.githubusercontent.com/iglm/chase/main/docs/assets/gembridge-opcional.svg" alt="GemBridge opcional: Chase nunca depende de él" loading="lazy">
+<figcaption>GemBridge es una mano externa opcional con encargo y verificación; Chase solo ya es completo.</figcaption>
+</figure>
+</section>
 
-<h2 id="apoyar">Apoyar el proyecto</h2>
+<section id="videos">
+<h2>🎬 Aprende con los videos</h2>
+<p class="lead">La playlist <strong>«Chase desde cero — tutoriales»</strong> trae <strong>30 videos</strong> en orden de aprendizaje: desde instalarlo hasta sacarle el jugo en el día a día. Sin leer manuales eternos: miras, pausas, haces lo mismo.</p>
+<div class="btns">
+<a class="btn primary" href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">▶️ Ver los 30 tutoriales en YouTube</a>
+</div>
+</section>
+
+<section id="repos">
+<h2>Repos y ecosistema</h2>
+<div class="grid">
+<div class="card"><h3>🐶 iglm/chase</h3><p>El agente: binario Go único, terminal y desktop, modelo local, instaladores y releases.</p><p><a href="https://github.com/iglm/chase">github.com/iglm/chase</a></p></div>
+<div class="card"><h3>💾 iglm/chase-os</h3><p>El repo hermanito: cáscara USB Alpine, núcleo Rust desde cero y esta página.</p><p><a href="https://github.com/iglm/chase-os">github.com/iglm/chase-os</a></p></div>
+<div class="card"><h3>🌐 iglm/lectura-web-universal</h3><p>Lectura web universal: la pieza del ecosistema para leer páginas web de forma limpia y aprovechable por agentes.</p><p><a href="https://github.com/iglm/lectura-web-universal">github.com/iglm/lectura-web-universal</a></p></div>
+</div>
+<figure>
+<img src="https://raw.githubusercontent.com/iglm/chase-os/main/docs/assets/ecosistema.svg" alt="Ecosistema Chase: agente, ChaseOS, GemBridge opcional y esta vitrina" loading="lazy">
+<figcaption>El ecosistema completo: Chase, ChaseOS, la mano externa opcional y esta vitrina. Contratos claros entre piezas, no parches.</figcaption>
+</figure>
+</section>
+
+<section id="faq">
+<h2>Preguntas honestas, respuestas honestas</h2>
+<details><summary>¿Chase usa IA o no?</summary><p>Sí usa IA, extremadamente eficientemente. Lo frecuente lo resuelven herramientas locales exactas a 0 tokens; el modelo entra solo cuando hace falta razonar, redactar o decidir. Decir «no usa IA» sería mentira, y aquí no se vende humo.</p></details>
+<details><summary>¿Necesita un servidor?</summary><p>No. Chase vive en tu computador, tu celular o tu USB. El servidor es opcional para quien quiera tenerlo siempre encendido, pero nada obligatorio depende de él: sin servidor, Chase sigue completo.</p></details>
+<details><summary>¿Cuánto cuesta?</summary><p>Chase es open source MIT: descargarlo y usarlo no cuesta nada. Si usas modelo local, tampoco pagas API. Si eliges un modelo en la nube vía OpenRouter o una API oficial, pagas solo lo que ese proveedor cobre por tu uso, con tu propia clave y tu propio presupuesto.</p></details>
+<details><summary>¿Qué equipo necesito?</summary><p>Muy poco: la descarga pesa entre 4,6 y 5,2 MB, en reposo usa unos 33–35 MB de RAM, funciona con 128 MB como puerta de enlace y va cómodo con 256 MB. Para el modelo local liviano conviene tener unos 2 GB de RAM disponibles, y 4 GB o más para el modelo local mayor.</p></details>
+<details><summary>¿Necesito saber comandos o programar?</summary><p>No. Escribes <code>chase</code> una vez para abrirlo y de ahí en adelante hablas en lenguaje natural, como le hablarías a una persona. La instalación es un solo comando y el setup te guía paso a paso.</p></details>
+<details><summary>¿Funciona sin internet?</summary><p>Gran parte sí: las herramientas locales, tu memoria y el modelo local propio trabajan sin conexión. Internet solo hace falta para descargar actualizaciones o si eliges usar un modelo en la nube.</p></details>
+<details><summary>¿Dónde quedan mis datos?</summary><p>En tu equipo. La memoria de Chase es Markdown tuyo, en tus archivos, que puedes leer, respaldar o borrar cuando quieras. Si usas un modelo en la nube, viaja solo el encargo que ese modelo necesita resolver.</p></details>
+<details><summary>¿Y la ISO de ChaseOS?</summary><p>Ya está: <a href="https://chase.lucasmateo.cloud/descargas/chaseos-0.21.16-x86_64.iso">chaseos-0.21.16-x86_64.iso</a>. La grabas en una USB, arrancas desde ahí y ChaseOS vive en modo live con escritorio liviano, sin tocar tu disco. Desde ahí decides si instalar al ladito de Windows o en todo el disco.</p></details>
+</section>
+
+<section id="apoyar">
+<h2>Apoyar el proyecto</h2>
 <p>Chase y ChaseOS son abiertos (MIT). La monetización llegará cuando el proyecto esté sólido y probado en manos reales; hoy puedes apoyar el trabajo de Lucas Mateo Tabares Franco con una donación:</p>
 <div class="grid">
 <div class="card"><h3>Binance Pay</h3><p>UID: <code>73300140</code></p></div>
@@ -95,7 +267,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <div class="card"><h3>BTC</h3><p><code>16QGQmpUQBnkSLtwcQQk8oYvLP9Er6EJQT</code></p></div>
 <div class="card"><h3>TRX · Tron/TRC20</h3><p><code>TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv</code></p><p>Mínimo &gt;0,99 TRX.</p></div>
 </div>
+</section>
+
 </main>
-<footer>Chase · ChaseOS — Lucas Mateo Tabares Franco · Licencia MIT · <a href="https://lucasmateo.cloud/">lucasmateo.cloud</a> · <a href="https://github.com/iglm/chase">GitHub</a></footer>
+<footer>Chase · ChaseOS — Lucas Mateo Tabares Franco · Licencia MIT · <a href="https://lucasmateo.cloud/">lucasmateo.cloud</a> · <a href="https://github.com/iglm/chase">GitHub</a> · <a href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">Tutoriales</a></footer>
 </body>
 </html>

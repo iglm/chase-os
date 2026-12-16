@@ -1,0 +1,23 @@
+#!/bin/sh
+# ChaseOS lightweight desktop session (Xorg + Openbox + tint2).
+# Chase is visible two ways: chase desktop web UI in the browser and the
+# Chase chat/setup in a terminal window (see openbox autostart).
+# Autor: Lucas Mateo Tabares Franco - MIT
+export HOME=${HOME:-/root}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/0}
+mkdir -p "$XDG_RUNTIME_DIR" "$HOME"
+chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null || true
+# Caches que en una instalacion normal generan los scripts de los
+# paquetes Alpine; en el live se generan aqui, una vez por arranque
+# (sin esto Gtk/NetSurf aborta por loaders de imagen sin registrar).
+gdk-pixbuf-query-loaders --update-cache >/dev/null 2>&1 || true
+glib-compile-schemas /usr/share/glib-2.0/schemas >/dev/null 2>&1 || true
+update-mime-database /usr/share/mime >/dev/null 2>&1 || true
+for d in /usr/share/fonts/*; do
+  [ -d "$d" ] && mkfontdir "$d" >/dev/null 2>&1 || true
+done
+xset fp rehash >/dev/null 2>&1 || true
+# Teclado latinoamericano por defecto (Colombia); si falla, el de Xorg.
+setxkbmap latam 2>/dev/null || setxkbmap es 2>/dev/null || true
+xsetroot -solid '#16324f' 2>/dev/null || true
+exec openbox-session

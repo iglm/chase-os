@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ChaseOS live: menu del escritorio (clic derecho).
+     Autor: Lucas Mateo Tabares Franco - MIT -->
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="ChaseOS">
+    <item label="Chase (chat en terminal)">
+      <action name="Execute">
+        <command>xterm -title Chase -e /usr/local/bin/chase-usb-console</command>
+      </action>
+    </item>
+    <item label="Chase Desktop (navegador)">
+      <action name="Execute">
+        <command>netsurf http://127.0.0.1:8765/</command>
+      </action>
+    </item>
+    <item label="Instalar ChaseOS">
+      <action name="Execute">
+        <command>xterm -title "Instalar ChaseOS" -e /usr/local/bin/chase-install</command>
+      </action>
+    </item>
+    <item label="Terminal de rescate">
+      <action name="Execute">
+        <command>xterm -title Terminal</command>
+      </action>
+    </item>
+    <separator/>
+    <item label="Salir del escritorio (a la consola Chase)">
+      <action name="Exit"/>
+    </item>
+  </menu>
+</openbox_menu>
