@@ -20,6 +20,8 @@ operating-system logic inside the agent or agent logic inside boot.
 
 The full vision — two paths (Alpine today, native Rust tomorrow), lightweight terminal-only edition and desktop edition, old PCs as the first frontier and monetization after the project is solid — is in [docs/vision.en.md](docs/vision.en.md). The public showcase with installers and repos is [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) (source in `site/`).
 
+The canonical interconnection map between Chase, ChaseOS, GemBridge and the other siblings — contracts, netinstall-style setup with nothing preloaded, and technical feedback — is in [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md).
+
 Chase as a local-model provider and manager — viability versus Ollama, staged design and why it is a module today rather than a new repo — is in [docs/chase-local-model-provider.en.md](docs/chase-local-model-provider.en.md).
 
 ## How it works
