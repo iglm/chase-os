@@ -24,6 +24,8 @@ The canonical interconnection map between Chase, ChaseOS, GemBridge and the othe
 
 Chase as a local-model provider and manager — viability versus Ollama, staged design and why it is a module today rather than a new repo — is in [docs/chase-local-model-provider.en.md](docs/chase-local-model-provider.en.md).
 
+The six strategies applied — human friction, validation rings, three lanes, Spanish tests, traceability, and graceful degradation — are in [docs/six-strategies-applied.en.md](docs/six-strategies-applied.en.md).
+
 The Gemini second opinion already applied — 30/90-day focus, evidence levels, security gates, and Rust kernel pause criteria — is in [docs/gemini-second-opinion-applied.en.md](docs/gemini-second-opinion-applied.en.md).
 
 ## How it works
