@@ -22,7 +22,23 @@ sin recolector de basura y seguridad sin perder velocidad; por eso
 Redox OS y partes del kernel de Linux ya se escriben en Rust. Chase
 sigue en Go como agente: el núcleo Rust sería la base, no su reemplazo.
 
-## Etapa 2 — terminal interactiva (esto ya existe)
+## Etapa 3 — solos con la máquina (esto ya existe)
+
+El 2026-12-16 Lucas ordenó terminar lo de Rust y la etapa 3 quedó
+hecha y probada el mismo día: el kernel ahora llama
+`ExitBootServices` y el firmware desaparece. Desde ahí todo es
+propio: asignador de memoria bump sobre la región convencional más
+grande del mapa (arena de 64 MiB; el comando `asignador` reserva
+1 MiB, escribe un patrón y lo verifica byte a byte en vivo),
+pantalla de texto dibujada a mano en el framebuffer GOP con fuente
+5x7 propia (mayúsculas en pantalla, texto exacto por serial),
+teclado PS/2 por sondeo y serial COM1 directo. El marcador
+`CHASEOS_RUST_EXIT_BOOT_OK` solo sale tras una salida real de boot
+services, y la prueba QEMU teclea `ayuda`, `eco`, `memoria`,
+`version` y `asignador` **después** de esa salida exigiendo las
+respuestas. Binario: 10.240 bytes, cero crates.
+
+## Etapa 2 — terminal interactiva (historia)
 
 `kernel-rust/` es un binario UEFI x86_64 `no_std`, con **cero crates
 externos**, que el firmware carga desde `EFI/BOOT/BOOTX64.EFI`
@@ -87,9 +103,9 @@ difícil, porque no hay escritorio que construir. Lo que falta es
 todo lo que un sistema operativo hace por debajo y que hoy todavía
 nos presta el firmware UEFI:
 
-1. **Salir de boot services** y quedarnos solos con la máquina:
-   asignador de memoria propio, paginación e interrupciones (IDT,
-   temporizador, teclado propio).
+1. **Paginación propia e interrupciones** (IDT, temporizador,
+   teclado por interrupción): salir de boot services y el asignador
+   ya están hechos en la etapa 3; falta la capa de debajo.
 2. **Drivers propios**: disco, red cableada primero (virtio-net en
    QEMU; hardware real chip por chip, sin prometer Wi-Fi), USB.
 3. **Sistema de archivos** y persistencia propia.
@@ -103,9 +119,10 @@ nos presta el firmware UEFI:
 
 1. **Semilla UEFI** — consola, serial, mapa de memoria. ✅
 2. **Terminal interactiva** — prompt `chase>`, comandos reales,
-   prueba QEMU tecleando por serial. ✅ etapa actual
+   prueba QEMU tecleando por serial. ✅
 3. **Salir de boot services + asignador de memoria** propio sobre el
-   mapa del firmware, con pruebas en QEMU.
+   mapa del firmware, pantalla GOP y teclado PS/2 propios, con
+   prueba QEMU tecleando tras la salida. ✅ etapa actual
 4. **Paginación propia e interrupciones** (IDT, temporizador, teclado).
 5. **Sistema de archivos de solo lectura** sobre la partición de datos.
 6. **Red cableada** (driver virtio-net en QEMU primero; hardware
@@ -116,8 +133,9 @@ nos presta el firmware UEFI:
 ## Límites honestos
 
 - Hoy x86_64 UEFI. ARM y Apple Silicon fuera hasta tener prueba.
-- Todavía vive sobre boot services del firmware: sin drivers
-  propios de disco, red ni Wi-Fi, y sin pantalla más allá del
-  texto UEFI. La entrada es el teclado/serial del firmware.
+- Ya salió de boot services (etapa 3): pantalla GOP, teclado PS/2,
+  serial y asignador propios. Sin drivers propios de disco, red ni
+  Wi-Fi todavía, sin paginación/IDT propios y sin espacio de
+  usuario: el agente Chase aún no corre encima.
 - Cada etapa entra solo con prueba automática en QEMU y, cuando
   aplique, prueba en hardware real declarada como tal.

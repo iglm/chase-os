@@ -43,7 +43,7 @@ operating-system logic inside the agent or agent logic inside boot.
 |---|---|---|
 | **Chase** | [`iglm/chase`](https://github.com/iglm/chase) | The agent: router, memory, tools, models, channels, brakes |
 | **ChaseOS** | `iglm/chase-os` (this repo) | USB boot: diskless Alpine, console, networking, persistence, mode |
-| **Rust kernel** | [`kernel-rust/`](kernel-rust/) | From-scratch native track, stage 2 interactive terminal verified in QEMU |
+| **Rust kernel** | [`kernel-rust/`](kernel-rust/) | From-scratch native track, stage 3 firmware-free: ExitBootServices, own allocator, GOP and PS/2, verified in QEMU |
 | **Showcase** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) ([`site/`](site/)) | Installers, repos and public presentation |
 
 ---
@@ -166,7 +166,7 @@ contents without hardware. USB preparation and boot:
 | The USB stick holds keys in `config/chase.env` | Treat it as a key: encrypted backup and rotation if lost |
 | Real-hardware proof per machine still pending | Boot a concrete USB stick and confirm networking, console and persistence after reboot; the layer is tested without hardware by [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
 | No release of its own in this repo | The overlay is downloaded from [Chase releases](https://github.com/iglm/chase/releases/latest) |
-| Rust kernel at stage 2 | Interactive terminal verified in QEMU by typing commands over serial; still lives on boot services, does not run the agent yet and promises no dates |
+| Rust kernel at stage 3 | Already exited boot services: own allocator, GOP screen and PS/2 keyboard, verified in QEMU typing after the exit; does not run the agent yet and promises no dates |
 
 ---
 

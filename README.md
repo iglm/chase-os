@@ -44,7 +44,7 @@ dentro del arranque.
 |---|---|---|
 | **Chase** | [`iglm/chase`](https://github.com/iglm/chase) | El agente: router, memoria, herramientas, modelos, canales, frenos |
 | **ChaseOS** | `iglm/chase-os` (este repo) | Arranque USB: Alpine diskless, consola, red, persistencia, modo |
-| **Kernel Rust** | [`kernel-rust/`](kernel-rust/) | Vía nativa desde cero, etapa 2 terminal interactiva verificada en QEMU |
+| **Kernel Rust** | [`kernel-rust/`](kernel-rust/) | Vía nativa desde cero, etapa 3 sin firmware: ExitBootServices, asignador, GOP y PS/2 propios, verificada en QEMU |
 | **Vitrina** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) ([`site/`](site/)) | Instaladores, repos y presentación pública |
 
 ---
@@ -167,7 +167,7 @@ del apkovl sin hardware. Preparar la USB y arrancar:
 | La USB guarda claves en `config/chase.env` | Trátala como llave: respaldo cifrado y rotación si se pierde |
 | Falta prueba en hardware real por equipo | Hay que arrancar una USB concreta y confirmar red, consola y persistencia tras reiniciar; la capa se prueba sin hardware con [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
 | Sin release propia en este repo | El overlay se descarga de las [releases de Chase](https://github.com/iglm/chase/releases/latest) |
-| Kernel Rust en etapa 2 | Terminal interactiva verificada en QEMU tecleando comandos por serial; aún vive sobre boot services, no corre al agente ni promete fechas |
+| Kernel Rust en etapa 3 | Ya salió de boot services: asignador, pantalla GOP y teclado PS/2 propios, verificada en QEMU tecleando tras la salida; aún no corre al agente ni promete fechas |
 
 ---
 

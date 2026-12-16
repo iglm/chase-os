@@ -65,6 +65,8 @@ sleep 1
 printf 'memoria\r' > "$TMP/ser.in"
 sleep 1
 printf 'version\r' > "$TMP/ser.in"
+sleep 1
+printf 'asignador\r' > "$TMP/ser.in"
 sleep 2
 kill "$QPID" 2>/dev/null || true
 QPID=""
@@ -72,7 +74,8 @@ sleep 0.5
 cat "$TMP/serial.log"
 for expected in 'CHASEOS_RUST_BOOT_OK' 'CHASEOS_RUST_TERMINAL_OK' 'chase> ' \
                 'comandos:' 'hola-chaseos-terminal' 'usable RAM' \
-                'sistema de mero terminal'; do
+                'sistema de mero terminal' 'CHASEOS_RUST_EXIT_BOOT_OK' \
+                'patron verificado byte a byte: OK' 'sin firmware'; do
   grep -q "$expected" "$TMP/serial.log" || {
     echo "FAIL: expected answer not seen on serial: $expected" >&2; exit 1; }
 done

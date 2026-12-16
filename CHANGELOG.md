@@ -2,6 +2,8 @@
 
 ## Sin publicar — 2026-12-16
 
+- Kernel Rust etapa 3: `ExitBootServices` real, asignador bump propio (arena 64 MiB, comando `asignador` verifica 1 MiB byte a byte), pantalla GOP con fuente 5x7 propia, teclado PS/2 y serial directos; prueba QEMU teclea comandos tras la salida del firmware. Binario 10.240 bytes, cero crates. Alpine sigue producto.
+
 - Kernel Rust etapa 2: sistema de mero terminal interactivo (prompt `chase>`, comandos ayuda/memoria/eco/version/quien/limpiar/reiniciar/apagar), entrada por consola UEFI, prueba QEMU que teclea comandos por serial y exige respuestas reales. Sin escritorio; aún sobre boot services, Alpine sigue producto.
 
 - Vía nativa: nace `kernel-rust/`, semilla de sistema operativo desde cero en Rust (`no_std`, UEFI x86_64, cero crates externos), consola UEFI + serial, mapa de memoria real, prueba QEMU/OVMF con marcador. La ruta Alpine queda intacta como producto vigente.

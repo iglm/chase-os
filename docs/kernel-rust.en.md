@@ -24,7 +24,23 @@ without losing speed; that is why Redox OS and parts of the Linux
 kernel are already written in Rust. Chase stays in Go as the agent:
 the Rust kernel would be the base, not its replacement.
 
-## Stage 2 — interactive terminal (this exists now)
+## Stage 3 — alone with the machine (this exists now)
+
+On 2026-12-16 Lucas ordered the Rust work finished and stage 3 was
+done and tested the same day: the kernel now calls
+`ExitBootServices` and the firmware is gone. From there everything
+is its own: a bump memory allocator over the largest conventional
+region of the map (64 MiB arena; the `asignador` command allocates
+1 MiB, writes a pattern and verifies it byte by byte, live), a
+text screen drawn by hand into the GOP framebuffer with its own
+5x7 font (uppercase on screen, exact text over serial), PS/2
+keyboard polling and direct COM1 serial. The
+`CHASEOS_RUST_EXIT_BOOT_OK` marker is printed only after a real
+exit from boot services, and the QEMU test types `ayuda`, `eco`,
+`memoria`, `version` and `asignador` **after** that exit and
+requires the answers. Binary: 10,240 bytes, zero crates.
+
+## Stage 2 — interactive terminal (history)
 
 `kernel-rust/` is a `no_std` UEFI x86_64 binary with **zero
 external crates**, loaded by the firmware from
@@ -107,9 +123,11 @@ firmware still lends us today:
 
 1. **UEFI seed** — console, serial, memory map. ✅
 2. **Interactive terminal** — `chase>` prompt, real commands, QEMU
-   test typing over serial. ✅ current stage
+   test typing over serial. ✅
 3. **Exit boot services + own memory allocator** over the firmware
-   map, tested in QEMU.
+   map, own GOP screen and PS/2 keyboard, QEMU test typing after
+   the exit. ✅
+
 4. **Own paging and interrupts** (IDT, timer, keyboard).
 5. **Read-only filesystem** over the data partition.
 6. **Wired networking** (virtio-net driver in QEMU first; real
