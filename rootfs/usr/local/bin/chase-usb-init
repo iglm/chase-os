@@ -87,7 +87,7 @@ fi
 # setup still needs a local console once; do not loop forever headless.
 if [ ! -f "$CHASE_ENV_FILE" ]; then
   if [ -t 0 ] && [ -t 1 ]; then
-    "$BIN" setup
+    "$BIN" modelo-local || "$BIN" setup
   else
     echo "Chase USB: primera vez sin configuracion. Arranca en modo chat para ejecutar setup." >&2
     exit 2

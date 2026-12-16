@@ -108,3 +108,15 @@ modo chat en `standby`, modo telegram en `active`, persistencia
 simulada y contenido del apkovl. La prueba que falta antes de
 prometerlo en un equipo concreto es arrancar una USB real en ese
 equipo y confirmar red, consola y persistencia tras reiniciar.
+
+## Primer arranque: ¿modelo local o clave API?
+
+No necesitas una clave API para usar ChaseOS. En el primer arranque,
+Chase mira la RAM del PC donde conectaste la USB y te ofrece, en
+lenguaje simple, descargar el mejor modelo local probado para ese
+equipo (2 GB → Qwen2.5 0.5B, 4 GB → 1.5B, 8 GB+ → 3B) para trabajar
+sin internet y sin costo por uso, o pegar tu clave API si la tienes.
+El modelo y la configuración quedan guardados en la USB
+(`CHASEDATA`/`ChaseUSB`), así que el siguiente PC ya arranca listo.
+Detalle: `chase modelo-local` en el repo `iglm/chase`,
+`docs/modelo-local-segun-hardware.md`.

@@ -107,3 +107,12 @@ chat mode on `standby`, telegram mode on `active`, simulated
 persistence and apkovl contents. The remaining test before promising
 it on a specific machine is booting a real USB on that machine and
 confirming networking, console and persistence after reboot.
+
+## First boot: local model or API key?
+
+No API key is required. On first boot Chase checks the RAM of the
+PC the USB is plugged into and offers, in plain language, to
+download the best tested local model for that machine (2 GB →
+Qwen2.5 0.5B, 4 GB → 1.5B, 8 GB+ → 3B) to work offline at no
+per-use cost, or to paste your API key if you have one. Model and
+config stay on the USB. See `chase modelo-local` in `iglm/chase`.
