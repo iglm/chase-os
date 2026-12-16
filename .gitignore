@@ -1,0 +1,8 @@
+*.tar.gz
+*.iso
+*.img
+config/
+cerebro/
+ChaseUSB/
+.env
+*.env

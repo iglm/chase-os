@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: |
+          sh -n scripts/build-overlay.sh tests/test-usb-os.sh
+          sh -n rootfs/usr/local/bin/chase-usb-init rootfs/usr/local/bin/chase-usb-console rootfs/etc/local.d/chase-usb.start
+      - name: USB OS simulation tests
+        run: sh tests/test-usb-os.sh
