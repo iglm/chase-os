@@ -16,6 +16,10 @@ The split is deliberate: the agent evolves in `iglm/chase` and the
 boot, persistence and hardware layer evolves here, without putting
 operating-system logic inside the agent or agent logic inside boot.
 
+## Vision and showcase
+
+The full vision — two paths (Alpine today, native Rust tomorrow), lightweight terminal-only edition and desktop edition, old PCs as the first frontier and monetization after the project is solid — is in [docs/vision.en.md](docs/vision.en.md). The public showcase with installers and repos is [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) (source in `site/`).
+
 ## How it works
 
 - Minimal Alpine Linux diskless runs in RAM from the USB stick.

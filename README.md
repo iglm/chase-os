@@ -17,6 +17,10 @@ capa de arranque, persistencia y hardware evoluciona aquí, sin meter
 lógica de sistema operativo dentro del agente ni lógica de agente
 dentro del arranque.
 
+## Visión y vitrina
+
+La visión completa —dos caminos (Alpine hoy, Rust nativo mañana), edición liviana solo terminal y edición desktop, PCs viejos como primera frontera y monetización después del proyecto sólido— está en [docs/vision.md](docs/vision.md). La vitrina pública con instaladores y repos es [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) (fuente en `site/`).
+
 ## Cómo funciona
 
 - Alpine Linux diskless mínimo corre en RAM desde la USB.
