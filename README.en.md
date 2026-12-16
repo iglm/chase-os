@@ -1,8 +1,26 @@
-# ChaseOS — agent mini operating system on USB
+<div align="center">
 
-[Español](README.md) · [English](README.en.md)
+# 🐾 ChaseOS
 
-Author: Lucas Mateo Tabares Franco · MIT License
+### Agent mini operating system on USB: boot the PC and Chase is already there
+
+**Diskless Alpine Linux in RAM + Chase on the console + persistence on `CHASEDATA`, installing nothing on the internal disk.**
+
+[Español](README.md) · [English](README.en.md) · [Showcase](https://chase.lucasmateo.cloud) · [Chase, the agent](https://github.com/iglm/chase)
+
+[![Chase release](https://img.shields.io/badge/Chase-latest%20release-2ea44f)](https://github.com/iglm/chase/releases/latest)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Showcase](https://img.shields.io/badge/showcase-chase.lucasmateo.cloud-orange)](https://chase.lucasmateo.cloud)
+
+![Boot architecture: USB, Alpine Linux, Chase and CHASEDATA persistence](docs/assets/arquitectura-arranque.svg)
+
+**Author: Lucas Mateo Tabares Franco · MIT License**
+
+</div>
+
+---
+
+## What ChaseOS is (and what it is not)
 
 **ChaseOS is the sibling repo of [Chase](https://github.com/iglm/chase).**
 Chase remains the agent: a single lightweight Go binary, your own
@@ -16,36 +34,111 @@ The split is deliberate: the agent evolves in `iglm/chase` and the
 boot, persistence and hardware layer evolves here, without putting
 operating-system logic inside the agent or agent logic inside boot.
 
-## Vision and showcase
+> **The truth that is not negotiable: Chase does use AI, extremely
+> efficiently.** Frequent work is solved with exact local tools at
+> 0 tokens; the model steps in only where language or judgment adds
+> value. It is never claimed that it "does not use AI".
 
-The full vision — two paths (Alpine today, native Rust tomorrow), lightweight terminal-only edition and desktop edition, old PCs as the first frontier and monetization after the project is solid — is in [docs/vision.en.md](docs/vision.en.md). The public showcase with installers and repos is [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) (source in `site/`).
+| Piece | Repo | Single responsibility |
+|---|---|---|
+| **Chase** | [`iglm/chase`](https://github.com/iglm/chase) | The agent: router, memory, tools, models, channels, brakes |
+| **ChaseOS** | `iglm/chase-os` (this repo) | USB boot: diskless Alpine, console, networking, persistence, mode |
+| **Rust kernel** | [`kernel-rust/`](kernel-rust/) | From-scratch native track, stage 1 verified in QEMU |
+| **Showcase** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) ([`site/`](site/)) | Installers, repos and public presentation |
 
-The canonical interconnection map between Chase, ChaseOS, GemBridge and the other siblings — contracts, netinstall-style setup with nothing preloaded, and technical feedback — is in [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md).
+---
 
-Chase as a local-model provider and manager — viability versus Ollama, staged design and why it is a module today rather than a new repo — is in [docs/chase-local-model-provider.en.md](docs/chase-local-model-provider.en.md).
+## Download and install
 
-The six strategies applied — human friction, validation rings, three lanes, Spanish tests, traceability, and graceful degradation — are in [docs/six-strategies-applied.en.md](docs/six-strategies-applied.en.md).
+> **Release honesty:** this repo (`iglm/chase-os`) **publishes no
+> releases of its own**. The `chaseusb.apkovl.tar.gz` layer ships
+> inside every Chase release. Do not look for a ChaseOS release: it
+> does not exist, and this README does not invent one.
 
-The Gemini second opinion already applied — 30/90-day focus, evidence levels, security gates, and Rust kernel pause criteria — is in [docs/gemini-second-opinion-applied.en.md](docs/gemini-second-opinion-applied.en.md).
+| What you want | Where it lives | How |
+|---|---|---|
+| **USB mini-OS layer** (`chaseusb.apkovl.tar.gz`) | [Latest Chase release](https://github.com/iglm/chase/releases/latest) | Download it from that release, verify its published SHA-256 and follow the [USB guide](docs/usb-guide.en.md) |
+| **Portable USB** (runs inside an already-booted Windows/Linux/macOS) | Chase release + [portable USB guide](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | Double-click the launcher; config and brain stay on the USB stick |
+| **Prepare the bootable USB step by step** | [docs/usb-guide.en.md](docs/usb-guide.en.md) | Alpine standard x86_64 + overlay at the root + `CHASEDATA` persistence |
+| **Try live or install alongside Windows** | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) | `chase-install` detects and shows the plan; it never shrinks Windows by itself |
+| **All installers and repos in one place** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) | Public showcase (source in [`site/`](site/)) |
+| **Build the layer yourself** | [`scripts/build-overlay.sh`](scripts/build-overlay.sh) | See "Build the layer" below |
+
+### Boot in 6 steps (summary; detail in the [USB guide](docs/usb-guide.en.md))
+
+1. USB stick of 2 GB or more (8 GB if you will store documents). **Preparing it erases its content**: back up first.
+2. Download the Alpine Linux **standard x86_64** image from its official site and verify its checksum.
+3. Create the bootable Alpine medium on a FAT32 partition (`setup-bootable` is the official route).
+4. Copy `chaseusb.apkovl.tar.gz` from the [Chase release](https://github.com/iglm/chase/releases/latest) to the root of the boot partition. The name matters: the hostname is `chaseusb`.
+5. Create persistence: a second partition labelled exactly `CHASEDATA` (recommended) or a `ChaseUSB/` folder on the boot partition.
+6. Boot from the USB stick (UEFI/BIOS boot menu). The first time, Chase opens `setup` on the console and saves configuration on the USB stick. Never paste keys into chats or repos.
+
+---
 
 ## How it works
 
-- Minimal Alpine Linux diskless runs in RAM from the USB stick.
-- A `chaseusb.apkovl.tar.gz` layer (apkovl) places Chase at
-  `/usr/local/bin/chase` and opens it on tty1.
-- Wired networking via DHCP (`eth0`) at boot.
-- Persistence outside RAM: a partition labelled `CHASEDATA`
-  (recommended) or a `ChaseUSB/` folder on the boot partition.
-  `config/chase.env`, `cerebro/` and the boot mode live there.
-- Safe Telegram by default: chat mode stays `standby` so it never
-  steals messages from another instance; only explicit `telegram`
-  mode becomes the single active bot poller.
+| Layer | What it does |
+|---|---|
+| **Diskless Alpine Linux** | Minimal system running in RAM from the USB stick; the internal disk is untouched |
+| **`chaseusb.apkovl.tar.gz` overlay** | Places Chase at `/usr/local/bin/chase` and opens it on tty1; tty2/tty3 stay as rescue consoles |
+| **Wired DHCP networking (`eth0`)** | Connectivity at boot over the reliable path |
+| **`CHASEDATA` / `ChaseUSB/` persistence** | Outside RAM: `config/chase.env`, `cerebro/` and the boot mode live there |
+| **Safe Telegram by default** | In `chat` mode it stays `standby` so it never steals messages from another instance; only explicit `telegram` mode is the single active bot poller |
 
-## Modes
+---
 
-`chase-usb-mode.txt` on the persistence decides the mode: `chat`
-(default), `telegram`, `desktop`, `scheduler` or `shell` (rescue).
-Details in [docs/architecture.en.md](docs/architecture.en.md).
+## Boot modes
+
+![ChaseOS modes: chat, telegram, desktop, scheduler and shell](docs/assets/modos.svg)
+
+`chase-usb-mode.txt` on the persistence decides the mode. If it does
+not exist, it is created with `chat`. To change it, edit that file
+from another computer or from the rescue console and reboot.
+
+| Mode | Result | Telegram |
+|---|---|---|
+| `chat` (default) | Main Chase console on tty1 | `standby`: never steals messages |
+| `telegram` | Chase polls the bot as the single active instance | Active: use only if no server/PC polls the same bot |
+| `desktop` | Local `chase desktop` interface | Per configuration; chat is the reliable route without a browser |
+| `scheduler` | Safe task scheduler only | No chat polling |
+| `shell` | Rescue console for maintenance | Off |
+
+Full detail: [docs/architecture.en.md](docs/architecture.en.md).
+
+---
+
+## Alpine today vs. Rust tomorrow
+
+![Chase ecosystem: ChaseOS, Chase, optional GemBridge and showcase](docs/assets/ecosistema.svg)
+
+| | **ChaseOS on Alpine (today)** | **Native Rust ChaseOS (tomorrow)** |
+|---|---|---|
+| Honest status | Current product: diskless Alpine on USB + Chase on console/desktop | Stage 1 verified in QEMU/OVMF: `no_std` UEFI kernel, console and real memory map |
+| Base | Minimal Alpine Linux in RAM + apkovl overlay | From-scratch kernel in [`kernel-rust/`](kernel-rust/), zero external crates |
+| Agent | Chase (Go) really running | Does not run the agent yet |
+| Persistence | `CHASEDATA` / `ChaseUSB/` | Once disk and user space are verified |
+| Live and installer | Live from USB + `chase-install` with plans and brakes | Same experience contract; not promised before it is tested |
+| Who it is for | Use it today on x86_64 PCs, revive old machines | Build, stage by stage, our own base with no operating system underneath |
+
+The Alpine route is the product that works today and stays
+untouched; the Rust track is born in parallel without slowing it
+down. Detail: [docs/kernel-rust.en.md](docs/kernel-rust.en.md) and
+[docs/vision.en.md](docs/vision.en.md).
+
+---
+
+## Live and guided installer
+
+Like installing Linux: try it live from the USB stick without
+touching the disk and, from there, install **alongside Windows**
+(dual boot) or **taking the whole disk**. `chase-install` detects,
+shows the plan and **never shrinks the Windows partition by
+itself**: alongside Windows it only installs into unallocated free
+space (minimum 16 GB) and guides you to shrink the volume from
+Windows itself if needed. Backup first, always. Detail:
+[docs/live-and-installer.en.md](docs/live-and-installer.en.md).
+
+---
 
 ## Build the layer
 
@@ -58,29 +151,55 @@ sh scripts/build-overlay.sh /path/to/chase-linux-amd64 chaseusb.apkovl.tar.gz
 sh tests/test-usb-os.sh
 ```
 
-USB preparation and boot: [docs/usb-guide.en.md](docs/usb-guide.en.md).
+The test simulates modes, Telegram roles, persistence and apkovl
+contents without hardware. USB preparation and boot:
+[docs/usb-guide.en.md](docs/usb-guide.en.md).
 
-## Native track: from-scratch operating system in Rust
-
-The Alpine route above is the product that works today and stays
-untouched. In parallel, the native track has begun: `kernel-rust/`
-is the seed of a `no_std` UEFI x86_64 Rust kernel, zero external
-crates, booting with no operating system underneath, reporting the
-real memory map and verified in QEMU/OVMF by a serial marker. Stage
-1 of a staged roadmap; it does not run the agent yet. Details:
-[docs/kernel-rust.en.md](docs/kernel-rust.en.md).
+---
 
 ## Honest limits
 
-- x86_64 (Intel/AMD) today. ARM, Raspberry Pi and Apple Silicon out.
-- Wired networking is the reliable path; Wi-Fi depends on the chip
-  and is not promised on every laptop.
-- The USB holds keys in `config/chase.env`: treat it as a key,
-  encrypted backup and rotation if lost.
-- Real-hardware proof per machine is still pending: boot a concrete
-  USB stick and confirm networking, console and persistence after
-  reboot. The layer is tested without hardware by
-  `tests/test-usb-os.sh`.
+| Limit | What it means in practice |
+|---|---|
+| x86_64 (Intel/AMD) only today | ARM, Raspberry Pi and Apple Silicon are out for now |
+| Wired networking is the reliable path | Wi-Fi depends on the chip and is not promised on every laptop |
+| The USB stick holds keys in `config/chase.env` | Treat it as a key: encrypted backup and rotation if lost |
+| Real-hardware proof per machine still pending | Boot a concrete USB stick and confirm networking, console and persistence after reboot; the layer is tested without hardware by [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
+| No release of its own in this repo | The overlay is downloaded from [Chase releases](https://github.com/iglm/chase/releases/latest) |
+| Rust kernel at stage 1 | Boots and reports memory in QEMU; does not run the agent yet and promises no dates |
+
+---
+
+## Bilingual documentation map
+
+All documentation exists in Spanish and English, full mirror.
+
+| Topic | Español | English |
+|---|---|---|
+| Vision: two paths, two editions | [docs/vision.md](docs/vision.md) | [docs/vision.en.md](docs/vision.en.md) |
+| Architecture and sibling boundary | [docs/arquitectura.md](docs/arquitectura.md) | [docs/architecture.en.md](docs/architecture.en.md) |
+| Step-by-step USB guide | [docs/guia-usb.md](docs/guia-usb.md) | [docs/usb-guide.en.md](docs/usb-guide.en.md) |
+| Native Rust kernel | [docs/kernel-rust.md](docs/kernel-rust.md) | [docs/kernel-rust.en.md](docs/kernel-rust.en.md) |
+| Live and guided installer | [docs/live-e-instalador.md](docs/live-e-instalador.md) | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) |
+| Ecosystem interconnections | [docs/interconexiones-ecosistema.md](docs/interconexiones-ecosistema.md) | [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md) |
+| Philosophy | [docs/filosofia.md](docs/filosofia.md) | [docs/filosofia.en.md](docs/filosofia.en.md) |
+| Licensing and monetization | [docs/licencias-monetizacion.md](docs/licencias-monetizacion.md) | [docs/licensing-monetization.en.md](docs/licensing-monetization.en.md) |
+| Six strategies applied | [docs/seis-estrategias-aplicadas.md](docs/seis-estrategias-aplicadas.md) | [docs/six-strategies-applied.en.md](docs/six-strategies-applied.en.md) |
+| Gemini second opinion applied | [docs/segunda-opinion-gemini-aplicada.md](docs/segunda-opinion-gemini-aplicada.md) | [docs/gemini-second-opinion-applied.en.md](docs/gemini-second-opinion-applied.en.md) |
+| Chase as local-model provider | [docs/chase-proveedor-modelos-locales.md](docs/chase-proveedor-modelos-locales.md) | [docs/chase-local-model-provider.en.md](docs/chase-local-model-provider.en.md) |
+| Changelog | [CHANGELOG.md](CHANGELOG.md) | [CHANGELOG.en.md](CHANGELOG.en.md) |
+| Showcase (source) | [site/README.md](site/README.md) | [site/README.en.md](site/README.en.md) |
+
+| Community and project | Link |
+|---|---|
+| How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Code of conduct | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+| Security | [SECURITY.md](SECURITY.md) |
+| Support | [SUPPORT.md](SUPPORT.md) |
+| Third-party notices | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| License | [LICENSE](LICENSE) |
+
+---
 
 ## Donations
 
@@ -91,9 +210,14 @@ If ChaseOS helps you, you can support the work of Lucas Mateo Tabares Franco:
 - BTC: `16QGQmpUQBnkSLtwcQQk8oYvLP9Er6EJQT`
 - TRX (Tron/TRC20, minimum >0,99 TRX): `TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv`
 
-## Live and guided installer
+---
 
-Try without installing from USB, install alongside Windows (dual
-boot), or take the whole disk: `chase-install` detects, shows the
-plan, and never shrinks the Windows partition by itself. Detail:
-[docs/live-and-installer.en.md](docs/live-and-installer.en.md).
+<div align="center">
+
+**ChaseOS** · Author: **Lucas Mateo Tabares Franco** · [MIT](LICENSE) License
+
+[Español](README.md) · [English](README.en.md) · [Showcase](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chase releases](https://github.com/iglm/chase/releases/latest)
+
+*Chase does use AI, extremely efficiently: local tools first, a model only when needed.*
+
+</div>
