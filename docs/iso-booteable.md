@@ -5,8 +5,8 @@
 Autor: Lucas Mateo Tabares Franco · Licencia MIT · 2026-12-16
 
 > ⚠️ **ISO publicada obsoleta (2026-12-17):** los archivos de abajo
-> traen Chase v0.22.3 y Chase ya va en 0.34.0 (`manifiesto.env`,
-> caduca 2026-12-24). La próxima ISO fija 0.34.0; hasta reconstruirla
+> traen Chase v0.22.3 y Chase ya va en 0.37.0 (`manifiesto.env`,
+> caduca 2026-12-24). La próxima ISO fija 0.37.0; hasta reconstruirla
 > y republicarla, esta descargable no es la versión actual.
 
 La ISO de ChaseOS es **el instalador que se enchufa**: la grabas en una
@@ -212,7 +212,10 @@ scripts/build-iso.sh --test-qemu chaseos-0.22.3-x86_64.iso
 scripts/build-iso.sh --test-qemu-secureboot chaseos-0.22.3-secureboot-x86_64.iso
 ```
 
-El script fija Alpine 3.25.1 y Chase v0.22.3 por versión y SHA-256,
+El script fija Alpine 3.25.1 y Chase v0.37.0 exacto (commit
+`5364cf09923323513607212e1b3331ac2e6c2a8a` en `manifiesto.env`) y verifica el tarball por SHA-256
+contra la release; si esa release aun no existe, falla en voz
+alta sin caer a otra version,
 reconstruye el apkovl desde `rootfs/` (incluye `chase-install`) con el
 binario Chase verificado de la release; la edición escritorio suma los
 paquetes Alpine fijados en `scripts/desktop-packages.txt` y la capa
