@@ -21,7 +21,8 @@ contrato: el botón ejecuta `chase-install`) ofrece:
 
 1. **Probar sin instalar.** Seguir en vivo desde la USB. Nada se
    escribe en el disco; cerebro y configuración viven en
-   `CHASEDATA`/`ChaseUSB/`.
+   `CHASEDATA`/`ChaseUSB/`. Semáforo solo lectura:
+   `chase-semaforo` — ver [probar-sin-tocar-disco.md](probar-sin-tocar-disco.md).
 2. **Instalar al ladito de Windows (arranque dual).** Windows se
    conserva intacto y al encender el PC se elige Windows o ChaseOS.
 3. **Instalar tomando todo el disco.** Para PCs viejos dedicados:

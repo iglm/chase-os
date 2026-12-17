@@ -189,3 +189,24 @@ out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-sin.txt" CHASE_USB_RAM_DIR="$TMP/ram" CHA
   "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
 printf '%s\n' "$out" | grep -q "^DATA=$TMP/ram\$"
 echo "frente8 chaseos tests ok"
+
+# --- Frente P1 instaladores: semaforo probar sin tocar disco ---
+sh -n "$ROOT/rootfs/usr/local/bin/chase-semaforo"
+printf '32' > "$TMP/free.txt"
+out=$(env $INST_ENV "$ROOT/rootfs/usr/local/bin/chase-semaforo")
+printf '%s\n' "$out" | grep -q '^SEMAFORO_PROBAR=VERDE$'
+printf '%s\n' "$out" | grep -q '^SEMAFORO_JUNTO=AMARILLO$'
+printf '%s\n' "$out" | grep -q '^SEMAFORO_TODO=ROJO$'
+printf '%s\n' "$out" | grep -q '^SOLO_LECTURA=si$'
+printf '0' > "$TMP/free.txt"
+out=$(env $INST_ENV "$ROOT/rootfs/usr/local/bin/chase-semaforo")
+printf '%s\n' "$out" | grep -q '^SEMAFORO_PROBAR=VERDE$'
+printf '%s\n' "$out" | grep -q '^SEMAFORO_JUNTO=ROJO$'
+printf '%s\n' "$out" | grep -q 'ESPACIO'
+# El semaforo y el asistente viajan ejecutables en el overlay.
+sh "$ROOT/scripts/build-overlay.sh" "$TMP/fake-chase" "$TMP/chaseusb.apkovl.tar.gz" >/dev/null
+tar -tvzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q 'rwxr-xr-x.*./usr/local/bin/chase-semaforo$'
+tar -tvzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q 'rwxr-xr-x.*./usr/local/bin/chase-asistente$'
+grep -q 'chase-semaforo' "$ROOT/docs/probar-sin-tocar-disco.md"
+grep -q 'chase-semaforo' "$ROOT/docs/try-without-touching-disk.en.md"
+echo "semaforo p1 tests ok"

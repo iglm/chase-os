@@ -64,6 +64,7 @@ operating-system logic inside the agent or agent logic inside boot.
 | **Portable USB** (runs inside an already-booted Windows/Linux/macOS) | Chase release + [portable USB guide](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | Double-click the launcher; config and brain stay on the USB stick |
 | **Prepare the bootable USB step by step** | [docs/usb-guide.en.md](docs/usb-guide.en.md) | Alpine standard x86_64 + overlay at the root + `CHASEDATA` persistence |
 | **Try live or install alongside Windows** | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) | `chase-install` detects and shows the plan; it never shrinks Windows by itself |
+| **Try without touching the disk (traffic light)** | [docs/try-without-touching-disk.en.md](docs/try-without-touching-disk.en.md) | Read-only `chase-semaforo`: 🟢 try live, 🟡 alongside Windows if preflight allows, 🔴 not yet / whole disk |
 | **All installers and repos in one place** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) | Public showcase (source in [`site/`](site/)) |
 | **Build the layer yourself** | [`scripts/build-overlay.sh`](scripts/build-overlay.sh) | See "Build the layer" below |
 
@@ -189,6 +190,7 @@ All documentation exists in Spanish and English, full mirror.
 | Bootable ISO and Secure Boot | [docs/iso-booteable.md](docs/iso-booteable.md) | [docs/iso-booteable.en.md](docs/iso-booteable.en.md) |
 | Native Rust kernel | [docs/kernel-rust.md](docs/kernel-rust.md) | [docs/kernel-rust.en.md](docs/kernel-rust.en.md) |
 | Live and guided installer | [docs/live-e-instalador.md](docs/live-e-instalador.md) | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) |
+| Try without touching the disk (traffic light) | [docs/probar-sin-tocar-disco.md](docs/probar-sin-tocar-disco.md) | [docs/try-without-touching-disk.en.md](docs/try-without-touching-disk.en.md) |
 | Ecosystem interconnections | [docs/interconexiones-ecosistema.md](docs/interconexiones-ecosistema.md) | [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md) |
 | Philosophy | [docs/filosofia.md](docs/filosofia.md) | [docs/filosofia.en.md](docs/filosofia.en.md) |
 | Licensing and monetization | [docs/licencias-monetizacion.md](docs/licencias-monetizacion.md) | [docs/licensing-monetization.en.md](docs/licensing-monetization.en.md) |

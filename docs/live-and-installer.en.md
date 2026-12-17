@@ -21,6 +21,8 @@ ChaseOS** button (`chase desktop`; contract: the button runs
 
 1. **Try without installing.** Stay live from USB. Nothing is
    written to disk; brain and config live in `CHASEDATA`/`ChaseUSB/`.
+   Read-only traffic light: `chase-semaforo` — see
+   [try-without-touching-disk.en.md](try-without-touching-disk.en.md).
 2. **Install alongside Windows (dual boot).** Windows stays intact;
    at power-on you choose Windows or ChaseOS.
 3. **Install taking the whole disk.** For dedicated old PCs: erases

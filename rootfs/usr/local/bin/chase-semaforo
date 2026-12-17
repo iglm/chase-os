@@ -1,0 +1,55 @@
+#!/bin/sh
+# chase-semaforo - ¿puedo probar ChaseOS sin tocar el disco?
+# SOLO LECTURA: no monta, no escribe, no particiona. Traduce el
+# preflight de chase-install a un semáforo en lenguaje simple:
+#   VERDE    probar en vivo desde la USB (no toca el disco)
+#   AMARILLO instalar junto a Windows, si el preflight lo permite
+#   ROJO     no instalar así todavía / todo el disco siempre rojo
+# Salida máquina: SEMAFORO_PROBAR/JUNTO/TODO + SOLO_LECTURA=si.
+set -eu
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+INST=${CHASE_INSTALL_BIN:-$DIR/chase-install}
+[ -x "$INST" ] || INST=$(command -v chase-install || true)
+if [ -z "$INST" ] || [ ! -x "$INST" ]; then
+  echo "No encontré chase-install al lado de chase-semaforo." >&2
+  echo "Siguiente paso: corre esto desde la USB de ChaseOS o define CHASE_INSTALL_BIN." >&2
+  exit 2
+fi
+
+echo "ChaseOS - semáforo (solo lectura: nada se montó ni se escribió)"
+echo ""
+echo "🟢 VERDE - Probar sin tocar el disco"
+echo "   Ya estás en vivo desde la USB, en RAM. El disco interno y"
+echo "   Windows no se tocan; tu cerebro y configuración viven en"
+echo "   la USB (CHASEDATA/ChaseUSB). Puedes probar tranquilo y"
+echo "   apagar sin instalar nada: chase-install probar"
+echo "SEMAFORO_PROBAR=VERDE"
+echo ""
+
+rc=0; junto=$("$INST" preflight junto 2>/dev/null) || rc=$?
+if [ "$rc" = 0 ]; then
+  echo "🟡 AMARILLO - Instalar al ladito de Windows: se puede, con cuidado"
+  echo "   El preflight no encontró bloqueos. Antes: respaldo de tus"
+  echo "   archivos fuera del equipo y, si usas BitLocker, tu clave"
+  echo "   de recuperación a mano (ChaseOS no la pide ni la guarda)."
+  echo "   Plan exacto antes de escribir: chase-install junto"
+  echo "SEMAFORO_JUNTO=AMARILLO"
+else
+  echo "🔴 ROJO - Instalar al ladito de Windows: todavía no"
+  printf '%s\n' "$junto" | grep '^BLOQUEO=' | sed 's/^BLOQUEO=/   - /' || true
+  echo "   Probar en vivo (verde) sigue siendo seguro. Resuelve los"
+  echo "   bloqueos de arriba y vuelve a correr: chase-semaforo"
+  echo "SEMAFORO_JUNTO=ROJO"
+fi
+echo ""
+
+rc=0; todo=$("$INST" preflight todo 2>/dev/null) || rc=$?
+echo "🔴 ROJO - Instalar tomando todo el disco: borra Windows y todo"
+echo "   Solo para un PC viejo dedicado a ChaseOS, con respaldo"
+echo "   verificado fuera del equipo y confirmación escrita."
+if [ "$rc" != 0 ]; then
+  printf '%s\n' "$todo" | grep '^BLOQUEO=' | sed 's/^BLOQUEO=/   - /' || true
+fi
+echo "   Plan exacto: chase-install todo"
+echo "SEMAFORO_TODO=ROJO"
+echo "SOLO_LECTURA=si"

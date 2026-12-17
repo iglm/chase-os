@@ -65,6 +65,7 @@ dentro del arranque.
 | **USB portable** (corre dentro de Windows/Linux/macOS ya encendido) | Release de Chase + [guía USB portable](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | Doble clic al lanzador; config y cerebro quedan en la USB |
 | **Preparar la USB arrancable paso a paso** | [docs/guia-usb.md](docs/guia-usb.md) | Alpine standard x86_64 + overlay en la raíz + persistencia `CHASEDATA` |
 | **Probar en vivo o instalar junto a Windows** | [docs/live-e-instalador.md](docs/live-e-instalador.md) | `chase-install` detecta y muestra el plan; nunca encoge Windows por su cuenta |
+| **Probar sin tocar el disco (semáforo)** | [docs/probar-sin-tocar-disco.md](docs/probar-sin-tocar-disco.md) | `chase-semaforo` solo lectura: 🟢 probar en vivo, 🟡 junto a Windows si el preflight lo permite, 🔴 no todavía / todo el disco |
 | **Todos los instaladores y repos en un solo lugar** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) | Vitrina pública (fuente en [`site/`](site/)) |
 | **Construir la capa tú mismo** | [`scripts/build-overlay.sh`](scripts/build-overlay.sh) | Ver «Construir la capa» abajo |
 
@@ -190,6 +191,7 @@ Toda la documentación existe en español y en inglés, espejo completo.
 | ISO booteable y Secure Boot | [docs/iso-booteable.md](docs/iso-booteable.md) | [docs/iso-booteable.en.md](docs/iso-booteable.en.md) |
 | Kernel Rust nativo | [docs/kernel-rust.md](docs/kernel-rust.md) | [docs/kernel-rust.en.md](docs/kernel-rust.en.md) |
 | Live e instalador guiado | [docs/live-e-instalador.md](docs/live-e-instalador.md) | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) |
+| Probar sin tocar el disco (semáforo) | [docs/probar-sin-tocar-disco.md](docs/probar-sin-tocar-disco.md) | [docs/try-without-touching-disk.en.md](docs/try-without-touching-disk.en.md) |
 | Interconexiones del ecosistema | [docs/interconexiones-ecosistema.md](docs/interconexiones-ecosistema.md) | [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md) |
 | Filosofía | [docs/filosofia.md](docs/filosofia.md) | [docs/filosofia.en.md](docs/filosofia.en.md) |
 | Licencias y monetización | [docs/licencias-monetizacion.md](docs/licencias-monetizacion.md) | [docs/licensing-monetization.en.md](docs/licensing-monetization.en.md) |
