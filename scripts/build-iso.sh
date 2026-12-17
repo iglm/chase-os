@@ -52,10 +52,10 @@
 # Requisitos: xorriso, curl o wget, tar, gzip, sha256sum.
 set -eu
 
-# Ultima release PUBLICADA de Chase (el codigo puede ir adelante: la
-# ISO precarga solo binarios de release verificados, nunca un build
-# local sin hash declarado).
-CHASE_VERSION=${CHASE_VERSION:-0.22.8}
+# Chase fijado EXACTO para esta ISO: 0.28.0. La ISO precarga solo el
+# tarball oficial de esa release verificado contra SHA256SUMS.txt;
+# nunca un build local sin hash declarado ni otra version en silencio.
+CHASE_VERSION=${CHASE_VERSION:-0.28.0}
 ALPINE_VERSION=3.25.1
 ALPINE_BRANCH=v${ALPINE_VERSION%.*}
 ALPINE_ISO="alpine-standard-${ALPINE_VERSION}-x86_64.iso"

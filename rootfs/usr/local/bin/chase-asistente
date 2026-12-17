@@ -1,0 +1,22 @@
+#!/bin/sh
+# chase-asistente - Asistente intuitivo de primer arranque ChaseOS.
+# Elige modelo local descargable o API (7api / OpenRouter). Nada se
+# descarga ni se guarda sin orden expresa del dueno; la clave API la
+# escribe el dueno en la consola y queda solo en la config del USB
+# (0700/0600), nunca en la ISO ni en logs.
+set -eu
+BIN=${CHASE_BIN:-/usr/local/bin/chase}
+echo "ChaseOS - elige como piensa Chase:"
+echo "  1) Modelo local (sin internet tras descargarlo, tu orden manda)"
+echo "  2) API 7api (clave tuya)"
+echo "  3) API OpenRouter (clave tuya)"
+echo "  4) Solo herramientas locales, 0 tokens, sin modelo"
+printf 'Opcion [1-4]: '
+read -r op
+case "$op" in
+  1) "$BIN" modelo-local ;;
+  2) CHASE_PROVIDER=7api "$BIN" setup ;;
+  3) CHASE_PROVIDER=openrouter "$BIN" setup ;;
+  4) echo "Listo: herramientas locales activas. Corre chase-asistente cuando quieras modelo." ;;
+  *) echo "Opcion no valida. Siguiente paso: corre chase-asistente otra vez." >&2; exit 2 ;;
+esac
