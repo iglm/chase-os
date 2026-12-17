@@ -1,0 +1,15 @@
+#!/bin/sh
+# ChaseOS tramo 51-100 (2026-12-17). POSIX sh, sin dependencias nuevas.
+set -eu
+# Idea 97: ChaseOS Lite para equipos antiguos (minimos declarados).
+# uso: chase-lite [ram_kb]  -> dictamen + perfil recomendado.
+RAM_KB="${1:-$(awk '/^MemTotal:/{print $2}' "${CHASE_MEMINFO:-/proc/meminfo}")}"
+echo "minimos_lite: ram=512MiB disco=2GiB cpu=x86_64"
+if [ "$RAM_KB" -lt 524288 ]; then
+  echo "dictamen: por debajo del minimo Lite (RAM ${RAM_KB} KiB); no instalar a ciegas"
+  exit 1
+elif [ "$RAM_KB" -lt 1048576 ]; then
+  echo "dictamen: Lite con zram y sin escritorio pesado (RAM ${RAM_KB} KiB)"
+else
+  echo "dictamen: Lite holgado o edicion completa (RAM ${RAM_KB} KiB)"
+fi

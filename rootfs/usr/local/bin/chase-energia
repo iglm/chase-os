@@ -1,0 +1,19 @@
+#!/bin/sh
+# ChaseOS tramo 51-100 (2026-12-17). POSIX sh, sin dependencias nuevas.
+set -eu
+# Idea 76 (+88 parcial): perfiles de energia ahorro|balanceado|rendimiento.
+# uso: chase-energia <perfil>  (CHASE_SYSFS permite mock; sin sysfs solo declara)
+PERFIL="${1:-balanceado}"
+case "$PERFIL" in
+  ahorro) GOV=powersave; BRILLO=40;;
+  balanceado) GOV=schedutil; BRILLO=70;;
+  rendimiento) GOV=performance; BRILLO=100;;
+  *) echo "perfil desconocido: $PERFIL" >&2; exit 2;;
+esac
+SYS="${CHASE_SYSFS:-/sys}"
+aplicados=0
+for f in "$SYS"/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+  [ -w "$f" ] && echo "$GOV" > "$f" && aplicados=$((aplicados+1))
+done
+echo "perfil=$PERFIL governor=$GOV brillo=$BRILLO cpus_ajustadas=$aplicados"
+[ "$aplicados" -eq 0 ] && echo "nota: sin cpufreq escribible (VM/QEMU); perfil declarado, no aplicado"

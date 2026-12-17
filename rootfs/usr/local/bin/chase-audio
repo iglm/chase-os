@@ -1,0 +1,26 @@
+#!/bin/sh
+# ChaseOS tramo 51-100 (2026-12-17). POSIX sh, sin dependencias nuevas.
+set -eu
+# Idea 71: audio en tiempo real con PipeWire+WirePlumber.
+# uso: chase-audio estado|preparar   (CHASE_BIN_DIR permite mocks en pruebas)
+BIN="${CHASE_BIN_DIR:-/usr/bin}"
+case "${1:-estado}" in
+  estado)
+    for b in pipewire wireplumber pw-top; do
+      if [ -x "$BIN/$b" ]; then echo "$b: presente"; else echo "$b: FALTA"; fi
+    done
+    if [ -x "$BIN/pw-top" ]; then echo "latencia/cortes: medir con pw-top en hardware real"; fi
+    ;;
+  preparar)
+    # Configuracion de baja latencia declarada, no aplicada a ciegas:
+    # se escribe solo si el directorio destino es escribible.
+    DIR="${CHASE_AUDIO_CONF_DIR:-/etc/pipewire/pipewire.conf.d}"
+    mkdir -p "$DIR"
+    cat > "$DIR/10-chase-baja-latencia.conf" <<'CONF'
+# ChaseOS: quantum bajo para captura de voz (idea 71)
+context.properties = { default.clock.quantum = 256 }
+CONF
+    echo "configuracion escrita en $DIR/10-chase-baja-latencia.conf"
+    ;;
+  *) echo "uso: chase-audio estado|preparar" >&2; exit 2;;
+esac

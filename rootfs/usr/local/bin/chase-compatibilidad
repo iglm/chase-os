@@ -1,0 +1,16 @@
+#!/bin/sh
+# ChaseOS tramo 51-100 (2026-12-17). POSIX sh, sin dependencias nuevas.
+set -eu
+# Idea 80: detector de compatibilidad de hardware (matriz compartible).
+# uso: chase-compatibilidad   (CHASE_SYSFS/CHASE_BIN_DIR permiten mocks)
+SYS="${CHASE_SYSFS:-/sys}"; BIN="${CHASE_BIN_DIR:-/usr/bin}"
+estado() { if [ -e "$2" ]; then echo "$1: verificado"; else echo "$1: no-soportado-o-ausente"; fi; }
+echo "# Reporte de compatibilidad ChaseOS"
+estado "wifi" "$SYS/class/net/wlan0"
+estado "audio" "$SYS/class/sound/card0"
+estado "camara" "$SYS/class/video4linux/video0"
+estado "bateria" "$SYS/class/power_supply/BAT0"
+estado "graficos" "$SYS/class/drm/card0"
+if [ -e "$SYS/power/state" ]; then echo "suspension: probable ($(cat "$SYS/power/state"))";
+else echo "suspension: no-soportado-o-ausente"; fi
+if [ -x "$BIN/pipewire" ]; then echo "pipewire: verificado"; else echo "pipewire: no-soportado-o-ausente"; fi

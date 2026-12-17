@@ -1,0 +1,15 @@
+#!/bin/sh
+# ChaseOS tramo 51-100 (2026-12-17). POSIX sh, sin dependencias nuevas.
+set -eu
+# Idea 77: observabilidad ligera en lenguaje llano.
+# uso: chase-observa [archivo-ps]  (formato: %cpu %mem comando, una por linea)
+# Sin archivo usa ps real. Sugiere accion, nunca mata procesos solo.
+ENTRADA="${1:-}"
+if [ -n "$ENTRADA" ]; then DATOS=$(cat "$ENTRADA");
+else DATOS=$(ps -eo pcpu,pmem,comm --no-headers 2>/dev/null || ps aux); fi
+echo "$DATOS" | sort -rn | head -3 | while read -r cpu mem cmd; do
+  [ -n "${cmd:-}" ] || continue
+  echo "«$cmd» usa ${cpu}% de procesador y ${mem}% de memoria."
+  awk -v c="$cpu" 'BEGIN{exit !(c>=50)}' && \
+    echo "  Es el principal sospechoso si el equipo va lento; si no lo necesitas, cierralo tu."
+done
