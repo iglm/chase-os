@@ -3,16 +3,12 @@
 ## Sin publicar — 2026-12-17
 
 - Versión sincronizada: `manifiesto.env` (fuente única, fecha
-  2026-12-17, caduca 2026-12-24) fija Chase 0.37.0 exacto, verificado
+  2026-12-17, caduca 2026-12-24) fija Chase 0.34.0 exacto, verificado
   contra `internal/buildinfo` de Chase; `build-iso.sh` lo lee, lo
   incrusta en la ISO y `--verificar-manifiesto` avisa OBSOLETO si
   venció o si la ISO publicada (0.22.3) no es la versión fijada. La
   ISO descargable sigue siendo 0.22.3 hasta reconstruirla: declarada
-  obsoleta, no renombrada. Pin exacto a Chase 0.37.0 tanda 2,
-  commit `5364cf09923323513607212e1b3331ac2e6c2a8a` en `CHASE_COMMIT_SHA`;
-  `--verificar-manifiesto` lo emite y el constructor lo exige
-  (40 hex) y falla en voz alta si la release v0.37.0 aun no
-  publica tarball+SHA256SUMS, sin caer a 0.36.0.
+  obsoleta, no renombrada.
 - Preflight del instalador solo lectura: `chase-install preflight
   [junto|todo] [--exportar plan.txt]` emite plan exportable
   clave=valor con bloqueos por hibernación de Windows, ESP

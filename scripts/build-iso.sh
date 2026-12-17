@@ -64,21 +64,16 @@ manifiesto_get() { # clave
   awk -F= -v k="$1" '$1 == k {sub(/^[^=]*=/, ""); gsub(/[ \r]/, ""); print; exit}' "$MANIFIESTO_FILE"
 }
 MANIFIESTO_CHASE=$(manifiesto_get CHASE_VERSION)
-MANIFIESTO_SHA=$(manifiesto_get CHASE_COMMIT_SHA)
 MANIFIESTO_ALPINE=$(manifiesto_get ALPINE_VERSION)
 ISO_PUBLICADA=$(manifiesto_get ISO_PUBLICADA_CHASE_VERSION)
 MANIFIESTO_FECHA=$(manifiesto_get MANIFIESTO_FECHA)
 MANIFIESTO_CADUCA=$(manifiesto_get MANIFIESTO_CADUCA)
-# Chase fijado EXACTO para esta ISO: el del manifiesto (0.37.0,
-# commit 5364cf09923323513607212e1b3331ac2e6c2a8a,
-# tanda 2 cableada, sincronizado con internal/buildinfo de Chase
-# el 2026-12-17). La ISO
+# Chase fijado EXACTO para esta ISO: el del manifiesto (0.34.0,
+# sincronizado con internal/buildinfo de Chase el 2026-12-17). La ISO
 # precarga solo el tarball oficial de esa release verificado contra
 # SHA256SUMS.txt; nunca un build local sin hash declarado ni otra
 # version en silencio. Sin manifiesto no se adivina la version.
 [ -n "$MANIFIESTO_CHASE" ] || { echo "ERROR: falta CHASE_VERSION en $MANIFIESTO_FILE; no construyo adivinando la version de Chase." >&2; exit 1; }
-case "$MANIFIESTO_SHA" in *[!0-9a-f]*|"") echo "ERROR: CHASE_COMMIT_SHA ausente o no hexadecimal en $MANIFIESTO_FILE; la ISO exige el commit exacto de Chase, no solo la version." >&2; exit 1 ;; esac
-[ ${#MANIFIESTO_SHA} -eq 40 ] || { echo "ERROR: CHASE_COMMIT_SHA debe tener 40 caracteres (SHA completo), tiene ${#MANIFIESTO_SHA}." >&2; exit 1; }
 CHASE_VERSION=${CHASE_VERSION:-$MANIFIESTO_CHASE}
 ALPINE_VERSION=${MANIFIESTO_ALPINE:-3.25.1}
 ALPINE_BRANCH=v${ALPINE_VERSION%.*}
@@ -117,8 +112,8 @@ verify_sha256() {
 verificar_manifiesto() {
   hoy=${CHASEOS_HOY:-$(date +%F)}
   estado=vigente; rc=0
-  printf 'CHASE_VERSION=%s\nCHASE_COMMIT_SHA=%s\nALPINE_VERSION=%s\nISO_PUBLICADA_CHASE_VERSION=%s\nMANIFIESTO_FECHA=%s\nMANIFIESTO_CADUCA=%s\nHOY=%s\n' \
-    "$CHASE_VERSION" "${MANIFIESTO_SHA:-desconocido}" "$ALPINE_VERSION" "${ISO_PUBLICADA:-desconocida}" \
+  printf 'CHASE_VERSION=%s\nALPINE_VERSION=%s\nISO_PUBLICADA_CHASE_VERSION=%s\nMANIFIESTO_FECHA=%s\nMANIFIESTO_CADUCA=%s\nHOY=%s\n' \
+    "$CHASE_VERSION" "$ALPINE_VERSION" "${ISO_PUBLICADA:-desconocida}" \
     "${MANIFIESTO_FECHA:-desconocida}" "${MANIFIESTO_CADUCA:-desconocida}" "$hoy"
   if [ -z "$MANIFIESTO_CADUCA" ] || [ "$hoy" \> "$MANIFIESTO_CADUCA" ]; then
     echo "AVISO OBSOLETO: el manifiesto vencio (caduca ${MANIFIESTO_CADUCA:-sin fecha}, hoy $hoy); re-verifica la version de Chase en su buildinfo antes de construir." >&2
@@ -264,7 +259,7 @@ WORK_DIR=${WORK_DIR:-$(mktemp -d)}
 mkdir -p "$WORK_DIR/dl" "$WORK_DIR/tree" "$WORK_DIR/overlay" "$WORK_DIR/apkovl-src" "$WORK_DIR/pkgs"
 if [ "${KEEP_WORK:-}" != 1 ]; then trap 'rm -rf "$WORK_DIR"' EXIT INT TERM; fi
 verificar_manifiesto || true
-log "ChaseOS $EDITION: Chase v$CHASE_VERSION ($MANIFIESTO_SHA) + Alpine $ALPINE_VERSION -> $OUT_DIR/$ISO_NAME"
+log "ChaseOS $EDITION: Chase v$CHASE_VERSION + Alpine $ALPINE_VERSION -> $OUT_DIR/$ISO_NAME"
 
 [ -f "$WORK_DIR/dl/$ALPINE_ISO" ] || download "$ALPINE_URL" "$WORK_DIR/dl/$ALPINE_ISO"
 verify_sha256 "$WORK_DIR/dl/$ALPINE_ISO" "$ALPINE_SHA256"; log "SHA-256 OK: Alpine ISO"
@@ -275,10 +270,10 @@ if [ -n "${CHASE_BIN_LOCAL:-}" ]; then
   mkdir -p "$WORK_DIR/apkovl-src/usr/local/bin"
   install -m 0755 "$CHASE_BIN_LOCAL" "$WORK_DIR/apkovl-src/usr/local/bin/chase"
 else
-  [ -f "$WORK_DIR/dl/SHA256SUMS.txt" ] || ( download "$CHASE_RELEASE_URL/SHA256SUMS.txt" "$WORK_DIR/dl/SHA256SUMS.txt" ) || die "la release v$CHASE_VERSION (commit $MANIFIESTO_SHA) aun no publica SHA256SUMS.txt; no caigo a otra version ni renombro una ISO vieja: publica la release exacta o usa CHASE_BIN_LOCAL con CHASE_BIN_SHA256 declarado"
+  [ -f "$WORK_DIR/dl/SHA256SUMS.txt" ] || download "$CHASE_RELEASE_URL/SHA256SUMS.txt" "$WORK_DIR/dl/SHA256SUMS.txt"
   expected=${CHASE_TARBALL_SHA256:-$(awk -v f="$CHASE_TARBALL" '$2 == f || $2 == "*" f {print $1}' "$WORK_DIR/dl/SHA256SUMS.txt")}
   [ -n "$expected" ] || die "SHA256SUMS.txt de la release v$CHASE_VERSION no trae $CHASE_TARBALL; no construyo sin verificacion"
-  [ -f "$WORK_DIR/dl/$CHASE_TARBALL" ] || ( download "$CHASE_RELEASE_URL/$CHASE_TARBALL" "$WORK_DIR/dl/$CHASE_TARBALL" ) || die "la release v$CHASE_VERSION (commit $MANIFIESTO_SHA) aun no publica $CHASE_TARBALL; no caigo a otra version"
+  [ -f "$WORK_DIR/dl/$CHASE_TARBALL" ] || download "$CHASE_RELEASE_URL/$CHASE_TARBALL" "$WORK_DIR/dl/$CHASE_TARBALL"
   verify_sha256 "$WORK_DIR/dl/$CHASE_TARBALL" "$expected"; log "SHA-256 OK: Chase v$CHASE_VERSION ($CHASE_TARBALL)"
   mkdir -p "$WORK_DIR/chase-bin"
   tar -xzf "$WORK_DIR/dl/$CHASE_TARBALL" -C "$WORK_DIR/chase-bin"

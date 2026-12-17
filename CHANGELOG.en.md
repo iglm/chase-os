@@ -3,16 +3,12 @@
 ## Unreleased — 2026-12-17
 
 - Version synced: `manifiesto.env` (single source, dated 2026-12-17,
-  expires 2026-12-24) pins Chase 0.37.0 exact, verified against
+  expires 2026-12-24) pins Chase 0.34.0 exact, verified against
   Chase's `internal/buildinfo`; `build-iso.sh` reads it, embeds it in
   the ISO, and `--verificar-manifiesto` warns STALE when expired or
   when the published ISO (0.22.3) is not the pinned version. The
   downloadable ISO is still 0.22.3 until rebuilt: declared stale, not
-  renamed. Exact pin to Chase 0.37.0 tanda 2, commit
-  `5364cf09923323513607212e1b3331ac2e6c2a8a` in `CHASE_COMMIT_SHA`;
-  `--verificar-manifiesto` emits it and the builder requires it
-  (40 hex) and fails loudly if the v0.37.0 release has not
-  published tarball+SHA256SUMS yet, without falling back to 0.36.0.
+  renamed.
 - Read-only installer preflight: `chase-install preflight
   [junto|todo] [--exportar plan.txt]` emits an exportable key=value
   plan with blockers for Windows hibernation, missing/ambiguous/small

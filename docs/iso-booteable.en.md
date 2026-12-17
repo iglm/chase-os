@@ -5,8 +5,8 @@
 Author: Lucas Mateo Tabares Franco · MIT License · 2026-12-16
 
 > ⚠️ **Published ISO stale (2026-12-17):** the files below carry
-> Chase v0.22.3 and Chase is now at 0.37.0 (`manifiesto.env`, expires
-> 2026-12-24). The next ISO pins 0.37.0; until it is rebuilt and
+> Chase v0.22.3 and Chase is now at 0.34.0 (`manifiesto.env`, expires
+> 2026-12-24). The next ISO pins 0.34.0; until it is rebuilt and
 > republished, this download is not the current version.
 
 The ChaseOS ISO is **the installer you plug in**: write it to a USB
@@ -207,10 +207,8 @@ scripts/build-iso.sh --test-qemu chaseos-0.22.3-x86_64.iso
 scripts/build-iso.sh --test-qemu-secureboot chaseos-0.22.3-secureboot-x86_64.iso
 ```
 
-The script pins Alpine 3.25.1 and Chase v0.37.0 exact (commit
-`5364cf09923323513607212e1b3331ac2e6c2a8a` in `manifiesto.env`) and verifies the tarball by SHA-256
-against the release; if that release does not exist yet, it fails
-loudly without falling back to another version and rebuilds the apkovl from `rootfs/` (including
+The script pins Alpine 3.25.1 and Chase v0.22.3 by version and
+SHA-256 and rebuilds the apkovl from `rootfs/` (including
 `chase-install`) with the verified Chase binary from the release; the
 desktop edition adds the pinned Alpine packages in
 `scripts/desktop-packages.txt` and the `rootfs-desktop/` layer

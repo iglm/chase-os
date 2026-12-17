@@ -60,27 +60,24 @@ echo "reparacion chaseos tests ok"
 # Etapa 2 Fase B: asistente y manifiesto presentes.
 sh -n "$ROOT/rootfs/usr/local/bin/chase-asistente"
 grep -q '7api' "$ROOT/rootfs/usr/local/bin/chase-asistente"
-grep -q '0.37.0 exacto' "$ROOT/docs/manifiesto-artefactos.md"
+grep -q '0.34.0 exacto' "$ROOT/docs/manifiesto-artefactos.md"
 echo "etapa2 faseb tests ok"
 
-# --- Frente 8 (2026-12-17): version 0.37.0, manifiesto con caducidad,
+# --- Frente 8 (2026-12-17): version 0.34.0, manifiesto con caducidad,
 # preflight solo lectura y CHASEDATA por UUID/manifiesto ---
 # Manifiesto: sincronizado con buildinfo de Chase si el repo hermano
 # esta al lado; fecha y caducidad presentes; ISO publicada declarada.
-grep -q '^CHASE_VERSION=0.37.0$' "$ROOT/manifiesto.env"
-grep -q '^CHASE_COMMIT_SHA=5364cf09923323513607212e1b3331ac2e6c2a8a$' "$ROOT/manifiesto.env"
-grep -q 'MANIFIESTO_SHA' "$ROOT/scripts/build-iso.sh"
+grep -q '^CHASE_VERSION=0.34.0$' "$ROOT/manifiesto.env"
 grep -q '^MANIFIESTO_FECHA=2026-12-17$' "$ROOT/manifiesto.env"
 grep -q '^MANIFIESTO_CADUCA=2026-12-24$' "$ROOT/manifiesto.env"
 grep -q '^ISO_PUBLICADA_CHASE_VERSION=0.22.3$' "$ROOT/manifiesto.env"
 if [ -f "$ROOT/../chase/internal/buildinfo/buildinfo.go" ]; then
-  grep -q 'Version = "0.37.0"' "$ROOT/../chase/internal/buildinfo/buildinfo.go"
+  grep -q 'Version = "0.34.0"' "$ROOT/../chase/internal/buildinfo/buildinfo.go"
 fi
 # Verificar manifiesto: vigente en fecha pero ISO publicada obsoleta.
 if CHASEOS_HOY=2026-12-17 sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >"$TMP/man.txt" 2>"$TMP/man.err"; then
   echo "manifiesto con ISO 0.22.3 debio declarar obsoleto" >&2; exit 1; fi
-grep -q '^CHASE_VERSION=0.37.0$' "$TMP/man.txt"
-grep -q '^CHASE_COMMIT_SHA=5364cf09923323513607212e1b3331ac2e6c2a8a$' "$TMP/man.txt"
+grep -q '^CHASE_VERSION=0.34.0$' "$TMP/man.txt"
 grep -q '^MANIFIESTO_ESTADO=obsoleto$' "$TMP/man.txt"
 grep -q 'AVISO OBSOLETO.*ISO publicada' "$TMP/man.err"
 # Vencido: aviso de caducidad ademas.

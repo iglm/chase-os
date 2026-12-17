@@ -171,7 +171,7 @@ del apkovl sin hardware. Preparar la USB y arrancar:
 | Falta prueba en hardware real por equipo | Hay que arrancar una USB concreta y confirmar red, consola y persistencia tras reiniciar; la capa se prueba sin hardware con [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
 | Sin release propia en este repo | El overlay se descarga de las [releases de Chase](https://github.com/iglm/chase/releases/latest) |
 | Kernel Rust en etapa 3 | Ya salió de boot services: asignador, pantalla GOP y teclado PS/2 propios, verificada en QEMU tecleando tras la salida; aún no corre al agente ni promete fechas |
-| ISO publicada con Chase v0.22.3 precargado ⚠️ obsoleta | Chase va en 0.37.0 (manifiesto.env, 2026-12-17, caduca 2026-12-24); la próxima ISO fija 0.37.0 y la descargable 0.22.3 no es la versión actual hasta reconstruirla y republicarla |
+| ISO publicada con Chase v0.22.3 precargado ⚠️ obsoleta | Chase va en 0.34.0 (manifiesto.env, 2026-12-17, caduca 2026-12-24); la próxima ISO fija 0.34.0 y la descargable 0.22.3 no es la versión actual hasta reconstruirla y republicarla |
 | Secure Boot solo en arranque live | La edición `-secureboot` arranca la USB con Secure Boot (probado en QEMU/OVMF); la instalación a disco aún no instala la cadena firmada |
 | Persistencia sin cifrar | `CHASEDATA` guarda claves en claro: quien tenga la USB puede leerlas; trátala como llave y respalda cifrado |
 | Escritura junto a Windows bloqueada | El instalador detecta y planea; escribir en arranque dual espera prueba en hardware real con respaldo |

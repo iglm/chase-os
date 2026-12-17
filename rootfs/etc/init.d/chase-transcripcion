@@ -1,7 +1,0 @@
-#!/sbin/openrc-run
-# Idea 72: servicio OpenRC de transcripcion offline de ChaseOS.
-description="Transcripcion offline whisper.cpp para Chase (sin nube)"
-command="/usr/local/bin/chase-transcribe"
-command_args="--servicio"
-pidfile="/run/chase-transcripcion.pid"
-depend() { need localmount; }
