@@ -238,3 +238,35 @@ tar -tvzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q 'rwxr-xr-x.*./usr/local/bin/ch
 grep -q 'chase-semaforo' "$ROOT/docs/probar-sin-tocar-disco.md"
 grep -q 'chase-semaforo' "$ROOT/docs/try-without-touching-disk.en.md"
 echo "semaforo p1 tests ok"
+
+# --- Docs vigentes sincronizados con manifiesto.env ---
+# README/ISO/vision (ES+EN) nombran la ISO publicada vigente y ninguna
+# version chaseos-X.Y.Z distinta de ISO_PUBLICADA_CHASE_VERSION; si el
+# manifiesto sube sin sincronizar los docs, esta compuerta lo caza.
+# (CHANGELOG queda fuera: es historia y conserva versiones viejas.)
+for doc in README.md README.en.md docs/iso-booteable.md \
+  docs/iso-booteable.en.md docs/vision.md docs/vision.en.md; do
+  versiones=$(grep -Eo 'chaseos-[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/$doc" | sort -u || true)
+  for v in $versiones; do
+    if [ "$v" != "chaseos-$M_ISO" ]; then
+      echo "doc desincronizado: $doc nombra $v, manifiesto publica chaseos-$M_ISO" >&2
+      exit 1
+    fi
+  done
+done
+grep -q "chaseos-$M_ISO-x86_64.iso" "$ROOT/docs/iso-booteable.md"
+grep -q "chaseos-$M_ISO-x86_64.iso" "$ROOT/docs/iso-booteable.en.md"
+if grep -qi 'no publica releases propias\|publishes no releases of its own' \
+  "$ROOT/README.md" "$ROOT/README.en.md"; then
+  echo "README niega la release propia de ISO que si existe" >&2; exit 1
+fi
+for doc in README.md README.en.md docs/vision.md docs/vision.en.md; do
+  versiones=$(grep -Eo "(Chase|ChaseOS) v[0-9]+\.[0-9]+\.[0-9]+" "$ROOT/$doc" | grep -Eo "v[0-9]+\.[0-9]+\.[0-9]+" | sort -u || true)
+  for v in $versiones; do
+    if [ "$v" != "v$M_ISO" ]; then
+      echo "doc desincronizado: $doc nombra Chase $v, manifiesto publica v$M_ISO" >&2
+      exit 1
+    fi
+  done
+done
+echo "docs sincronizados con manifiesto tests ok"
