@@ -1,12 +1,14 @@
 <div align="center">
 
+[Español](README.md) · [English](README.en.md) · [中文](README.zh-CN.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md)
+
 # 🐾 ChaseOS
 
 ### Agent mini operating system on USB: boot the PC and Chase is already there
 
 **Diskless Alpine Linux in RAM + Chase on the console + persistence on `CHASEDATA`, installing nothing on the internal disk.**
 
-[Español](README.md) · [English](README.en.md) · [Showcase](https://chase.lucasmateo.cloud) · [Chase, the agent](https://github.com/iglm/chase)
+[Showcase](https://chase.lucasmateo.cloud) · [Chase, the agent](https://github.com/iglm/chase)
 
 [![Chase release](https://img.shields.io/badge/Chase-latest%20release-2ea44f)](https://github.com/iglm/chase/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -216,7 +218,7 @@ If ChaseOS helps you, you can support the work of Lucas Mateo Tabares Franco:
 
 **ChaseOS** · Author: **Lucas Mateo Tabares Franco** · [MIT](LICENSE) License
 
-[Español](README.md) · [English](README.en.md) · [Showcase](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chase releases](https://github.com/iglm/chase/releases/latest)
+[Showcase](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chase releases](https://github.com/iglm/chase/releases/latest)
 
 *Chase does use AI, extremely efficiently: local tools first, a model only when needed.*
 

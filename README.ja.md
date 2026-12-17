@@ -1,0 +1,195 @@
+<div align="center">
+
+[Español](README.md) · [English](README.en.md) · [中文](README.zh-CN.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md)
+
+# 🐾 ChaseOS
+
+### USB上のミニ・エージェントOS：PCを起動すればChaseがすでにいる
+
+**RAM上のAlpine Linux diskless＋コンソールのChase＋`CHASEDATA`の永続化。内部ディスクには何もインストールしない。**
+
+[ショーケース](https://chase.lucasmateo.cloud) · [Chase、エージェント](https://github.com/iglm/chase)
+
+[![Chaseリリース](https://img.shields.io/badge/Chase-release%20m%C3%A1s%20reciente-2ea44f)](https://github.com/iglm/chase/releases/latest)
+[![MITライセンス](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+[![ショーケース](https://img.shields.io/badge/vitrina-chase.lucasmateo.cloud-orange)](https://chase.lucasmateo.cloud)
+
+![起動アーキテクチャ：USB、Alpine Linux、Chase、CHASEDATA永続化](docs/assets/arquitectura-arranque.svg)
+
+**著者：Lucas Mateo Tabares Franco · MITライセンス**
+
+</div>
+
+---
+
+## ChaseOSとは何か（そして何でないか）
+
+**ChaseOSは[Chase](https://github.com/iglm/chase)の弟分リポジトリである。**Chaseはエージェントのままである：単一で軽量なGoバイナリ、あなたのMarkdownの脳、ローカルツール優先、モデルは必要なときだけ。ChaseOSはその構図を変えない：x86_64コンピュータをUSBから起動し、Chaseがコンソールに直接現れるようにする最小の殻にすぎない。ミニ・エージェントOSのように、内部ディスクには何もインストールしない。
+
+分けるのは意図的である：エージェントは`iglm/chase`で進化し、起動・永続化・ハードウェアの層はここで進化する。OSの論理をエージェントに入れず、エージェントの論理を起動に入れない。
+
+> **交渉できない真実：Chaseは確かにAIを使う。しかも極めて効率的に。**頻繁なことは正確なローカルツールで0 tokensで解決する；モデルは言語や判断をもたらすところにだけ入る。「AIを使わない」とは決して言わない。
+
+| 部品 | リポジトリ | 唯一の責任 |
+|---|---|---|
+| **Chase** | [`iglm/chase`](https://github.com/iglm/chase) | エージェント：ルーター、記憶、ツール、モデル、チャネル、ブレーキ |
+| **ChaseOS** | `iglm/chase-os`（このリポジトリ） | USB起動：Alpine diskless、コンソール、ネットワーク、永続化、モード |
+| **Rustカーネル** | [`kernel-rust/`](kernel-rust/) | ゼロからのネイティブ経路、ファームウェアなしの第3段階：自前のExitBootServices、アロケータ、GOP、PS/2、QEMUで検証済み |
+| **ショーケース** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud)（[`site/`](site/)） | インストーラ、リポジトリ、公開プレゼンテーション |
+
+---
+
+## ダウンロードとインストール
+
+> **リリースについての正直さ：**このリポジトリ（`iglm/chase-os`）は**自前のリリースを公開しない**。`chaseusb.apkovl.tar.gz`層はChaseの各リリースの中を旅する。ChaseOSのリリースを探さないこと：存在しないし、このREADMEは捏造しない。
+
+| 欲しいもの | どこにあるか | どうするか |
+|---|---|---|
+| **USBミニOS層**（`chaseusb.apkovl.tar.gz`） | [Chase最新リリース](https://github.com/iglm/chase/releases/latest) | そのリリースからダウンロードし、公開SHA-256を検証し、[USBガイド](docs/guia-usb.md)に従う |
+| **ポータブルUSB**（すでに起動したWindows/Linux/macOSの中で動く） | Chaseリリース＋[ポータブルUSBガイド](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | ランチャーをダブルクリック；設定と脳はUSBに残る |
+| **起動可能USBを段階的に準備** | [docs/guia-usb.md](docs/guia-usb.md) | Alpine standard x86_64＋ルートのoverlay＋`CHASEDATA`永続化 |
+| **ライブで試す、またはWindowsの隣にインストール** | [docs/live-e-instalador.md](docs/live-e-instalador.md) | `chase-install`が検出して計画を示す；Windowsを自ら縮小することは決してない |
+| **すべてのインストーラとリポジトリを一か所に** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) | 公開ショーケース（ソースは[`site/`](site/)） |
+| **層を自分で構築** | [`scripts/build-overlay.sh`](scripts/build-overlay.sh) | 下の「層を構築する」参照 |
+
+### 6ステップ起動（要約；詳細は[USBガイド](docs/guia-usb.md)）
+
+1. 2 GB以上のUSB（文書を保存するなら8 GB）。**準備すると内容が消える**：まずバックアップ。
+2. Alpine Linuxの**standard x86_64**イメージを公式サイトからダウンロードし、チェックサムを検証する。
+3. FAT32パーティションにAlpineの起動メディアを作る（`setup-bootable`が公式経路）。
+4. [Chaseリリース](https://github.com/iglm/chase/releases/latest)の`chaseusb.apkovl.tar.gz`を起動パーティションのルートにコピーする。名前が重要：hostnameは`chaseusb`。
+5. 永続化を作る：正確に`CHASEDATA`とラベル付けした第2パーティション（推奨）、または起動パーティションの`ChaseUSB/`フォルダ。
+6. USBから起動する（UEFI/BIOSメニュー）。初回、Chaseはコンソールで`setup`を開き、設定をUSBに保存する。鍵をチャットやリポジトリに貼らないこと。
+
+---
+
+## 仕組み
+
+| 層 | 何をするか |
+|---|---|
+| **Alpine Linux diskless** | USBからRAMで動く最小システム；内部ディスクには触れない |
+| **Overlay `chaseusb.apkovl.tar.gz`** | Chaseを`/usr/local/bin/chase`に置きtty1で開く；tty2/tty3は救助用に残る |
+| **有線ネットワークDHCP（`eth0`）** | 信頼できる経路で起動時の接続性 |
+| **永続化`CHASEDATA` / `ChaseUSB/`** | RAMの外：そこに`config/chase.env`、`cerebro/`、起動モードが住む |
+| **Telegramはデフォルトで安全** | `chat`モードでは`standby`に留まり他インスタンスのメッセージを盗まない；明示的な`telegram`モードだけがbotの唯一のアクティブなリスナー |
+
+---
+
+## 起動モード
+
+![ChaseOSのモード：chat、telegram、desktop、scheduler、shell](docs/assets/modos.svg)
+
+永続化の中の`chase-usb-mode.txt`ファイルがモードを決める。存在しなければ`chat`で作られる。変えるには、別のコンピュータか救助コンソールから編集して再起動する。
+
+| モード | 結果 | Telegram |
+|---|---|---|
+| `chat`（デフォルト） | tty1にChaseのある主コンソール | `standby`：メッセージを盗まない |
+| `telegram` | Chaseが唯一のアクティブインスタンスとしてbotを聞く | アクティブ：同じbotを聞くサーバ/PCがないときだけ使う |
+| `desktop` | `chase desktop`のローカル界面 | 設定による；ブラウザなしではチャットが信頼できる経路 |
+| `scheduler` | 安全なタスクスケジューラのみ | チャットを聞かない |
+| `shell` | メンテナンス用救助コンソール | オフ |
+
+完全な詳細：[docs/arquitectura.md](docs/arquitectura.md)。
+
+---
+
+## 今日のAlpine vs 明日のRust
+
+![Chaseエコシステム：ChaseOS、Chase、任意のGemBridge、ショーケース](docs/assets/ecosistema.svg)
+
+| | **Alpine上のChaseOS（今日）** | **RustネイティブChaseOS（明日）** |
+|---|---|---|
+| 正直な状態 | 現行製品：USB上のAlpine diskless＋コンソール/desktopのChase | QEMU/OVMFで検証済みの第2段階：単なるターミナルシステム、実コマンド付き`chase>`プロンプト、実メモリマップ |
+| 基盤 | RAMの最小Alpine Linux＋apkovl overlay | [`kernel-rust/`](kernel-rust/)でゼロからの自前カーネル、外部cratesゼロ |
+| エージェント | Chase（Go）が本当に動いている | まだエージェントを動かさない |
+| 永続化 | `CHASEDATA` / `ChaseUSB/` | 検証済みディスクとユーザ空間が存在するとき |
+| Liveとインストーラ | USBからLive＋計画とブレーキ付き`chase-install` | 同じ体験契約；テスト前に約束しない |
+| 誰のため | 今日x86_64 PCで使い、古い機器を蘇らせる | 段階ごとに、下にOSのない自前の基盤を構築する |
+
+Alpine経路は今日動く製品で無傷に残る；Rust経路はそれを止めずに並行して生まれる。詳細：[docs/kernel-rust.md](docs/kernel-rust.md)と[docs/vision.md](docs/vision.md)。
+
+---
+
+## Liveとガイド付きインストーラ
+
+Linuxをインストールするときのように：ディスクに触れずUSBからライブで試し、そこから**Windowsのすぐ隣にインストール**（デュアルブート）するか**ディスク全体を取る**。`chase-install`は検出して計画を示し、**Windowsパーティションを自ら縮小することは決してない**：Windowsの隣では未割り当ての空き容量（最小16 GB）にのみインストールし、必要ならWindows自体からボリュームを縮小するよう案内する。常にまずバックアップ。詳細：[docs/live-e-instalador.md](docs/live-e-instalador.md)。
+
+---
+
+## 層を構築する
+
+[Chaseリリース](https://github.com/iglm/chase/releases)からLinux x86_64バイナリをダウンロードし、公開SHA-256を検証して：
+
+```sh
+sh scripts/build-overlay.sh /ruta/a/chase-linux-amd64 chaseusb.apkovl.tar.gz
+sh tests/test-usb-os.sh
+```
+
+テストはハードウェアなしにモード、Telegramの役割、永続化、apkovlの内容をシミュレートする。USBを準備して起動：[docs/guia-usb.md](docs/guia-usb.md)。
+
+---
+
+## 正直な限界
+
+| 限界 | 実際には何を意味するか |
+|---|---|
+| 今日はx86_64（Intel/AMD）のみ | ARM、Raspberry Pi、Apple Siliconは今のところ対象外 |
+| 有線ネットワークが信頼できる経路 | Wi-Fiはチップ次第で、どのノートPCでも約束しない |
+| USBは鍵を`config/chase.env`に保存する | 鍵として扱うこと：暗号化バックアップ、失くしたらローテーション |
+| 機器ごとの実ハードウェアテストが不足 | 具体的なUSBを起動し、再起動後にネットワーク、コンソール、永続化を確認する必要がある；層は[`tests/test-usb-os.sh`](tests/test-usb-os.sh)でハードウェアなしにテストされる |
+| このリポジトリに自前リリースなし | overlayは[Chaseリリース](https://github.com/iglm/chase/releases/latest)からダウンロードする |
+| Rustカーネル第3段階 | すでにboot servicesを出た：自前アロケータ、GOP画面、PS/2キーボード、退出後のタイピングでQEMU検証済み；まだエージェントを動かさず、日付も約束しない |
+
+---
+
+## バイリンガル文書マップ
+
+すべての文書はスペイン語と英語で存在し、完全なミラーである。
+
+| テーマ | Español | English |
+|---|---|---|
+| ビジョン：2つの道、2つの版 | [docs/vision.md](docs/vision.md) | [docs/vision.en.md](docs/vision.en.md) |
+| アーキテクチャと弟分同士の境界 | [docs/arquitectura.md](docs/arquitectura.md) | [docs/architecture.en.md](docs/architecture.en.md) |
+| USBステップバイステップガイド | [docs/guia-usb.md](docs/guia-usb.md) | [docs/usb-guide.en.md](docs/usb-guide.en.md) |
+| ネイティブRustカーネル | [docs/kernel-rust.md](docs/kernel-rust.md) | [docs/kernel-rust.en.md](docs/kernel-rust.en.md) |
+| Liveとガイド付きインストーラ | [docs/live-e-instalador.md](docs/live-e-instalador.md) | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) |
+| エコシステムの相互接続 | [docs/interconexiones-ecosistema.md](docs/interconexiones-ecosistema.md) | [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md) |
+| 哲学 | [docs/filosofia.md](docs/filosofia.md) | [docs/filosofia.en.md](docs/filosofia.en.md) |
+| ライセンスとマネタイズ | [docs/licencias-monetizacion.md](docs/licencias-monetizacion.md) | [docs/licensing-monetization.en.md](docs/licensing-monetization.en.md) |
+| 適用した6つの戦略 | [docs/seis-estrategias-aplicadas.md](docs/seis-estrategias-aplicadas.md) | [docs/six-strategies-applied.en.md](docs/six-strategies-applied.en.md) |
+| 適用したGeminiの第二意見 | [docs/segunda-opinion-gemini-aplicada.md](docs/segunda-opinion-gemini-aplicada.md) | [docs/gemini-second-opinion-applied.en.md](docs/gemini-second-opinion-applied.en.md) |
+| ローカルモデル提供者としてのChase | [docs/chase-proveedor-modelos-locales.md](docs/chase-proveedor-modelos-locales.md) | [docs/chase-local-model-provider.en.md](docs/chase-local-model-provider.en.md) |
+| 変更 | [CHANGELOG.md](CHANGELOG.md) | [CHANGELOG.en.md](CHANGELOG.en.md) |
+| ショーケース（ソース） | [site/README.md](site/README.md) | [site/README.en.md](site/README.en.md) |
+
+| コミュニティとプロジェクト | リンク |
+|---|---|
+| 貢献の仕方 | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| 行動規範 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+| セキュリティ | [SECURITY.md](SECURITY.md) |
+| サポート | [SUPPORT.md](SUPPORT.md) |
+| 第三者通知 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| ライセンス | [LICENSE](LICENSE) |
+
+---
+
+## 寄付
+
+ChaseOSが役立つなら、Lucas Mateo Tabares Francoの仕事を支援できます：
+
+- Binance Pay UID：`73300140`
+- USDT（BEP20）：`0x21a82b85832c9bd69f09481ade36322aff25d125`
+- BTC：`16QGQmpUQBnkSLtwcQQk8oYvLP9Er6EJQT`
+- TRX（Tron/TRC20、最小 >0,99 TRX）：`TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv`
+
+---
+
+<div align="center">
+
+**ChaseOS** · 著者：**Lucas Mateo Tabares Franco** · ライセンス[MIT](LICENSE)
+
+[ショーケース](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chaseリリース](https://github.com/iglm/chase/releases/latest)
+
+*Chaseは確かにAIを使う。しかも極めて効率的に：ローカルツール優先、モデルは必要なときだけ。*
+
+</div>

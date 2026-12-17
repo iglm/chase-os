@@ -1,0 +1,195 @@
+<div align="center">
+
+[Español](README.md) · [English](README.en.md) · [中文](README.zh-CN.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md)
+
+# 🐾 ChaseOS
+
+### USB पर मिनी एजेंट ऑपरेटिंग सिस्टम: PC चालू करें और Chase पहले से वहाँ है
+
+**RAM में Alpine Linux diskless + कंसोल में Chase + `CHASEDATA` में स्थायित्व, आंतरिक डिस्क पर कुछ भी स्थापित किए बिना।**
+
+[शोकेस](https://chase.lucasmateo.cloud) · [Chase, एजेंट](https://github.com/iglm/chase)
+
+[![Chase रिलीज़](https://img.shields.io/badge/Chase-release%20m%C3%A1s%20reciente-2ea44f)](https://github.com/iglm/chase/releases/latest)
+[![MIT लाइसेंस](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+[![शोकेस](https://img.shields.io/badge/vitrina-chase.lucasmateo.cloud-orange)](https://chase.lucasmateo.cloud)
+
+![बूट वास्तुकला: USB, Alpine Linux, Chase और CHASEDATA स्थायित्व](docs/assets/arquitectura-arranque.svg)
+
+**लेखक: Lucas Mateo Tabares Franco · MIT लाइसेंस**
+
+</div>
+
+---
+
+## ChaseOS क्या है (और क्या नहीं है)
+
+**ChaseOS [Chase](https://github.com/iglm/chase) का छोटा भाई रिपॉज़िटरी है।** Chase ही एजेंट रहता है: एकल हल्का Go बाइनरी, आपका Markdown मस्तिष्क, पहले स्थानीय उपकरण और मॉडल केवल जब ज़रूरत हो। ChaseOS इस योजना को नहीं बदलता: यह केवल न्यूनतम खोल है जो x86_64 कंप्यूटर को USB से बूट करने देता है और Chase सीधे कंसोल में दिखाई देता है, मिनी एजेंट ऑपरेटिंग सिस्टम की तरह, आंतरिक डिस्क पर कुछ भी स्थापित किए बिना।
+
+उन्हें अलग करना जानबूझकर है: एजेंट `iglm/chase` में विकसित होता है और बूट, स्थायित्व और हार्डवेयर परत यहाँ विकसित होती है, ऑपरेटिंग सिस्टम का तर्क एजेंट में डाले बिना और एजेंट का तर्क बूट में डाले बिना।
+
+> **अपरिहार्य सत्य: Chase सचमुच AI का उपयोग करता है, अत्यंत कुशलता से।** बार-बार का काम सटीक स्थानीय उपकरणों से 0 tokens में हल होता है; मॉडल केवल वहाँ आता है जहाँ भाषा या निर्णय देता है। कभी नहीं कहा जाता «AI का उपयोग नहीं करता»।
+
+| हिस्सा | रिपॉज़िटरी | एकमात्र ज़िम्मेदारी |
+|---|---|---|
+| **Chase** | [`iglm/chase`](https://github.com/iglm/chase) | एजेंट: राउटर, स्मृति, उपकरण, मॉडल, चैनल, ब्रेक |
+| **ChaseOS** | `iglm/chase-os` (यह रिपॉज़िटरी) | USB बूट: Alpine diskless, कंसोल, नेटवर्क, स्थायित्व, मोड |
+| **Rust कर्नेल** | [`kernel-rust/`](kernel-rust/) | शून्य से मूल मार्ग, फ़र्मवेयर बिना चरण 3: अपने ExitBootServices, आवंटक, GOP और PS/2, QEMU में सत्यापित |
+| **शोकेस** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) ([`site/`](site/)) | इंस्टॉलर, रिपॉज़िटरी और सार्वजनिक प्रस्तुति |
+
+---
+
+## डाउनलोड और स्थापना
+
+> **रिलीज़ों के बारे में ईमानदारी:** यह रिपॉज़िटरी (`iglm/chase-os`) **अपनी रिलीज़ प्रकाशित नहीं करती**। `chaseusb.apkovl.tar.gz` परत Chase की हर रिलीज़ के अंदर यात्रा करती है। ChaseOS रिलीज़ न खोजें: वह मौजूद नहीं है, और यह README कोई नहीं गढ़ता।
+
+| आप क्या चाहते हैं | वह कहाँ है | कैसे |
+|---|---|---|
+| **USB मिनी ऑपरेटिंग सिस्टम परत** (`chaseusb.apkovl.tar.gz`) | [Chase नवीनतम रिलीज़](https://github.com/iglm/chase/releases/latest) | उसे उस रिलीज़ से डाउनलोड करें, प्रकाशित SHA-256 सत्यापित करें और [USB मार्गदर्शिका](docs/guia-usb.md) का पालन करें |
+| **पोर्टेबल USB** (पहले से चालू Windows/Linux/macOS के अंदर चलता है) | Chase रिलीज़ + [पोर्टेबल USB मार्गदर्शिका](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | लॉन्चर पर दोहरा क्लिक; कॉन्फ़िग और मस्तिष्क USB में रहते हैं |
+| **बूटयोग्य USB चरण-दर-चरण तैयार करना** | [docs/guia-usb.md](docs/guia-usb.md) | Alpine standard x86_64 + रूट में overlay + `CHASEDATA` स्थायित्व |
+| **लाइव आज़माना या Windows के साथ स्थापित करना** | [docs/live-e-instalador.md](docs/live-e-instalador.md) | `chase-install` पहचानता और योजना दिखाता है; Windows को स्वयं कभी नहीं सिकोड़ता |
+| **सभी इंस्टॉलर और रिपॉज़िटरी एक जगह** | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud) | सार्वजनिक शोकेस (स्रोत [`site/`](site/) में) |
+| **परत स्वयं बनाना** | [`scripts/build-overlay.sh`](scripts/build-overlay.sh) | नीचे «परत बनाना» देखें |
+
+### 6 चरणों में बूट (सारांश; विवरण [USB मार्गदर्शिका](docs/guia-usb.md) में)
+
+1. 2 GB या अधिक का USB (दस्तावेज़ रखेंगे तो 8 GB)। **उसे तैयार करना उसकी सामग्री मिटा देता है**: पहले बैकअप।
+2. Alpine Linux की **standard x86_64** छवि उसकी आधिकारिक साइट से डाउनलोड करें और चेकसम सत्यापित करें।
+3. FAT32 विभाजन पर Alpine बूट माध्यम बनाएँ (`setup-bootable` आधिकारिक मार्ग है)।
+4. [Chase रिलीज़](https://github.com/iglm/chase/releases/latest) से `chaseusb.apkovl.tar.gz` बूट विभाजन की रूट में कॉपी करें। नाम महत्वपूर्ण है: hostname `chaseusb` है।
+5. स्थायित्व बनाएँ: ठीक `CHASEDATA` लेबल वाला दूसरा विभाजन (अनुशंसित) या बूट विभाजन में `ChaseUSB/` फ़ोल्डर।
+6. USB से बूट करें (UEFI/BIOS मेनू)। पहली बार Chase कंसोल में `setup` खोलता है और कॉन्फ़िगरेशन USB में रखता है। कुंजियाँ चैट या रिपॉज़िटरी में न चिपकाएँ।
+
+---
+
+## यह कैसे काम करता है
+
+| परत | क्या करती है |
+|---|---|
+| **Alpine Linux diskless** | USB से RAM में चलने वाला न्यूनतम सिस्टम; आंतरिक डिस्क छुई नहीं जाती |
+| **Overlay `chaseusb.apkovl.tar.gz`** | Chase को `/usr/local/bin/chase` में रखती और tty1 पर खोलती है; tty2/tty3 बचाव के लिए रहते हैं |
+| **वायर्ड नेटवर्क DHCP (`eth0`)** | विश्वसनीय मार्ग से बूट पर कनेक्टिविटी |
+| **स्थायित्व `CHASEDATA` / `ChaseUSB/`** | RAM के बाहर: वहाँ `config/chase.env`, `cerebro/` और बूट मोड रहते हैं |
+| **Telegram डिफ़ॉल्ट से सुरक्षित** | `chat` मोड में `standby` रहता है ताकि दूसरे उदाहरण के संदेश न चुराए; केवल स्पष्ट `telegram` मोड bot का एकमात्र सक्रिय श्रोता है |
+
+---
+
+## बूट मोड
+
+![ChaseOS के मोड: chat, telegram, desktop, scheduler और shell](docs/assets/modos.svg)
+
+स्थायित्व में `chase-usb-mode.txt` फ़ाइल मोड तय करती है। यदि मौजूद नहीं, तो `chat` से बनती है। बदलने के लिए दूसरे कंप्यूटर या बचाव कंसोल से संपादित करें और पुनरारंभ करें।
+
+| मोड | परिणाम | Telegram |
+|---|---|---|
+| `chat` (डिफ़ॉल्ट) | tty1 पर Chase वाला मुख्य कंसोल | `standby`: संदेश नहीं चुराता |
+| `telegram` | Chase एकमात्र सक्रिय उदाहरण के रूप में bot सुनता है | सक्रिय: केवल तब उपयोग करें जब कोई सर्वर/PC वही bot न सुनता हो |
+| `desktop` | `chase desktop` का स्थानीय इंटरफ़ेस | कॉन्फ़िगरेशन अनुसार; ब्राउज़र बिना चैट विश्वसनीय मार्ग है |
+| `scheduler` | केवल सुरक्षित कार्य अनुसूचक | चैट श्रवण बिना |
+| `shell` | रखरखाव के लिए बचाव कंसोल | बंद |
+
+पूर्ण विवरण: [docs/arquitectura.md](docs/arquitectura.md)।
+
+---
+
+## आज Alpine बनाम कल Rust
+
+![Chase पारिस्थितिकी: ChaseOS, Chase, वैकल्पिक GemBridge और शोकेस](docs/assets/ecosistema.svg)
+
+| | **Alpine पर ChaseOS (आज)** | **Rust मूल ChaseOS (कल)** |
+|---|---|---|
+| ईमानदार स्थिति | वर्तमान उत्पाद: USB पर Alpine diskless + कंसोल/desktop में Chase | QEMU/OVMF में सत्यापित चरण 2: केवल टर्मिनल सिस्टम, असली आदेशों वाला `chase>` प्रॉम्प्ट, असली स्मृति मानचित्र |
+| आधार | RAM में न्यूनतम Alpine Linux + apkovl overlay | [`kernel-rust/`](kernel-rust/) में शून्य से अपना कर्नेल, शून्य बाहरी crates |
+| एजेंट | Chase (Go) सचमुच चलता है | अभी एजेंट नहीं चलाता |
+| स्थायित्व | `CHASEDATA` / `ChaseUSB/` | जब सत्यापित डिस्क और उपयोगकर्ता-स्थान मौजूद हों |
+| Live और इंस्टॉलर | USB से Live + योजनाओं और ब्रेक वाला `chase-install` | वही अनुभव अनुबंध; परीक्षण से पहले वादा नहीं |
+| किसके लिए | आज x86_64 PC पर उपयोग करना, पुराने उपकरण पुनर्जीवित करना | चरण-दर-चरण नीचे ऑपरेटिंग सिस्टम बिना अपना आधार बनाना |
+
+Alpine मार्ग वह उत्पाद है जो आज काम करता है और अक्षत रहता है; Rust मार्ग उसे रोके बिना समानांतर जन्म लेता है। विवरण: [docs/kernel-rust.md](docs/kernel-rust.md) और [docs/vision.md](docs/vision.md)।
+
+---
+
+## Live और निर्देशित इंस्टॉलर
+
+Linux स्थापित करने की तरह: डिस्क छुए बिना USB से लाइव आज़माना और वहाँ से **Windows के ठीक बगल में स्थापित करना** (दोहरा बूट) या **पूरी डिस्क लेना**। `chase-install` पहचानता, योजना दिखाता और **Windows विभाजन को स्वयं कभी नहीं सिकोड़ता**: Windows के बगल में केवल असाइन न की गई खाली जगह (न्यूनतम 16 GB) में स्थापित करता है और ज़रूरत हो तो Windows स्वयं से वॉल्यूम घटाने का मार्गदर्शन करता है। पहले बैकअप, हमेशा। विवरण: [docs/live-e-instalador.md](docs/live-e-instalador.md)।
+
+---
+
+## परत बनाना
+
+[Chase रिलीज़](https://github.com/iglm/chase/releases) से Linux x86_64 बाइनरी डाउनलोड करें, प्रकाशित SHA-256 सत्यापित करें और:
+
+```sh
+sh scripts/build-overlay.sh /ruta/a/chase-linux-amd64 chaseusb.apkovl.tar.gz
+sh tests/test-usb-os.sh
+```
+
+परीक्षण हार्डवेयर बिना मोड, Telegram भूमिकाएँ, स्थायित्व और apkovl सामग्री का अनुकरण करता है। USB तैयार करना और बूट: [docs/guia-usb.md](docs/guia-usb.md)।
+
+---
+
+## ईमानदार सीमाएँ
+
+| सीमा | व्यवहार में क्या अर्थ है |
+|---|---|
+| आज केवल x86_64 (Intel/AMD) | ARM, Raspberry Pi और Apple Silicon अभी बाहर हैं |
+| वायर्ड नेटवर्क विश्वसनीय मार्ग है | Wi-Fi चिप पर निर्भर है और किसी भी लैपटॉप पर वादा नहीं |
+| USB कुंजियाँ `config/chase.env` में रखता है | उसे चाबी की तरह मानें: एन्क्रिप्टेड बैकअप और खो जाए तो रोटेशन |
+| प्रति उपकरण असली हार्डवेयर परीक्षण की कमी | ठोस USB बूट करके पुनरारंभ बाद नेटवर्क, कंसोल और स्थायित्व पुष्ट करना होगा; परत [`tests/test-usb-os.sh`](tests/test-usb-os.sh) से हार्डवेयर बिना परखी जाती है |
+| इस रिपॉज़िटरी में अपनी रिलीज़ नहीं | overlay [Chase रिलीज़ों](https://github.com/iglm/chase/releases/latest) से डाउनलोड होता है |
+| Rust कर्नेल चरण 3 में | boot services से पहले ही निकल चुका: अपने आवंटक, GOP स्क्रीन और PS/2 कीबोर्ड, निकलने बाद टाइप करके QEMU में सत्यापित; अभी एजेंट नहीं चलाता और तिथियों का वादा नहीं करता |
+
+---
+
+## द्विभाषी दस्तावेज़ मानचित्र
+
+सारा दस्तावेज़ स्पेनिश और अंग्रेज़ी में मौजूद है, पूर्ण दर्पण।
+
+| विषय | Español | English |
+|---|---|---|
+| दृष्टि: दो मार्ग, दो संस्करण | [docs/vision.md](docs/vision.md) | [docs/vision.en.md](docs/vision.en.md) |
+| वास्तुकला और छोटे भाइयों के बीच सीमा | [docs/arquitectura.md](docs/arquitectura.md) | [docs/architecture.en.md](docs/architecture.en.md) |
+| USB चरण-दर-चरण मार्गदर्शिका | [docs/guia-usb.md](docs/guia-usb.md) | [docs/usb-guide.en.md](docs/usb-guide.en.md) |
+| मूल Rust कर्नेल | [docs/kernel-rust.md](docs/kernel-rust.md) | [docs/kernel-rust.en.md](docs/kernel-rust.en.md) |
+| Live और निर्देशित इंस्टॉलर | [docs/live-e-instalador.md](docs/live-e-instalador.md) | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) |
+| पारिस्थितिकी अंतर्संबंध | [docs/interconexiones-ecosistema.md](docs/interconexiones-ecosistema.md) | [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md) |
+| दर्शन | [docs/filosofia.md](docs/filosofia.md) | [docs/filosofia.en.md](docs/filosofia.en.md) |
+| लाइसेंस और मुद्रीकरण | [docs/licencias-monetizacion.md](docs/licencias-monetizacion.md) | [docs/licensing-monetization.en.md](docs/licensing-monetization.en.md) |
+| लागू छह रणनीतियाँ | [docs/seis-estrategias-aplicadas.md](docs/seis-estrategias-aplicadas.md) | [docs/six-strategies-applied.en.md](docs/six-strategies-applied.en.md) |
+| लागू Gemini दूसरी राय | [docs/segunda-opinion-gemini-aplicada.md](docs/segunda-opinion-gemini-aplicada.md) | [docs/gemini-second-opinion-applied.en.md](docs/gemini-second-opinion-applied.en.md) |
+| स्थानीय मॉडल प्रदाता के रूप में Chase | [docs/chase-proveedor-modelos-locales.md](docs/chase-proveedor-modelos-locales.md) | [docs/chase-local-model-provider.en.md](docs/chase-local-model-provider.en.md) |
+| परिवर्तन | [CHANGELOG.md](CHANGELOG.md) | [CHANGELOG.en.md](CHANGELOG.en.md) |
+| शोकेस (स्रोत) | [site/README.md](site/README.md) | [site/README.en.md](site/README.en.md) |
+
+| समुदाय और परियोजना | लिंक |
+|---|---|
+| योगदान कैसे करें | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| आचार संहिता | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+| सुरक्षा | [SECURITY.md](SECURITY.md) |
+| समर्थन | [SUPPORT.md](SUPPORT.md) |
+| तृतीय-पक्ष सूचनाएँ | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| लाइसेंस | [LICENSE](LICENSE) |
+
+---
+
+## दान
+
+यदि ChaseOS आपके काम आता है, तो Lucas Mateo Tabares Franco के काम का समर्थन कर सकते हैं:
+
+- Binance Pay UID: `73300140`
+- USDT (BEP20): `0x21a82b85832c9bd69f09481ade36322aff25d125`
+- BTC: `16QGQmpUQBnkSLtwcQQk8oYvLP9Er6EJQT`
+- TRX (Tron/TRC20, न्यूनतम >0,99 TRX): `TT3zts896npdPcZgv8wTtJRQV7TJzSxaxv`
+
+---
+
+<div align="center">
+
+**ChaseOS** · लेखक: **Lucas Mateo Tabares Franco** · लाइसेंस [MIT](LICENSE)
+
+[शोकेस](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chase रिलीज़](https://github.com/iglm/chase/releases/latest)
+
+*Chase सचमुच AI का उपयोग करता है, अत्यंत कुशलता से: पहले स्थानीय उपकरण, मॉडल केवल जब ज़रूरत हो।*
+
+</div>
