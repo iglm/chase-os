@@ -1,0 +1,28 @@
+name: release-iso
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release (ej. v0.39.0)"
+        required: true
+permissions:
+  contents: write
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas ISO
+        run: sudo apt-get update && sudo apt-get install -y xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools squashfs-tools
+      - name: Construir ISO desktop y terminal
+        run: |
+          mkdir -p out
+          sh scripts/build-iso.sh --edition desktop $PWD/out
+          sh scripts/build-iso.sh --edition terminal $PWD/out
+          cd out && for f in *.iso; do sha256sum "$f" > "$f.sha256"; done && ls -lh
+      - name: Publicar en release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --title "ChaseOS ${{ inputs.tag }}" --notes "ChaseOS Alpine Live: ISO desktop y terminal x86_64 con SHA-256 adjuntos. No probado en hardware real todavia."
+          gh release upload "${{ inputs.tag }}" out/*.iso out/*.iso.sha256 --clobber
