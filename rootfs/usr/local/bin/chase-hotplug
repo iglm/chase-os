@@ -1,0 +1,54 @@
+#!/bin/sh
+# Idea 89: hotplug seguro + firmware con verificacion y rollback A/B.
+# Firma criptografica de firmware = B-CLAVE (claves de Lucas); aqui se
+# verifica SHA-256 contra manifiesto del dueno y se rechaza lo corrupto.
+# uso: chase-hotplug foto <archivo>            (inventario dispositivos)
+#      chase-hotplug comparar <foto_vieja>     (aparecio/desaparecio)
+#      chase-hotplug firmware-preparar <dir_slots> <firmware> <sha256_esperado>
+#      chase-hotplug firmware-rollback <dir_slots>
+#      chase-hotplug firmware-estado <dir_slots>
+# Raiz mockeable CHASE_SYSFS. Nunca carga firmware al kernel.
+set -eu
+SYS="${CHASE_SYSFS:-/sys}"
+inventario() {
+  for clase in sound bluetooth net; do
+    for d in "$SYS/class/$clase"/*; do [ -e "$d" ] && echo "$clase/$(basename "$d")"; done
+  done | sort
+}
+cmd="${1:-}"
+case "$cmd" in
+foto) inventario > "${2:?uso: foto <archivo>}"; echo "dispositivos=$(wc -l < "$2") foto=$2";;
+comparar)
+  vieja="${2:?uso: comparar <foto>}"; tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
+  inventario > "$tmp"
+  echo "aparecieron:"; comm -13 "$vieja" "$tmp" | sed 's/^/  + /'
+  echo "desaparecieron:"; comm -23 "$vieja" "$tmp" | sed 's/^/  - /'
+  echo "nota: recuperacion del driver tras desconexion y 100 ciclos sin fugas = hardware real (89)"
+  ;;
+firmware-preparar)
+  dir="${2:?}"; fw="${3:?}"; esperado="${4:?sha256 esperado}"
+  real=$(sha256sum "$fw" | awk '{print $1}')
+  if [ "$real" != "$esperado" ]; then
+    echo "RECHAZADO: sha256 no coincide (esperado=$esperado real=$real); ranura activa intacta" >&2; exit 1
+  fi
+  mkdir -p "$dir/a" "$dir/b"
+  activa=$(cat "$dir/activa" 2>/dev/null || echo a)
+  inactiva=b; [ "$activa" = b ] && inactiva=a
+  cp "$fw" "$dir/$inactiva/firmware.bin"
+  echo "$real" > "$dir/$inactiva/firmware.sha256"
+  echo "$inactiva" > "$dir/activa"
+  echo "firmware verificado sha256=$real ranura_activa=$inactiva (anterior conservada para rollback)"
+  echo "nota: firma verificada de fabricante = B-CLAVE; esto es integridad SHA-256, no firma"
+  ;;
+firmware-rollback)
+  dir="${2:?}"; activa=$(cat "$dir/activa" 2>/dev/null || echo a)
+  otra=b; [ "$activa" = b ] && otra=a
+  [ -f "$dir/$otra/firmware.bin" ] || { echo "sin firmware anterior en ranura $otra; rollback imposible declarado" >&2; exit 1; }
+  echo "$otra" > "$dir/activa"; echo "rollback: ranura_activa=$otra"
+  ;;
+firmware-estado)
+  dir="${2:?}"; echo "ranura_activa=$(cat "$dir/activa" 2>/dev/null || echo ninguna)"
+  for s in a b; do [ -f "$dir/$s/firmware.sha256" ] && echo "ranura_$s sha256=$(cat "$dir/$s/firmware.sha256")"; done
+  ;;
+*) echo "uso: chase-hotplug foto|comparar|firmware-preparar|firmware-rollback|firmware-estado" >&2; exit 2;;
+esac

@@ -1,0 +1,34 @@
+#!/bin/sh
+# Idea 85: chequeo DMA protegido por IOMMU (solo lectura, nunca afirma
+# proteccion sin evidencia). Raices mockeables CHASE_SYSFS/CHASE_PROC.
+# uso: chase-iommu [chequear]
+set -eu
+SYS="${CHASE_SYSFS:-/sys}"; PROC="${CHASE_PROC:-/proc}"
+grupos=0
+if [ -d "$SYS/kernel/iommu_groups" ]; then
+  grupos=$(find "$SYS/kernel/iommu_groups" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
+fi
+unidades=0
+[ -d "$SYS/class/iommu" ] && unidades=$(find "$SYS/class/iommu" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l)
+cmdline=$(cat "$PROC/cmdline" 2>/dev/null || echo "")
+case "$cmdline" in
+  *intel_iommu=on*|*amd_iommu=on*|*iommu=force*) arranque="activado en cmdline";;
+  *intel_iommu=off*|*amd_iommu=off*|*iommu=off*) arranque="DESACTIVADO en cmdline";;
+  *) arranque="sin parametro iommu en cmdline (depende del firmware/kernel)";;
+esac
+# Dispositivos de audio y su grupo IOMMU (si el enlace existe)
+audio=0; audio_con_grupo=0
+for d in "$SYS"/class/sound/card*; do
+  [ -e "$d" ] || continue; audio=$((audio+1))
+  dev=$(readlink -f "$d/device" 2>/dev/null || echo "")
+  if [ -n "$dev" ] && [ -e "$dev/iommu_group" ]; then audio_con_grupo=$((audio_con_grupo+1)); fi
+done
+echo "unidades_iommu=$unidades grupos_iommu=$grupos arranque=$arranque"
+echo "tarjetas_audio=$audio con_grupo_iommu=$audio_con_grupo"
+if [ "$grupos" -gt 0 ] && [ "$unidades" -gt 0 ]; then
+  echo "dictamen: IOMMU activo con grupos; DMA de dispositivos en grupo queda confinado por el kernel"
+  [ "$audio" -gt 0 ] && [ "$audio_con_grupo" -lt "$audio" ] && echo "aviso: no toda tarjeta de audio muestra grupo; revisar antes de prometer aislamiento (85)"
+else
+  echo "dictamen: B-IOMMU: sin evidencia de IOMMU activo (VM/firmware/kernel); DMA NO declarado protegido"
+fi
+echo "nota: buffers fijados/revocacion al cerrar (85) son del driver/kernel; este chequeo solo verifica la plataforma"

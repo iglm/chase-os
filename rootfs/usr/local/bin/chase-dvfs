@@ -1,0 +1,50 @@
+#!/bin/sh
+# Idea 88: gestion de energia fina (DVFS, power-gating aprox. via runtime
+# PM de audio, wake-on-voice chequeo). Complementa chase-energia (76).
+# uso: chase-dvfs estado | chase-dvfs aplicar ahorro|balanceado|rendimiento
+# Raices mockeables CHASE_SYSFS/CHASE_PROC. 'estado' nunca escribe.
+set -eu
+SYS="${CHASE_SYSFS:-/sys}"; PROC="${CHASE_PROC:-/proc}"
+cmd="${1:-estado}"
+case "$cmd" in
+estado)
+  n=0
+  for c in "$SYS"/devices/system/cpu/cpu*/cpufreq; do
+    [ -d "$c" ] || continue; n=$((n+1))
+    echo "cpu=$(basename "$(dirname "$c")") governor=$(cat "$c/scaling_governor" 2>/dev/null || echo '?') disponibles=$(cat "$c/scaling_available_governors" 2>/dev/null || echo '?') freq_khz=$(cat "$c/scaling_cur_freq" 2>/dev/null || echo '?') epp=$(cat "$c/energy_performance_preference" 2>/dev/null || echo 'sin-epp')"
+  done
+  [ "$n" -eq 0 ] && echo "cpufreq: no expuesto (VM/QEMU o kernel sin DVFS); DVFS no afirmado"
+  for d in "$SYS"/class/sound/card*/device/power/control; do
+    [ -e "$d" ] && echo "audio_runtime_pm=$(cat "$d") ($d)"
+  done
+  echo "suspension_disponible=$(cat "$SYS/power/state" 2>/dev/null || echo 'no consta')"
+  desp=0
+  for w in "$SYS"/class/wakeup/wakeup*/name; do
+    [ -e "$w" ] || continue
+    case "$(cat "$w")" in *audio*|*mic*|*dsp*|*voice*) echo "fuente_despertar_voz=$(cat "$w")"; desp=1;; esac
+  done
+  [ "$desp" -eq 0 ] && echo "wake-on-voice: B-HARDWARE sin fuente de despertar de audio/voz en $SYS/class/wakeup; no se promete <500ms"
+  ;;
+aplicar)
+  perfil="${2:-balanceado}"
+  case "$perfil" in
+    ahorro) GOV=powersave; EPP=power; PM=auto;;
+    balanceado) GOV=schedutil; EPP=balance_power; PM=auto;;
+    rendimiento) GOV=performance; EPP=performance; PM=on;;
+    *) echo "perfil desconocido: $perfil" >&2; exit 2;;
+  esac
+  ajustadas=0; pm=0
+  for c in "$SYS"/devices/system/cpu/cpu*/cpufreq; do
+    [ -w "$c/scaling_governor" ] && echo "$GOV" > "$c/scaling_governor" && ajustadas=$((ajustadas+1))
+    [ -w "$c/energy_performance_preference" ] && echo "$EPP" > "$c/energy_performance_preference" || true
+  done
+  # Power-gating aproximado: runtime PM 'auto' deja dormir el codec sin uso;
+  # 'on' lo mantiene despierto en rendimiento. No es gating de bloque DSP.
+  for d in "$SYS"/class/sound/card*/device/power/control; do
+    [ -w "$d" ] && echo "$PM" > "$d" && pm=$((pm+1))
+  done
+  echo "perfil=$perfil governor=$GOV epp=$EPP cpus_ajustadas=$ajustadas audio_pm=$PM dispositivos=$pm"
+  [ "$ajustadas" -eq 0 ] && echo "nota: sin cpufreq escribible; perfil declarado, no aplicado"
+  ;;
+*) echo "uso: chase-dvfs estado|aplicar <perfil>" >&2; exit 2;;
+esac

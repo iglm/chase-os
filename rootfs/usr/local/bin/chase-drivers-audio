@@ -1,0 +1,45 @@
+#!/bin/sh
+# Idea 86: inventario de drivers/clases de audio presentes (solo lectura).
+# Clasifica I2S/PDM, USB Audio, Bluetooth, HDA/PCI; declara lo ausente.
+# Raices mockeables CHASE_SYSFS/CHASE_PROC. uso: chase-drivers-audio
+set -eu
+SYS="${CHASE_SYSFS:-/sys}"; PROC="${CHASE_PROC:-/proc}"
+halladas=""
+nota() { echo "$1"; halladas="$halladas $2"; }
+# Tarjetas ALSA
+if [ -r "$PROC/asound/cards" ]; then
+  grep -E '^[[:space:]]*[0-9]+[[:space:]]+\[' "$PROC/asound/cards" | while IFS= read -r l; do echo "alsa: $l"; done
+fi
+for d in "$SYS"/class/sound/card*; do
+  [ -e "$d" ] || continue
+  id=$(cat "$d/id" 2>/dev/null || basename "$d")
+  dev=$(readlink -f "$d/device" 2>/dev/null || echo "")
+  case "$dev" in
+    */usb*) clase="USB Audio";;
+    */pci*) clase="PCI/HDA";;
+    *i2s*|*sound*|*platform*) clase="plataforma (posible I2S/PDM: confirmar en el SoC)";;
+    *) clase="sin clasificar (ruta: ${dev:-desconocida})";;
+  esac
+  nota "tarjeta=$id clase=$clase" tarjeta
+done
+# Interfaces USB clase 01 = Audio
+for i in "$SYS"/bus/usb/devices/*:*; do
+  [ -r "$i/bInterfaceClass" ] || continue
+  [ "$(cat "$i/bInterfaceClass")" = "01" ] && nota "usb_audio_interfaz=$(basename "$i")" usb
+done
+# Bluetooth (LE Audio exige controlador + stack; solo se inventaria presencia)
+for b in "$SYS"/class/bluetooth/hci*; do
+  [ -e "$b" ] && nota "bluetooth=$(basename "$b") (LE Audio: no verificable solo por sysfs)" bt
+done
+# Modulos snd_* cargados
+if [ -r "$PROC/modules" ]; then
+  mods=$(awk '$1 ~ /^snd_/ {print $1}' "$PROC/modules" | tr '\n' ' ')
+  [ -n "$mods" ] && nota "modulos_snd=$mods" modulos
+fi
+[ -z "$halladas" ] && echo "sin audio detectado en $SYS ni $PROC (VM sin tarjeta o raices vacias)"
+for clase in "I2S/PDM" "USB Audio" "Bluetooth LE Audio"; do
+  case "$halladas" in
+    *tarjeta*|*usb*|*bt*) : ;;
+  esac
+done
+echo "limites: enumeracion/captura/reproduccion estables por clase = prueba en hardware real de cada clase (86), no afirmada aqui"

@@ -1,0 +1,50 @@
+#!/bin/sh
+# Idea 87: offload DSP/NPU con fallback CPU. Sin DSP/NPU objetivo definido
+# en la casa, la ruta CPU es el estado real; la ruta DSP solo corre si el
+# dueno configura CHASE_DSP_CMD (comando propio del equipo, nunca se
+# descarga ni se ejecuta codigo de terceros desde aqui).
+# uso: chase-dsp estado
+#      chase-dsp procesar <muestras.txt> [ganancia]  (enteros int16, uno/linea)
+#      chase-dsp equivalencia <muestras.txt> [ganancia]
+# Raices mockeables: CHASE_SYSFS, CHASE_DEV.
+set -eu
+SYS="${CHASE_SYSFS:-/sys}"; DEV="${CHASE_DEV:-/dev}"
+detectar() {
+  for d in "$DEV"/accel/* "$SYS"/class/misc/*dsp* "$SYS"/class/*npu*; do
+    [ -e "$d" ] && { echo "$d"; return 0; }
+  done
+  return 1
+}
+cpu_procesar() { # ganancia con saturacion int16, determinista
+  awk -v g="${2:-1}" '{v=int($1*g); if(v>32767)v=32767; if(v<-32768)v=-32768; print v}' "$1"
+}
+cmd="${1:-estado}"
+case "$cmd" in
+estado)
+  if dev=$(detectar); then echo "acelerador_detectado=$dev (clase sin confirmar: validar driver antes de usar)"
+  else echo "acelerador: ninguno detectado en $DEV ni $SYS"; fi
+  [ -n "${CHASE_DSP_CMD:-}" ] && echo "ruta_dsp: configurada por el dueno (CHASE_DSP_CMD)" || echo "ruta_dsp: sin configurar"
+  echo "ruta_activa=cpu (fallback de la idea 87; wake-word/FFT en DSP = hardware objetivo por definir)"
+  ;;
+procesar)
+  f="${2:?uso: procesar <muestras>}"; g="${3:-1}"
+  if [ -n "${CHASE_DSP_CMD:-}" ] && detectar >/dev/null; then
+    # Contrato: el comando lee muestras por stdin y escribe int16 por stdout.
+    "$CHASE_DSP_CMD" "$g" < "$f"
+    echo "ruta=dsp" >&2
+  else
+    cpu_procesar "$f" "$g"; echo "ruta=cpu (fallback)" >&2
+  fi
+  ;;
+equivalencia)
+  f="${2:?uso: equivalencia <muestras>}"; g="${3:-1}"
+  [ -n "${CHASE_DSP_CMD:-}" ] || { echo "B-DSP: sin CHASE_DSP_CMD no hay ruta DSP que comparar; equivalencia no fingida" >&2; exit 3; }
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  cpu_procesar "$f" "$g" > "$tmp/cpu.txt"
+  "$CHASE_DSP_CMD" "$g" < "$f" > "$tmp/dsp.txt"
+  if cmp -s "$tmp/cpu.txt" "$tmp/dsp.txt"; then echo "equivalencia: identica muestra a muestra"
+  else echo "equivalencia: DIFIERE (revisar redondeo/saturacion del DSP)" >&2; exit 1; fi
+  echo "nota: >=50% menos consumo/CPU (87) se mide en el hardware objetivo, no aqui"
+  ;;
+*) echo "uso: chase-dsp estado|procesar|equivalencia" >&2; exit 2;;
+esac
