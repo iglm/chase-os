@@ -60,30 +60,58 @@ echo "reparacion chaseos tests ok"
 # Etapa 2 Fase B: asistente y manifiesto presentes.
 sh -n "$ROOT/rootfs/usr/local/bin/chase-asistente"
 grep -q '7api' "$ROOT/rootfs/usr/local/bin/chase-asistente"
-grep -q '0.34.0 exacto' "$ROOT/docs/manifiesto-artefactos.md"
+grep -q 'manifiesto.env' "$ROOT/docs/manifiesto-artefactos.md"
+grep -q 'manifiesto.env' "$ROOT/docs/manifiesto-artefactos.en.md"
 echo "etapa2 faseb tests ok"
 
-# --- Frente 8 (2026-12-17): version 0.34.0, manifiesto con caducidad,
-# preflight solo lectura y CHASEDATA por UUID/manifiesto ---
-# Manifiesto: sincronizado con buildinfo de Chase si el repo hermano
-# esta al lado; fecha y caducidad presentes; ISO publicada declarada.
-grep -q '^CHASE_VERSION=0.34.0$' "$ROOT/manifiesto.env"
-grep -q '^MANIFIESTO_FECHA=2026-12-17$' "$ROOT/manifiesto.env"
-grep -q '^MANIFIESTO_CADUCA=2026-12-24$' "$ROOT/manifiesto.env"
-grep -q '^ISO_PUBLICADA_CHASE_VERSION=0.22.3$' "$ROOT/manifiesto.env"
+# --- Frente 8 (2026-12-17): manifiesto con caducidad, preflight solo
+# lectura y CHASEDATA por UUID/manifiesto ---
+# Manifiesto: la version NO se fija en el test (cada subida de version
+# rompia CI); se lee de manifiesto.env, se valida su forma y se exige
+# coherencia: buildinfo hermano si esta al lado, caducidad posterior
+# a la fecha y estado acorde a si la ISO publicada es la fijada.
+manifiesto_valor() { # clave
+  awk -F= -v k="$1" '$1 == k {sub(/^[^=]*=/, ""); gsub(/[ \r]/, ""); print; exit}' "$ROOT/manifiesto.env"
+}
+M_CHASE=$(manifiesto_valor CHASE_VERSION)
+M_ISO=$(manifiesto_valor ISO_PUBLICADA_CHASE_VERSION)
+M_FECHA=$(manifiesto_valor MANIFIESTO_FECHA)
+M_CADUCA=$(manifiesto_valor MANIFIESTO_CADUCA)
+printf '%s\n' "$M_CHASE" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+printf '%s\n' "$M_ISO" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+printf '%s\n' "$M_FECHA" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+printf '%s\n' "$M_CADUCA" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+[ "$M_CADUCA" \> "$M_FECHA" ]
 if [ -f "$ROOT/../chase/internal/buildinfo/buildinfo.go" ]; then
-  grep -q 'Version = "0.34.0"' "$ROOT/../chase/internal/buildinfo/buildinfo.go"
+  grep -q "Version = \"$M_CHASE\"" "$ROOT/../chase/internal/buildinfo/buildinfo.go"
 fi
-# Verificar manifiesto: vigente en fecha pero ISO publicada obsoleta.
-if CHASEOS_HOY=2026-12-17 sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >"$TMP/man.txt" 2>"$TMP/man.err"; then
-  echo "manifiesto con ISO 0.22.3 debio declarar obsoleto" >&2; exit 1; fi
-grep -q '^CHASE_VERSION=0.34.0$' "$TMP/man.txt"
+# Verificar manifiesto real en su fecha: vigente solo si la ISO
+# publicada trae la version fijada; si no, obsoleto declarado.
+if [ "$M_ISO" = "$M_CHASE" ]; then
+  CHASEOS_HOY="$M_FECHA" sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >"$TMP/man.txt" 2>"$TMP/man.err"
+  grep -q '^MANIFIESTO_ESTADO=vigente$' "$TMP/man.txt"
+else
+  if CHASEOS_HOY="$M_FECHA" sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >"$TMP/man.txt" 2>"$TMP/man.err"; then
+    echo "manifiesto con ISO publicada distinta debio declarar obsoleto" >&2; exit 1; fi
+  grep -q '^MANIFIESTO_ESTADO=obsoleto$' "$TMP/man.txt"
+  grep -q 'AVISO OBSOLETO.*ISO publicada' "$TMP/man.err"
+fi
+grep -Fxq "CHASE_VERSION=$M_CHASE" "$TMP/man.txt"
+grep -Fxq "ISO_PUBLICADA_CHASE_VERSION=$M_ISO" "$TMP/man.txt"
+# Fixtures: obsoleto por ISO distinta, vencido y vigente, sin tocar
+# el manifiesto real ni depender de la version del dia.
+printf 'CHASE_VERSION=9.9.9\nALPINE_VERSION=3.25.1\nISO_PUBLICADA_CHASE_VERSION=0.0.1\nMANIFIESTO_FECHA=2026-12-17\nMANIFIESTO_CADUCA=2026-12-24\n' > "$TMP/manifiesto-obsoleto.env"
+if CHASEOS_MANIFIESTO="$TMP/manifiesto-obsoleto.env" CHASEOS_HOY=2026-12-17 sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >"$TMP/man.txt" 2>"$TMP/man.err"; then
+  echo "fixture con ISO distinta debio declarar obsoleto" >&2; exit 1; fi
 grep -q '^MANIFIESTO_ESTADO=obsoleto$' "$TMP/man.txt"
 grep -q 'AVISO OBSOLETO.*ISO publicada' "$TMP/man.err"
-# Vencido: aviso de caducidad ademas.
-if CHASEOS_HOY=2026-12-25 sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >/dev/null 2>"$TMP/man2.err"; then
+printf 'CHASE_VERSION=9.9.9\nALPINE_VERSION=3.25.1\nISO_PUBLICADA_CHASE_VERSION=9.9.9\nMANIFIESTO_FECHA=2026-12-10\nMANIFIESTO_CADUCA=2026-12-16\n' > "$TMP/manifiesto-vencido.env"
+if CHASEOS_MANIFIESTO="$TMP/manifiesto-vencido.env" CHASEOS_HOY=2026-12-17 sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >/dev/null 2>"$TMP/man2.err"; then
   echo "manifiesto vencido debio fallar" >&2; exit 1; fi
 grep -q 'AVISO OBSOLETO.*vencio' "$TMP/man2.err"
+printf 'CHASE_VERSION=9.9.9\nALPINE_VERSION=3.25.1\nISO_PUBLICADA_CHASE_VERSION=9.9.9\nMANIFIESTO_FECHA=2026-12-17\nMANIFIESTO_CADUCA=2026-12-24\n' > "$TMP/manifiesto-vigente.env"
+CHASEOS_MANIFIESTO="$TMP/manifiesto-vigente.env" CHASEOS_HOY=2026-12-17 sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >"$TMP/man.txt" 2>"$TMP/man.err"
+grep -q '^MANIFIESTO_ESTADO=vigente$' "$TMP/man.txt"
 # El manifiesto viaja en el overlay.
 tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './usr/local/share/chaseos/manifiesto.env$'
 

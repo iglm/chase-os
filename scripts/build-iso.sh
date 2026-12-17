@@ -68,8 +68,8 @@ MANIFIESTO_ALPINE=$(manifiesto_get ALPINE_VERSION)
 ISO_PUBLICADA=$(manifiesto_get ISO_PUBLICADA_CHASE_VERSION)
 MANIFIESTO_FECHA=$(manifiesto_get MANIFIESTO_FECHA)
 MANIFIESTO_CADUCA=$(manifiesto_get MANIFIESTO_CADUCA)
-# Chase fijado EXACTO para esta ISO: el del manifiesto (0.34.0,
-# sincronizado con internal/buildinfo de Chase el 2026-12-17). La ISO
+# Chase fijado EXACTO para esta ISO: el del manifiesto, sincronizado
+# con internal/buildinfo de Chase. La ISO
 # precarga solo el tarball oficial de esa release verificado contra
 # SHA256SUMS.txt; nunca un build local sin hash declarado ni otra
 # version en silencio. Sin manifiesto no se adivina la version.
