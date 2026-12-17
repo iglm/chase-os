@@ -34,14 +34,14 @@
 # Requisitos: xorriso, curl o wget, tar, gzip, sha256sum.
 set -eu
 
-CHASE_VERSION=${CHASE_VERSION:-0.21.16}
+CHASE_VERSION=${CHASE_VERSION:-0.22.3}
 ALPINE_VERSION=3.25.1
 ALPINE_BRANCH=v${ALPINE_VERSION%.*}
 ALPINE_ISO="alpine-standard-${ALPINE_VERSION}-x86_64.iso"
 ALPINE_URL="https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/releases/x86_64/${ALPINE_ISO}"
 ALPINE_SHA256=13057c3b790989a1a37a7543818545152a78d6eb7e90c8cbe7b48e98fc19fbc9
 APKOVL_URL="https://github.com/iglm/chase/releases/download/v${CHASE_VERSION}/chaseusb.apkovl.tar.gz"
-APKOVL_SHA256=${APKOVL_SHA256:-792e178b5d2ca73cc4dd1c89bf00fce3d2c79cff6aba352fed6c25e6429bb40a}
+APKOVL_SHA256=${APKOVL_SHA256:-fda6b93a840cc5be9c46ea6196311de969cdbf8754245746d86d5d0e3a4bba23}
 CMDLINE_BASE="modules=loop,squashfs,sd-mod,usb-storage console=ttyS0,115200 console=tty0"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
