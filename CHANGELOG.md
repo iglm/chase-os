@@ -1,5 +1,25 @@
 # Changelog
 
+## Sin publicar — 2026-12-17
+
+- Versión sincronizada: `manifiesto.env` (fuente única, fecha
+  2026-12-17, caduca 2026-12-24) fija Chase 0.34.0 exacto, verificado
+  contra `internal/buildinfo` de Chase; `build-iso.sh` lo lee, lo
+  incrusta en la ISO y `--verificar-manifiesto` avisa OBSOLETO si
+  venció o si la ISO publicada (0.22.3) no es la versión fijada. La
+  ISO descargable sigue siendo 0.22.3 hasta reconstruirla: declarada
+  obsoleta, no renombrada.
+- Preflight del instalador solo lectura: `chase-install preflight
+  [junto|todo] [--exportar plan.txt]` emite plan exportable
+  clave=valor con bloqueos por hibernación de Windows, ESP
+  ausente/ambigua/pequeña, Windows/CHASEDATA/disco ambiguos,
+  BitLocker y espacio; no monta ni escribe (salvo el plan pedido).
+- CHASEDATA por UUID + manifiesto, no solo etiqueta: la partición se
+  adopta solo si su UUID coincide con `chaseos-manifiesto.env` guardado
+  en ella (creado atómico en la primera adopción de partición vacía o
+  ya Chase); ambiguo, clon, datos ajenos o sin UUID caen a sesión RAM
+  declarada. `CHASEDATA_UUID=<uuid>` fija la exacta.
+
 ## Sin publicar — 2026-12-16
 
 - ISO booteable con Chase v0.22.3 precargado (escritorio liviano y

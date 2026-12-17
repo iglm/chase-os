@@ -4,6 +4,11 @@
 
 Author: Lucas Mateo Tabares Franco · MIT License · 2026-12-16
 
+> ⚠️ **Published ISO stale (2026-12-17):** the files below carry
+> Chase v0.22.3 and Chase is now at 0.34.0 (`manifiesto.env`, expires
+> 2026-12-24). The next ISO pins 0.34.0; until it is rebuilt and
+> republished, this download is not the current version.
+
 The ChaseOS ISO is **the installer you plug in**: write it to a USB
 stick, boot the computer from that stick, and ChaseOS comes up running
 in live mode, without touching the internal disk. From there you

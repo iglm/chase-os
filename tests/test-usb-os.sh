@@ -22,13 +22,15 @@ tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './usr/local/bin/chase$'
 tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './etc/inittab$'
 tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './etc/runlevels/default/local$'
 # Live installer: plan-only by default, Windows-aware, space-gated.
-printf 'sda 500G disk\nsda2 400G part ntfs\n' > "$TMP/lsblk.txt"
+printf 'sda 500G disk\nsda1 512M part vfat EFI\nsda2 400G part ntfs\n' > "$TMP/lsblk.txt"
 printf '32' > "$TMP/free.txt"
-CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
-  "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'LISTO PARA INSTALAR JUNTO A WINDOWS'
+printf 'no' > "$TMP/hib.txt"
+printf 'si' > "$TMP/uefi.txt"
+INST_ENV="CHASE_INSTALL_LSBLK_FILE=$TMP/lsblk.txt CHASE_INSTALL_FREE_FILE=$TMP/free.txt CHASE_INSTALL_HIBERNACION_FILE=$TMP/hib.txt CHASE_INSTALL_UEFI_FILE=$TMP/uefi.txt"
+env $INST_ENV "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'LISTO PARA INSTALAR JUNTO A WINDOWS'
 printf '0' > "$TMP/free.txt"
-if CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
-  "$ROOT/rootfs/usr/local/bin/chase-install" junto >/dev/null; then echo "junto sin espacio debio fallar" >&2; exit 1; fi
+if env $INST_ENV "$ROOT/rootfs/usr/local/bin/chase-install" junto >/dev/null; then echo "junto sin espacio debio fallar" >&2; exit 1; fi
+printf '32' > "$TMP/free.txt"
 "$ROOT/rootfs/usr/local/bin/chase-install" probar | grep -q 'PROBAR SIN INSTALAR'
 "$ROOT/rootfs/usr/local/bin/chase-install" todo | grep -q 'BORRA todo el disco'
 if "$ROOT/rootfs/usr/local/bin/chase-install" ejecutar todo 2>/dev/null; then echo "ejecutar sin activacion debio bloquear" >&2; exit 1; fi
@@ -36,9 +38,9 @@ tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './usr/local/bin/chase-install$
 echo "usb-os tests ok"
 
 # --- Reparacion 2026-12-16 (orden de Lucas: tocar los OS) ---
-# La ISO precarga la ultima release publicada, no 0.22.3, y verifica
+# La ISO precarga la version fijada en manifiesto.env y verifica
 # el tarball contra SHA256SUMS.txt de la release.
-grep -q 'CHASE_VERSION=${CHASE_VERSION:-0.28.0}' "$ROOT/scripts/build-iso.sh"
+grep -q 'MANIFIESTO_CHASE' "$ROOT/scripts/build-iso.sh"
 grep -q 'SHA256SUMS.txt' "$ROOT/scripts/build-iso.sh"
 grep -q "proto '=https'" "$ROOT/scripts/build-iso.sh"
 if grep -q '0.22.3' "$ROOT/scripts/build-iso.sh"; then echo "version vieja en build-iso" >&2; exit 1; fi
@@ -47,11 +49,8 @@ if grep -q '0.22.3' "$ROOT/scripts/build-iso.sh"; then echo "version vieja en bu
 (cd "$TMP" && sha256sum -c chaseusb.apkovl.tar.gz.sha256 >/dev/null)
 tar -tvzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q 'rwxr-xr-x.*./usr/local/bin/chase-install$'
 # Plan exacto con guardas EFI/MSR/BitLocker/respaldo.
-printf '32' > "$TMP/free.txt"
-CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
-  "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'PLAN EXACTO'
-CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
-  "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'BitLocker'
+env $INST_ENV "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'PLAN EXACTO'
+env $INST_ENV "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'BitLocker'
 "$ROOT/rootfs/usr/local/bin/chase-install" todo | grep -q 'EFI y MSR'
 # Config de secretos cerrada 0700 tras init.
 [ "$(stat -c %a "$TMP/data/config")" = 700 ]
@@ -61,5 +60,132 @@ echo "reparacion chaseos tests ok"
 # Etapa 2 Fase B: asistente y manifiesto presentes.
 sh -n "$ROOT/rootfs/usr/local/bin/chase-asistente"
 grep -q '7api' "$ROOT/rootfs/usr/local/bin/chase-asistente"
-grep -q '0.28.0 exacto' "$ROOT/docs/manifiesto-artefactos.md"
+grep -q '0.34.0 exacto' "$ROOT/docs/manifiesto-artefactos.md"
 echo "etapa2 faseb tests ok"
+
+# --- Frente 8 (2026-12-17): version 0.34.0, manifiesto con caducidad,
+# preflight solo lectura y CHASEDATA por UUID/manifiesto ---
+# Manifiesto: sincronizado con buildinfo de Chase si el repo hermano
+# esta al lado; fecha y caducidad presentes; ISO publicada declarada.
+grep -q '^CHASE_VERSION=0.34.0$' "$ROOT/manifiesto.env"
+grep -q '^MANIFIESTO_FECHA=2026-12-17$' "$ROOT/manifiesto.env"
+grep -q '^MANIFIESTO_CADUCA=2026-12-24$' "$ROOT/manifiesto.env"
+grep -q '^ISO_PUBLICADA_CHASE_VERSION=0.22.3$' "$ROOT/manifiesto.env"
+if [ -f "$ROOT/../chase/internal/buildinfo/buildinfo.go" ]; then
+  grep -q 'Version = "0.34.0"' "$ROOT/../chase/internal/buildinfo/buildinfo.go"
+fi
+# Verificar manifiesto: vigente en fecha pero ISO publicada obsoleta.
+if CHASEOS_HOY=2026-12-17 sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >"$TMP/man.txt" 2>"$TMP/man.err"; then
+  echo "manifiesto con ISO 0.22.3 debio declarar obsoleto" >&2; exit 1; fi
+grep -q '^CHASE_VERSION=0.34.0$' "$TMP/man.txt"
+grep -q '^MANIFIESTO_ESTADO=obsoleto$' "$TMP/man.txt"
+grep -q 'AVISO OBSOLETO.*ISO publicada' "$TMP/man.err"
+# Vencido: aviso de caducidad ademas.
+if CHASEOS_HOY=2026-12-25 sh "$ROOT/scripts/build-iso.sh" --verificar-manifiesto >/dev/null 2>"$TMP/man2.err"; then
+  echo "manifiesto vencido debio fallar" >&2; exit 1; fi
+grep -q 'AVISO OBSOLETO.*vencio' "$TMP/man2.err"
+# El manifiesto viaja en el overlay.
+tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './usr/local/share/chaseos/manifiesto.env$'
+
+# Preflight junto listo + plan exportable atomico, solo lectura.
+env $INST_ENV "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto \
+  --exportar "$TMP/plan.txt" > "$TMP/pre.txt"
+grep -q '^SOLO_LECTURA=si$' "$TMP/plan.txt"
+grep -q '^RESULTADO=LISTO$' "$TMP/plan.txt"
+grep -q '^ESP_CANTIDAD=1$' "$TMP/plan.txt"
+[ ! -e "$TMP/plan.txt.part.$$" ]
+# Bloqueo hibernacion.
+printf 'si' > "$TMP/hib.txt"
+if env $INST_ENV "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto >"$TMP/pre.txt" 2>/dev/null; then
+  echo "hibernacion debio bloquear" >&2; exit 1; fi
+grep -q '^BLOQUEO=HIBERNACION:' "$TMP/pre.txt"
+grep -q '^RESULTADO=BLOQUEADO$' "$TMP/pre.txt"
+printf 'no' > "$TMP/hib.txt"
+# Bloqueo BitLocker por fstype.
+printf 'sda 500G disk\nsda1 512M part vfat EFI\nsda2 400G part BitLocker\n' > "$TMP/lsblk-bit.txt"
+if CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-bit.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+   CHASE_INSTALL_HIBERNACION_FILE="$TMP/hib.txt" CHASE_INSTALL_UEFI_FILE="$TMP/uefi.txt" \
+   "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto >"$TMP/pre.txt" 2>/dev/null; then
+  echo "BitLocker debio bloquear" >&2; exit 1; fi
+grep -q '^BLOQUEO=BITLOCKER:' "$TMP/pre.txt"
+# Bloqueo sin ESP y ESP ambigua/pequena.
+printf 'sda 500G disk\nsda2 400G part ntfs\n' > "$TMP/lsblk-noesp.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-noesp.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  CHASE_INSTALL_HIBERNACION_FILE="$TMP/hib.txt" CHASE_INSTALL_UEFI_FILE="$TMP/uefi.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto >"$TMP/pre.txt" 2>/dev/null || true
+grep -q '^BLOQUEO=SIN_ESP:' "$TMP/pre.txt"
+printf 'sda 500G disk\nsda1 512M part vfat EFI\nsdb 250G disk\nsdb1 512M part vfat EFI\nsda2 400G part ntfs\n' > "$TMP/lsblk-2esp.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-2esp.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  CHASE_INSTALL_HIBERNACION_FILE="$TMP/hib.txt" CHASE_INSTALL_UEFI_FILE="$TMP/uefi.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto >"$TMP/pre.txt" 2>/dev/null || true
+grep -q '^BLOQUEO=AMBIGUO_ESP:' "$TMP/pre.txt"
+printf 'sda 500G disk\nsda1 32M part vfat EFI\nsda2 400G part ntfs\n' > "$TMP/lsblk-espchica.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-espchica.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  CHASE_INSTALL_HIBERNACION_FILE="$TMP/hib.txt" CHASE_INSTALL_UEFI_FILE="$TMP/uefi.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto >"$TMP/pre.txt" 2>/dev/null || true
+grep -q '^BLOQUEO=ESP_PEQUENA:' "$TMP/pre.txt"
+# Ambiguo: Windows en dos discos y dos CHASEDATA (con UUID en fixture
+# extendido nombre tamano tipo fstype etiqueta uuid parttype montaje).
+printf 'sda 500G disk\nsda1 512M part vfat EFI\nsda2 400G part ntfs\nsdb 250G disk\nsdb1 200G part ntfs\n' > "$TMP/lsblk-2win.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-2win.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  CHASE_INSTALL_HIBERNACION_FILE="$TMP/hib.txt" CHASE_INSTALL_UEFI_FILE="$TMP/uefi.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto >"$TMP/pre.txt" 2>/dev/null || true
+grep -q '^BLOQUEO=AMBIGUO_WINDOWS:' "$TMP/pre.txt"
+printf 'sda 500G disk\nsda1 512M part vfat EFI uuid-esp c12a7328-f81f-11d2-ba4b-00a0c93ec93b /boot/efi\nsda2 400G part ntfs\nsdc 64G disk\nsdc1 32G part ext4 CHASEDATA 1111-aaaa x /media/a\nsdd 64G disk\nsdd1 32G part ext4 CHASEDATA 2222-bbbb x /media/b\n' > "$TMP/lsblk-2cd.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-2cd.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  CHASE_INSTALL_HIBERNACION_FILE="$TMP/hib.txt" CHASE_INSTALL_UEFI_FILE="$TMP/uefi.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto >"$TMP/pre.txt" 2>/dev/null || true
+grep -q '^BLOQUEO=AMBIGUO_CHASEDATA:.*1111-aaaa,2222-bbbb' "$TMP/pre.txt"
+# Formato real lsblk -P tambien parsea.
+printf 'NAME="sda" SIZE="500G" TYPE="disk" FSTYPE="" LABEL="" UUID="" PARTTYPE="" MOUNTPOINT=""\nNAME="sda1" SIZE="512M" TYPE="part" FSTYPE="vfat" LABEL="" UUID="ABCD-1234" PARTTYPE="c12a7328-f81f-11d2-ba4b-00a0c93ec93b" MOUNTPOINT=""\nNAME="sda2" SIZE="400G" TYPE="part" FSTYPE="ntfs" LABEL="Windows" UUID="u2" PARTTYPE="" MOUNTPOINT=""\n' > "$TMP/lsblk-p.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-p.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  CHASE_INSTALL_HIBERNACION_FILE="$TMP/hib.txt" CHASE_INSTALL_UEFI_FILE="$TMP/uefi.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" preflight junto | grep -q '^RESULTADO=LISTO$'
+# Preflight todo: ambiguo sin disco nombrado, listo nombrandolo.
+printf 'sda 500G disk\nsdb 64G disk\n' > "$TMP/lsblk-2discos.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-2discos.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" preflight todo >"$TMP/pre.txt" 2>/dev/null || true
+grep -q '^BLOQUEO=AMBIGUO_DISCO:' "$TMP/pre.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk-2discos.txt" CHASE_INSTALL_DISCO=/dev/sda \
+  "$ROOT/rootfs/usr/local/bin/chase-install" preflight todo | grep -q '^RESULTADO=LISTO$'
+
+# CHASEDATA por UUID/manifiesto, no solo etiqueta.
+mkdir -p "$TMP/p1" "$TMP/p2" "$TMP/ram"
+printf '%s 1111-aaaa CHASEDATA ext4\n%s 2222-bbbb CHASEDATA ext4\n' "$TMP/p1" "$TMP/p2" > "$TMP/blkid.txt"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid.txt" CHASE_USB_RAM_DIR="$TMP/ram" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/ram\$"
+printf '%s\n' "$out" | grep -q '^MANIFIESTO=ram-declarada$'
+# Pin por UUID elige la exacta; dry-run no escribe manifiesto.
+out=$(CHASEDATA_UUID=2222-bbbb CHASE_USB_BLKID_FILE="$TMP/blkid.txt" CHASE_USB_RAM_DIR="$TMP/ram" \
+  CHASE_USB_DRY_RUN=1 "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/p2\$"
+printf '%s\n' "$out" | grep -q '^UUID=2222-bbbb$'
+[ ! -f "$TMP/p2/chaseos-manifiesto.env" ]
+# Adopcion real: escribe manifiesto con el UUID; segundo arranque verifica.
+printf '%s 1111-aaaa CHASEDATA ext4\n' "$TMP/p1" > "$TMP/blkid1.txt"
+mkdir -p "$TMP/p1/config"; printf 'X=1\n' > "$TMP/p1/config/chase.env"
+CHASE_USB_BLKID_FILE="$TMP/blkid1.txt" CHASE_USB_RAM_DIR="$TMP/ram" CHASE_BIN=/bin/true \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" shell </dev/null >/dev/null 2>&1 || true
+grep -q '^CHASEDATA_UUID=1111-aaaa$' "$TMP/p1/chaseos-manifiesto.env"
+grep -q '^FORMATO=1$' "$TMP/p1/chaseos-manifiesto.env"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid1.txt" CHASE_USB_RAM_DIR="$TMP/ram" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q '^MANIFIESTO=verificado$'
+# Clon: mismo contenido, otro UUID -> rechazo a RAM.
+printf '%s 9999-zzzz CHASEDATA ext4\n' "$TMP/p1" > "$TMP/blkid-clon.txt"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-clon.txt" CHASE_USB_RAM_DIR="$TMP/ram" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/ram\$"
+# Etiqueta sobre datos ajenos sin manifiesto -> rechazo.
+mkdir -p "$TMP/p3"; printf 'hola\n' > "$TMP/p3/fotos.txt"
+printf '%s 3333-cccc CHASEDATA ext4\n' "$TMP/p3" > "$TMP/blkid3.txt"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid3.txt" CHASE_USB_RAM_DIR="$TMP/ram" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/ram\$"
+# Sin UUID -> rechazo.
+printf '%s - CHASEDATA ext4\n' "$TMP/p2" > "$TMP/blkid-sin.txt"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-sin.txt" CHASE_USB_RAM_DIR="$TMP/ram" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/ram\$"
+echo "frente8 chaseos tests ok"

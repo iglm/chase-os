@@ -1,37 +1,176 @@
 #!/bin/sh
 # Chase USB OS: Alpine diskless is only the small host shell; Chase remains
 # the agent. Data (config + cerebro) lives on the USB, never in RAM-only root.
+#
+# CHASEDATA identification is NOT by label alone: a partition is adopted
+# only when its filesystem UUID is known and the chaseos-manifiesto.env
+# stored on it names that same UUID (written atomically on first
+# adoption of an empty or already-Chase partition). Two partitions
+# labelled CHASEDATA, a cloned/mismatched manifest, a label on foreign
+# data, or a missing UUID all refuse the partition and fall back to a
+# declared RAM session instead of guessing where the cerebro lives.
+# CHASEDATA_UUID=<uuid> pins the exact partition when several exist.
 set -eu
 
 BIN=${CHASE_BIN:-/usr/local/bin/chase}
 DATA=${CHASE_USB_DATA:-}
 MODE=${1:-${CHASE_USB_MODE:-}}
+DATA_UUID=""
+DATA_TIPO=""
+MANIFIESTO_ESTADO=sin-persistencia
+MANIFIESTO_NOMBRE=chaseos-manifiesto.env
+
+manifiesto_get() { # archivo clave
+  [ -f "$1" ] || return 0
+  awk -F= -v k="$2" '$1 == k {sub(/^[^=]*=/, ""); gsub(/[ \r]/, ""); print; exit}' "$1"
+}
+
+ram_fallback() { # motivo
+  DATA=${CHASE_USB_RAM_DIR:-/run/chasedata-live}
+  mkdir -p "$DATA"
+  echo "ChaseOS live: $1 Sesion temporal en RAM (se pierde al apagar); el disco interno no se toca." >&2
+  MANIFIESTO_ESTADO=ram-declarada
+}
+
+# Candidatas CHASEDATA como TSV: dispositivo uuid etiqueta tipo.
+# Sonda inyectable para tests sin hardware: CHASE_USB_BLKID_FILE con
+# lineas "dispositivo uuid etiqueta tipo" (uuid/etiqueta '-' si faltan;
+# el dispositivo puede ser un directorio ya montado).
+chasedata_candidates() {
+  if [ -n "${CHASE_USB_BLKID_FILE:-}" ]; then
+    awk 'NF >= 4 && ($3 == "CHASEDATA" || (ENVIRON["CHASEDATA_UUID"] != "" && tolower($2) == tolower(ENVIRON["CHASEDATA_UUID"]))) {
+           printf "%s\t%s\t%s\t%s\n", $1, ($2 == "-" ? "" : $2), ($3 == "-" ? "" : $3), $4 }' \
+      "$CHASE_USB_BLKID_FILE"
+    return 0
+  fi
+  command -v blkid >/dev/null 2>&1 || return 0
+  devs=$(blkid -t LABEL=CHASEDATA -o device 2>/dev/null || true)
+  if [ -n "${CHASEDATA_UUID:-}" ]; then
+    dev_uuid=$(blkid -U "$CHASEDATA_UUID" 2>/dev/null || true)
+    [ -n "$dev_uuid" ] && devs=$(printf '%s\n%s\n' "$devs" "$dev_uuid" | sort -u)
+  fi
+  for dev in $devs; do
+    [ -n "$dev" ] || continue
+    printf '%s\t%s\t%s\t%s\n' "$dev" \
+      "$(blkid -o value -s UUID "$dev" 2>/dev/null || true)" \
+      "$(blkid -o value -s LABEL "$dev" 2>/dev/null || true)" \
+      "$(blkid -o value -s TYPE "$dev" 2>/dev/null || true)"
+  done
+}
+
+# Monta la candidata en solo lectura para verificarla antes de tocarla.
+# Imprime la raiz montada; un directorio (test/ya montado) se usa tal cual.
+mount_candidate_ro() { # dev uuid
+  if [ -d "$1" ]; then printf '%s\n' "$1"; return 0; fi
+  corto=$(printf '%s' "$2" | tr -cd 'A-Za-z0-9' | cut -c1-12)
+  punto="/mnt/chasedata-$corto"
+  mkdir -p "$punto"
+  if grep -qs " $punto " /proc/mounts; then
+    # Ya montado ahi: solo vale si la fuente es esta misma particion.
+    awk -v p="$punto" -v d="$1" '$2 == p && $1 == d {f=1} END {exit !f}' /proc/mounts \
+      || return 1
+  else
+    mount -o ro,noatime "$1" "$punto" 2>/dev/null || return 1
+  fi
+  printf '%s\n' "$punto"
+}
+
+remount_rw() { # raiz dev
+  [ -d "$2" ] && return 0
+  mount -o remount,rw,noatime "$1" 2>/dev/null
+}
+
+write_chasedata_manifiesto() { # raiz uuid origen
+  [ "${CHASE_USB_DRY_RUN:-}" = 1 ] && { MANIFIESTO_ESTADO=pendiente-dry-run; return 0; }
+  version=$(manifiesto_get "${CHASEOS_MANIFIESTO_FILE:-/usr/local/share/chaseos/manifiesto.env}" CHASE_VERSION)
+  {
+    printf 'FORMATO=1\n'
+    printf 'CHASEDATA_UUID=%s\n' "$2"
+    printf 'ORIGEN=%s\n' "$3"
+    printf 'CHASE_VERSION=%s\n' "${version:-desconocida}"
+    printf 'FECHA=%s\n' "$(date +%F 2>/dev/null || echo desconocida)"
+  } > "$1/$MANIFIESTO_NOMBRE.part.$$" && mv "$1/$MANIFIESTO_NOMBRE.part.$$" "$1/$MANIFIESTO_NOMBRE"
+  MANIFIESTO_ESTADO=creado
+}
+
+# Verifica raiz+uuid contra el manifiesto guardado en la particion.
+# 0 = adoptable (verificado o adopcion declarada), 1 = rechazada.
+verify_candidate() { # raiz uuid
+  manifiesto="$1/$MANIFIESTO_NOMBRE"
+  if [ -f "$manifiesto" ]; then
+    guardado=$(manifiesto_get "$manifiesto" CHASEDATA_UUID)
+    formato=$(manifiesto_get "$manifiesto" FORMATO)
+    if [ "$formato" = 1 ] && [ "$(printf '%s' "$guardado" | tr 'A-Z' 'a-z')" = "$(printf '%s' "$2" | tr 'A-Z' 'a-z')" ]; then
+      MANIFIESTO_ESTADO=verificado
+      return 0
+    fi
+    echo "ChaseOS: rechazo CHASEDATA UUID $2: su manifiesto nombra UUID ${guardado:-ninguno} (formato ${formato:-ninguno}); particion clonada o renombrada, no adivino." >&2
+    return 1
+  fi
+  # Sin manifiesto solo se adopta lo vacio o lo que ya es de Chase;
+  # una etiqueta CHASEDATA sobre datos ajenos no basta.
+  if [ -f "$1/chase-portable.txt" ] || [ -d "$1/config" ] || [ -d "$1/cerebro" ] \
+     || [ -z "$(ls -A "$1" 2>/dev/null)" ]; then
+    MANIFIESTO_ESTADO=adopcion
+    return 0
+  fi
+  echo "ChaseOS: rechazo la particion etiquetada CHASEDATA (UUID $2): sin manifiesto Chase y con datos que no reconozco; la etiqueta sola no identifica." >&2
+  return 1
+}
 
 find_data() {
   if [ -n "$DATA" ]; then
     mkdir -p "$DATA"
-    printf '%s\n' "$DATA"
+    MANIFIESTO_ESTADO=explicita
     return 0
   fi
-  # Preferred: a dedicated persistent partition labelled CHASEDATA.
-  if command -v blkid >/dev/null 2>&1; then
-    dev=$(blkid -L CHASEDATA 2>/dev/null || true)
-    if [ -n "$dev" ]; then
-      mkdir -p /mnt/chasedata
-      if ! grep -qs " /mnt/chasedata " /proc/mounts; then
-        mount -o noatime "$dev" /mnt/chasedata 2>/dev/null || true
-      fi
-      if grep -qs " /mnt/chasedata " /proc/mounts; then
-        printf '%s\n' /mnt/chasedata
+  candidatas=$(chasedata_candidates)
+  n=$(printf '%s\n' "$candidatas" | grep -c . || true)
+  if [ "$n" -gt 0 ] 2>/dev/null; then
+    if [ -n "${CHASEDATA_UUID:-}" ]; then
+      elegida=$(printf '%s\n' "$candidatas" | awk -F'\t' -v u="$CHASEDATA_UUID" 'tolower($2) == tolower(u) {print; exit}')
+      if [ -z "$elegida" ]; then
+        ram_fallback "CHASEDATA_UUID=$CHASEDATA_UUID no coincide con ninguna candidata; revisa el UUID con blkid."
         return 0
       fi
+    elif [ "$n" -gt 1 ]; then
+      uuids=$(printf '%s\n' "$candidatas" | awk -F'\t' '{u = u (u ? ", " : "") ($2 ? $2 : "sin-uuid")} END {print u}')
+      ram_fallback "hay $n particiones etiquetadas CHASEDATA (UUID: $uuids) y la etiqueta no identifica cual es la tuya; desconecta una o arranca con CHASEDATA_UUID=<uuid>."
+      return 0
+    else
+      elegida=$candidatas
     fi
+    dev=$(printf '%s' "$elegida" | cut -f1)
+    uuid=$(printf '%s' "$elegida" | cut -f2)
+    tipo=$(printf '%s' "$elegida" | cut -f4)
+    if [ -z "$uuid" ]; then
+      ram_fallback "la particion CHASEDATA ($dev) no declara UUID; sin UUID no se verifica identidad."
+      return 0
+    fi
+    raiz=$(mount_candidate_ro "$dev" "$uuid") || {
+      ram_fallback "no pude montar en solo lectura la CHASEDATA UUID $uuid para verificarla."
+      return 0
+    }
+    if ! verify_candidate "$raiz" "$uuid"; then
+      ram_fallback "la candidata CHASEDATA UUID $uuid quedo rechazada (motivo arriba)."
+      return 0
+    fi
+    if ! remount_rw "$raiz" "$dev"; then
+      ram_fallback "la CHASEDATA UUID $uuid verifico pero no paso a escritura."
+      return 0
+    fi
+    DATA=$raiz; DATA_UUID=$uuid; DATA_TIPO=$tipo
+    if [ "$MANIFIESTO_ESTADO" = adopcion ]; then
+      write_chasedata_manifiesto "$DATA" "$uuid" particion
+    fi
+    return 0
   fi
   # Fallback: ChaseUSB folder on the already-mounted boot partition.
   for base in /media/* /mnt/*; do
     [ -d "$base" ] || continue
     if [ -f "$base/ChaseUSB/chase-portable.txt" ] || [ -d "$base/ChaseUSB/config" ]; then
-      printf '%s\n' "$base/ChaseUSB"
+      DATA="$base/ChaseUSB"
+      MANIFIESTO_ESTADO=carpeta
       return 0
     fi
   done
@@ -39,23 +178,29 @@ find_data() {
   for base in /media/*; do
     [ -d "$base" ] && [ -w "$base" ] || continue
     mkdir -p "$base/ChaseUSB" 2>/dev/null || continue
-    printf '%s\n' "$base/ChaseUSB"
+    DATA="$base/ChaseUSB"
+    MANIFIESTO_ESTADO=carpeta
     return 0
   done
   # CHASE_LIVE_RAM_FALLBACK: live desde ISO/USB de solo lectura sin
   # persistencia: sesion temporal en RAM, se pierde al apagar y nunca
   # toca el disco interno.
-  mkdir -p /run/chasedata-live
-  echo "ChaseOS live: sin persistencia CHASEDATA; sesion temporal en RAM (se pierde al apagar)." >&2
-  printf '%s\n' /run/chasedata-live
-  return 0
+  ram_fallback "sin persistencia CHASEDATA verificada."
 }
 
-DATA=$(find_data) || {
+find_data
+[ -n "$DATA" ] || {
   echo "Chase USB: no encontre donde guardar tus datos." >&2
   echo "Siguiente paso: crea una particion CHASEDATA o una carpeta ChaseUSB en la USB y vuelve a arrancar." >&2
   exit 1
 }
+# Carpeta/explicita sin manifiesto: se deja el manifiesto de origen
+# (sin UUID de particion que verificar; queda declarado como carpeta).
+if [ ! -f "$DATA/$MANIFIESTO_NOMBRE" ]; then
+  case "$MANIFIESTO_ESTADO" in
+    carpeta|explicita) write_chasedata_manifiesto "$DATA" "${DATA_UUID:-carpeta}" "$MANIFIESTO_ESTADO" ;;
+  esac
+fi
 
 # Secretos separados y cerrados: config solo para el dueno.
 mkdir -p "$DATA/config" "$DATA/cerebro"
@@ -63,11 +208,8 @@ chmod 700 "$DATA/config" 2>/dev/null || true
 [ -f "$DATA/config/chase.env" ] && chmod 600 "$DATA/config/chase.env" 2>/dev/null || true
 # Aviso de cifrado honesto: sin LUKS, quien tenga la USB lee cerebro
 # y configuracion. No se promete cifrado que no existe.
-if command -v blkid >/dev/null 2>&1; then
-  dev=$(blkid -L CHASEDATA 2>/dev/null || true)
-  if [ -n "$dev" ] && [ "$(blkid -o value -s TYPE "$dev" 2>/dev/null || true)" != "crypto_LUKS" ]; then
-    echo "Aviso: la particion CHASEDATA no esta cifrada; quien tenga la USB puede leer tu cerebro y tu configuracion. No guardes claves bancarias aqui." >&2
-  fi
+if [ -n "$DATA_UUID" ] && [ "$DATA_TIPO" != "crypto_LUKS" ]; then
+  echo "Aviso: la particion CHASEDATA (UUID $DATA_UUID) no esta cifrada; quien tenga la USB puede leer tu cerebro y tu configuracion. No guardes claves bancarias aqui." >&2
 fi
 # Marcadores con escritura atomica: un corte de luz no deja archivos
 # a medias que el siguiente arranque lea como validos.
@@ -102,7 +244,8 @@ if [ -f /usr/local/share/chase/ca-certificates.crt ]; then
 fi
 
 if [ "${CHASE_USB_DRY_RUN:-}" = 1 ]; then
-  printf 'DATA=%s\nMODE=%s\nROLE=%s\nBIN=%s\n' "$DATA" "$MODE" "$CHASE_TELEGRAM_ROLE" "$BIN"
+  printf 'DATA=%s\nMODE=%s\nROLE=%s\nBIN=%s\nUUID=%s\nMANIFIESTO=%s\n' \
+    "$DATA" "$MODE" "$CHASE_TELEGRAM_ROLE" "$BIN" "${DATA_UUID:-ninguno}" "$MANIFIESTO_ESTADO"
   exit 0
 fi
 

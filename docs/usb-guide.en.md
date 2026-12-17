@@ -51,7 +51,12 @@ documents. **Preparing it erases its contents.** Back up first.
 4. Create persistence, one of these two:
    - Recommended: a second partition labelled exactly `CHASEDATA`,
      ext4 if only this system will use it or exFAT if you also want
-     to read it from Windows/macOS.
+     to read it from Windows/macOS. The label alone does not identify
+     it: on first boot ChaseOS stores `chaseos-manifiesto.env` on it
+     with the partition UUID and afterwards adopts it only when that
+     UUID matches. With two `CHASEDATA` partitions connected it does
+     not guess: it falls back to a declared RAM session unless you pin
+     `CHASEDATA_UUID=<uuid>` (see it with `blkid`).
    - Simple: a `ChaseUSB/` folder on the boot partition, with
      `config/` and `cerebro/` subfolders if you want to prepare them.
 5. Boot the computer from USB (UEFI/BIOS boot menu). If the PC says

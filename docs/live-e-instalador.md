@@ -41,6 +41,21 @@ contrato: el botón ejecuta `chase-install`) ofrece:
 - **Plan antes que escritura:** por defecto `chase-install` solo
   detecta y muestra el plan verificado. La escritura real exige
   root, activación explícita y frase de confirmación escrita.
+- **Preflight solo lectura, plan exportable:**
+  `chase-install preflight junto --exportar plan.txt` (o `todo`) no
+  monta ni escribe nada salvo ese plan, y declara cada bloqueo en su
+  línea `BLOQUEO=`: Windows hibernado o sin verificar (escribir junto
+  a un NTFS hibernado lo corrompe), ESP ausente, ambigua o menor de
+  100 MiB, Windows/`CHASEDATA`/disco ambiguos, BitLocker activo o sin
+  verificar y espacio libre insuficiente. `RESULTADO=LISTO|BLOQUEADO`
+  y salida 0/3.
+- **`CHASEDATA` por UUID y manifiesto, no solo etiqueta:** la
+  partición se adopta solo si su UUID coincide con el
+  `chaseos-manifiesto.env` guardado en ella (se crea atómico la
+  primera vez sobre partición vacía o ya Chase). Dos `CHASEDATA`, un
+  clon con otro UUID, datos ajenos bajo la etiqueta o falta de UUID
+  caen a sesión RAM declarada; con varias USB, `CHASEDATA_UUID=<uuid>`
+  fija la exacta.
 - Se reutiliza la partición EFI existente y se agrega la entrada
   “ChaseOS” al menú de arranque; Windows sigue siendo opción.
 - Secure Boot y arranque UEFI/BIOS se detectan y se declaran; no se

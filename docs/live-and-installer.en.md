@@ -39,6 +39,21 @@ ChaseOS** button (`chase desktop`; contract: the button runs
 - **Plan before writing:** by default `chase-install` only detects
   and shows the verified plan. Real writing requires root, explicit
   activation, and a typed confirmation phrase.
+- **Read-only preflight, exportable plan:**
+  `chase-install preflight junto --exportar plan.txt` (or `todo`)
+  mounts and writes nothing except that plan, and declares each
+  blocker on its own `BLOQUEO=` line: hibernated or unverified
+  Windows (writing beside a hibernated NTFS corrupts it),
+  missing/ambiguous/<100 MiB ESP, ambiguous Windows/`CHASEDATA`/disk,
+  active or unverified BitLocker, and insufficient free space.
+  `RESULTADO=LISTO|BLOQUEADO`, exit 0/3.
+- **`CHASEDATA` by UUID and manifest, not label alone:** the
+  partition is adopted only when its UUID matches the
+  `chaseos-manifiesto.env` stored on it (created atomically the first
+  time on an empty or already-Chase partition). Two `CHASEDATA`
+  partitions, a clone with a different UUID, foreign data under the
+  label, or a missing UUID fall back to a declared RAM session; with
+  several sticks, `CHASEDATA_UUID=<uuid>` pins the exact one.
 - The existing EFI partition is reused and a "ChaseOS" boot entry is
   added; Windows remains an option.
 - Secure Boot and UEFI/BIOS boot are detected and declared; nothing

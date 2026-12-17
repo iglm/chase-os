@@ -52,7 +52,12 @@ Necesitas una USB de 2 GB o más; 8 GB o más si guardarás documentos.
 4. Crea la persistencia, una de estas dos:
    - Recomendado: segunda partición etiquetada exactamente
      `CHASEDATA`, en ext4 si solo la usará este sistema o exFAT si
-     también quieres leerla desde Windows/macOS.
+     también quieres leerla desde Windows/macOS. La etiqueta sola no
+     identifica: al primer arranque ChaseOS guarda en ella
+     `chaseos-manifiesto.env` con el UUID de la partición y después
+     solo la adopta si ese UUID coincide. Si hay dos particiones
+     `CHASEDATA` conectadas no adivina: cae a sesión RAM declarada
+     salvo que fijes `CHASEDATA_UUID=<uuid>` (míralo con `blkid`).
    - Simple: carpeta `ChaseUSB/` en la partición de arranque, con
      subcarpetas `config/` y `cerebro/` si quieres prepararlas antes.
 5. Arranca el computador desde la USB (menú de arranque UEFI/BIOS).

@@ -4,6 +4,11 @@
 
 Autor: Lucas Mateo Tabares Franco · Licencia MIT · 2026-12-16
 
+> ⚠️ **ISO publicada obsoleta (2026-12-17):** los archivos de abajo
+> traen Chase v0.22.3 y Chase ya va en 0.34.0 (`manifiesto.env`,
+> caduca 2026-12-24). La próxima ISO fija 0.34.0; hasta reconstruirla
+> y republicarla, esta descargable no es la versión actual.
+
 La ISO de ChaseOS es **el instalador que se enchufa**: la grabas en una
 USB, arrancas el computador desde esa USB y ChaseOS aparece funcionando
 en modo live, sin tocar el disco interno. Desde ahí decides: seguir

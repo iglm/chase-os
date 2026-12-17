@@ -170,7 +170,7 @@ contents without hardware. USB preparation and boot:
 | Real-hardware proof per machine still pending | Boot a concrete USB stick and confirm networking, console and persistence after reboot; the layer is tested without hardware by [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
 | No release of its own in this repo | The overlay is downloaded from [Chase releases](https://github.com/iglm/chase/releases/latest) |
 | Rust kernel at stage 3 | Already exited boot services: own allocator, GOP screen and PS/2 keyboard, verified in QEMU typing after the exit; does not run the agent yet and promises no dates |
-| ISO with Chase v0.22.3 preloaded | The ISO pins that version, not the latest Chase; updating the agent inside the ISO is declared pending work |
+| Published ISO with Chase v0.22.3 preloaded ⚠️ stale | Chase is at 0.34.0 (manifiesto.env, 2026-12-17, expires 2026-12-24); the next ISO pins 0.34.0 and the downloadable 0.22.3 is not the current version until rebuilt and republished |
 | Secure Boot for live boot only | The `-secureboot` edition boots the USB with Secure Boot (tested in QEMU/OVMF); disk installation does not install the signed chain yet |
 | Unencrypted persistence | `CHASEDATA` stores keys in plain text: whoever holds the stick can read them; treat it as a key and back up encrypted |
 | Dual-boot writing locked | The installer detects and plans; writing alongside Windows awaits real-hardware testing with a backup |

@@ -6,39 +6,244 @@
 # behind root + explicit env + typed phrase + tool checks, and the
 # alongside-Windows path additionally requires real unallocated space:
 # this installer never shrinks a Windows/NTFS partition by itself.
+#
+# Preflight (chase-install preflight [junto|todo] [--exportar RUTA]):
+# SOLO LECTURA. No monta, no escribe, no particiona: detecta y emite un
+# plan exportable clave=valor con BLOQUEO= por cada freno (hibernacion
+# de Windows, ESP ausente/ambigua/pequena, disco o CHASEDATA ambiguos,
+# BitLocker, espacio, sin Windows/UEFI). La unica escritura posible es
+# el archivo de plan que la persona pide con --exportar.
 set -eu
 
 MIN_GB=${CHASE_INSTALL_MIN_GB:-16}
 # Injectable probes make the logic testable without hardware.
 LSBLK_FILE=${CHASE_INSTALL_LSBLK_FILE:-}
 FREE_FILE=${CHASE_INSTALL_FREE_FILE:-}
+HIBERNACION_FILE=${CHASE_INSTALL_HIBERNACION_FILE:-}
+BITLOCKER_FILE=${CHASE_INSTALL_BITLOCKER_FILE:-}
+UEFI_FILE=${CHASE_INSTALL_UEFI_FILE:-}
+DISCO_OBJETIVO=${CHASE_INSTALL_DISCO:-}
 
-probe_lsblk() {
+probe_lsblk_raw() {
   if [ -n "$LSBLK_FILE" ]; then cat "$LSBLK_FILE";
-  elif command -v lsblk >/dev/null 2>&1; then lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINT 2>/dev/null || true;
-  else echo "(lsblk no disponible)"; fi
+  elif command -v lsblk >/dev/null 2>&1; then
+    lsblk -Pno NAME,SIZE,TYPE,FSTYPE,LABEL,UUID,PARTTYPE,MOUNTPOINT 2>/dev/null || true
+  else echo ""; fi
 }
 
+# Normaliza a TSV: nombre tamano tipo fstype etiqueta uuid parttype montaje.
+# Acepta lsblk -P (CLAVE="valor", campos vacios seguros) y el fixture
+# posicional de tests: nombre tamano tipo fstype etiqueta [uuid parttype] montaje.
+probe_tsv() {
+  probe_lsblk_raw | awk '
+    function get(line, key,   pat, i, rest, j) {
+      pat = key "=\""; i = index(line, pat); if (!i) return ""
+      rest = substr(line, i + length(pat)); j = index(rest, "\"")
+      return (j ? substr(rest, 1, j - 1) : rest)
+    }
+    /NAME="/ {
+      printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", get($0,"NAME"), get($0,"SIZE"), \
+        get($0,"TYPE"), get($0,"FSTYPE"), get($0,"LABEL"), get($0,"UUID"), \
+        get($0,"PARTTYPE"), get($0,"MOUNTPOINT"); next
+    }
+    NF >= 3 {
+      if (NF >= 8) printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", $1,$2,$3,$4,$5,$6,$7,$8
+      else printf "%s\t%s\t%s\t%s\t%s\t\t\t%s\n", $1,$2,$3,$4,$5,$6
+    }'
+}
+
+probe_lsblk() { probe_tsv | awk -F'\t' '{printf "%s %s %s %s %s %s\n", $1,$2,$3,$4,$5,$8}'; }
+
 has_windows() {
-  # NTFS partition or a Microsoft EFI boot entry means Windows lives here.
-  probe_lsblk | grep -qi 'ntfs' && return 0
+  probe_tsv | awk -F'\t' 'tolower($4) ~ /ntfs|bitlocker/ {f=1} END {exit !f}' && return 0
   [ -d /sys/firmware/efi ] && ls /boot/efi/EFI/Microsoft >/dev/null 2>&1 && return 0
   return 1
 }
 
 free_gb() {
   if [ -n "$FREE_FILE" ] && [ -f "$FREE_FILE" ]; then tr -dc '0-9' < "$FREE_FILE"; echo; return 0; fi
-  # Sonda real cuando hay herramientas: mayor hueco sin asignar (GiB)
-  # segun parted en el primer disco interno. Sin sonda, 0 declarado:
-  # nunca se asume espacio que no se midio.
+  # Sonda real de solo lectura: mayor hueco sin asignar (GiB) segun
+  # parted print en el disco objetivo o el primer disco interno.
+  # Sin sonda, 0 declarado: nunca se asume espacio que no se midio.
   if command -v parted >/dev/null 2>&1; then
-    for d in /dev/sda /dev/nvme0n1 /dev/vda; do
-      [ -b "$d" ] || continue
+    for d in ${DISCO_OBJETIVO:-} /dev/sda /dev/nvme0n1 /dev/vda; do
+      [ -n "$d" ] && [ -b "$d" ] || continue
       parted -m "$d" unit GiB print free 2>/dev/null | awk -F: '$5 == "free" {gsub(/GiB/,"",$4); if ($4+0 > m) m = $4+0} END {printf "%d\n", m}'
       return 0
     done
   fi
   echo 0
+}
+
+probe_si_no() { # archivo -> si|no|desconocido (vacio si no hay sonda)
+  [ -n "$1" ] && [ -f "$1" ] || { echo ""; return 0; }
+  v=$(tr -d ' \r\n' < "$1" | tr 'A-Z' 'a-z')
+  case "$v" in si|sí|yes|1) echo si ;; no|0) echo no ;; *) echo desconocido ;; esac
+}
+
+estado_uefi() {
+  v=$(probe_si_no "$UEFI_FILE"); [ -n "$v" ] && { echo "$v"; return 0; }
+  if [ -d /sys/firmware/efi ]; then echo si; else echo no; fi
+}
+
+estado_hibernacion() {
+  v=$(probe_si_no "$HIBERNACION_FILE"); [ -n "$v" ] && { echo "$v"; return 0; }
+  # Sonda real sin montar nada: si un NTFS ya esta montado (live/desktop
+  # lo monto), hiberfil.sys en su raiz delata hibernacion/inicio rapido.
+  # Sin NTFS montado no se adivina: desconocido, y junto a Windows bloquea.
+  montado=0
+  while read -r _dev punto tipo _resto; do
+    case "$tipo" in ntfs|ntfs3|fuseblk)
+      montado=1
+      [ -f "$punto/hiberfil.sys" ] && { echo si; return 0; } ;;
+    esac
+  done < /proc/mounts 2>/dev/null || true
+  if [ "$montado" = 1 ]; then echo no; else echo desconocido; fi
+}
+
+estado_bitlocker() {
+  v=$(probe_si_no "$BITLOCKER_FILE"); [ -n "$v" ] && { echo "$v"; return 0; }
+  # lsblk declara fstype BitLocker en el volumen cifrado: su ausencia
+  # en una sonda con datos es evidencia de que no esta cifrado asi.
+  if probe_tsv | awk -F'\t' 'tolower($4) ~ /bitlocker/ {f=1} END {exit !f}'; then echo si
+  elif [ -n "$(probe_tsv)" ]; then echo no
+  else echo desconocido; fi
+}
+
+# Conteo y datos ESP: particion de sistema EFI por GUID de tipo, o
+# vfat etiquetada/montada como EFI. Imprime: cantidad<TAB>menor_MiB
+esp_info() {
+  probe_tsv | awk -F'\t' '
+    function mib(s,   n) { n = s + 0
+      if (s ~ /G/) return n * 1024; if (s ~ /M/) return n
+      if (s ~ /K/) return n / 1024; if (s ~ /T/) return n * 1048576; return n }
+    { tipo = tolower($4); etiq = toupper($5)
+      es_esp = (tolower($7) == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b") || \
+        (tipo == "vfat" && (etiq ~ /EFI|SYSTEM|ESP/ || $8 == "/boot/efi" || $8 == "/efi"))
+      if (es_esp) { c++; m = mib($2); if (!menor || m < menor) menor = m } }
+    END { printf "%d\t%d\n", c, menor }'
+}
+
+discos_con_windows() {
+  probe_tsv | awk -F'\t' 'tolower($4) ~ /ntfs|bitlocker/ {
+      d = $1; sub(/p?[0-9]+$/, "", d); visto[d] = 1 }
+    END { for (d in visto) c++; print c + 0 }'
+}
+
+cantidad_discos() {
+  probe_tsv | awk -F'\t' '$3 == "disk" {c++} END {print c + 0}'
+}
+
+chasedata_info() { # cantidad<TAB>uuids separados por coma
+  probe_tsv | awk -F'\t' '$5 == "CHASEDATA" { c++; u = u (u ? "," : "") ($6 ? $6 : "sin-uuid") }
+    END { printf "%d\t%s\n", c, u }'
+}
+
+# Preflight solo lectura. Imprime el plan exportable y devuelve
+# 0 = LISTO, 3 = BLOQUEADO (cada freno en su linea BLOQUEO=CODIGO: ...).
+preflight() {
+  modo=${1:-junto}
+  bloqueos=""; nbloq=0
+  bloquear() { bloqueos="${bloqueos}BLOQUEO=$1: $2
+"; nbloq=$((nbloq + 1)); }
+
+  tsv=$(probe_tsv)
+  if has_windows; then windows=si; else windows=no; fi
+  uefi=$(estado_uefi)
+  hib=$(estado_hibernacion)
+  bit=$(estado_bitlocker)
+  fg=$(free_gb)
+  esp=$(esp_info); esp_n=${esp%%	*}; esp_mib=${esp##*	}
+  cd_info=$(chasedata_info); cd_n=${cd_info%%	*}; cd_uuids=${cd_info##*	}
+  win_discos=$(discos_con_windows)
+  discos=$(cantidad_discos)
+
+  [ -n "$tsv" ] || bloquear SIN_DATOS "no pude leer discos/particiones (lsblk); sin datos no hay plan seguro"
+  if [ "$cd_n" -gt 1 ] 2>/dev/null; then
+    bloquear AMBIGUO_CHASEDATA "hay $cd_n particiones etiquetadas CHASEDATA (UUID: $cd_uuids); la etiqueta no identifica: desconecta una o fija CHASEDATA_UUID"
+  fi
+
+  if [ "$modo" = junto ]; then
+    [ "$windows" = si ] || bloquear SIN_WINDOWS "no se detecto Windows; para todo el disco usa el modo todo"
+    if [ "$win_discos" -gt 1 ] 2>/dev/null; then
+      bloquear AMBIGUO_WINDOWS "Windows/NTFS aparece en $win_discos discos; no adivino cual conservar"
+    fi
+    [ "$uefi" = si ] || bloquear SIN_UEFI "arranque UEFI no detectado; junto a Windows se instala reutilizando la ESP UEFI"
+    if [ "$esp_n" = 0 ]; then
+      bloquear SIN_ESP "no hay particion de sistema EFI (ESP) detectada; sin ESP no hay arranque dual seguro"
+    elif [ "$esp_n" -gt 1 ]; then
+      bloquear AMBIGUO_ESP "hay $esp_n particiones ESP; no adivino en cual registrar ChaseOS"
+    elif [ "$esp_mib" -lt 100 ] 2>/dev/null; then
+      bloquear ESP_PEQUENA "la ESP mide ${esp_mib} MiB (minimo prudente 100 MiB); libera espacio en ella desde Windows o amplia la ESP con respaldo"
+    fi
+    case "$hib" in
+      si) bloquear HIBERNACION "Windows esta hibernado o con inicio rapido (hiberfil.sys): escribir junto a un NTFS hibernado lo corrompe. En Windows: desactiva inicio rapido, apaga por completo (no suspender) y vuelve" ;;
+      desconocido) [ "$windows" = si ] && bloquear HIBERNACION_DESCONOCIDA "no pude verificar si Windows esta hibernado (NTFS sin montar); apaga Windows por completo, sin inicio rapido, y vuelve a arrancar ChaseOS" ;;
+    esac
+    case "$bit" in
+      si) bloquear BITLOCKER "BitLocker activo: suspendelo desde Windows y ten la clave de recuperacion a mano antes de tocar el arranque; ChaseOS nunca la pide ni la guarda" ;;
+      desconocido) bloquear BITLOCKER_DESCONOCIDO "no pude verificar BitLocker; si esta activo, suspendelo y ten la clave de recuperacion a mano" ;;
+    esac
+    if [ "$fg" -lt "$MIN_GB" ] 2>/dev/null; then
+      bloquear ESPACIO "espacio libre sin asignar ${fg} GB < minimo ${MIN_GB} GB; reduce el volumen desde Windows (Administracion de discos) sin asignar el hueco"
+    fi
+  else # todo
+    if [ -z "$DISCO_OBJETIVO" ] && [ "$discos" -gt 1 ] 2>/dev/null; then
+      bloquear AMBIGUO_DISCO "hay $discos discos y ninguno nombrado como objetivo; nombra el que se borra con CHASE_INSTALL_DISCO=/dev/... (la USB live cuenta como disco)"
+    fi
+    [ "$discos" -gt 0 ] 2>/dev/null || bloquear SIN_DISCO "no se detecto ningun disco"
+    case "$hib" in si) echo "AVISO=HIBERNACION: Windows hibernado en el disco a borrar; sus datos no guardados se pierden" ;; esac
+    case "$bit" in si) echo "AVISO=BITLOCKER: volumen cifrado en el disco a borrar; sin la clave no se rescata nada de el" ;; esac
+  fi
+
+  cat <<EOF
+CHASEOS_PREFLIGHT=1
+MODO=$modo
+SOLO_LECTURA=si
+WINDOWS=$windows
+UEFI=$uefi
+ESP_CANTIDAD=$esp_n
+ESP_MENOR_MIB=$esp_mib
+ESPACIO_LIBRE_GB=$fg
+ESPACIO_MINIMO_GB=$MIN_GB
+HIBERNACION=$hib
+BITLOCKER=$bit
+DISCOS=$discos
+DISCO_OBJETIVO=${DISCO_OBJETIVO:-sin-nombrar}
+CHASEDATA_CANDIDATAS=$cd_n
+CHASEDATA_UUIDS=${cd_uuids:-ninguna}
+EOF
+  printf '%s' "$bloqueos"
+  if [ "$nbloq" -gt 0 ]; then
+    echo "RESULTADO=BLOQUEADO"
+    echo "Preflight solo lectura: $nbloq bloqueo(s). Nada se monto ni se escribio."
+    return 3
+  fi
+  echo "RESULTADO=LISTO"
+  echo "Preflight solo lectura: sin bloqueos. Nada se monto ni se escribio; ejecutar sigue exigiendo confirmacion explicita."
+  return 0
+}
+
+# preflight [junto|todo] [--exportar RUTA]: plan exportable. Exportar
+# escribe solo ese archivo, atomico (parte + mv), y nada mas.
+preflight_cli() {
+  modo=junto; exportar=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      junto|todo) modo=$1 ;;
+      --exportar) [ $# -ge 2 ] || { echo "Uso: chase-install preflight [junto|todo] --exportar RUTA" >&2; return 2; }
+                  exportar=$2; shift ;;
+      *) echo "Uso: chase-install preflight [junto|todo] [--exportar RUTA]" >&2; return 2 ;;
+    esac
+    shift
+  done
+  rc=0; salida=$(preflight "$modo") || rc=$?
+  printf '%s\n' "$salida"
+  if [ -n "$exportar" ]; then
+    printf '%s\n' "$salida" > "$exportar.part.$$" && mv "$exportar.part.$$" "$exportar"
+    echo "PLAN_EXPORTADO=$exportar"
+  fi
+  return $rc
 }
 
 plan_exacto() {
@@ -80,9 +285,11 @@ plan_junto() {
 - Se reutiliza la particion EFI existente y se agrega una entrada
   "ChaseOS" al menu de arranque; Windows sigue siendo opcion.
 - Al terminar retiras la USB y el PC pregunta: Windows o ChaseOS.
+- Preflight solo lectura (plan exportable): chase-install preflight junto --exportar plan.txt
 EOF
-  if [ "$fg" -lt "$MIN_GB" ] 2>/dev/null; then
-    echo "ESTADO: NO LISTO - falta espacio libre sin asignar."
+  rc=0; preflight junto || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "ESTADO: NO LISTO - el preflight encontro bloqueos (arriba)."
     return 3
   fi
   plan_exacto
@@ -98,8 +305,14 @@ INSTALAR TOMANDO TODO EL DISCO
 - Antes: respaldo verificado fuera de este equipo.
 - Se crea particion EFI + sistema ChaseOS (Alpine hoy; la via
   Rust nativa madura por etapas sin cambiar esta experiencia).
+- Preflight solo lectura (plan exportable): chase-install preflight todo --exportar plan.txt
 EOF
+  rc=0; preflight todo || rc=$?
   plan_exacto
+  if [ "$rc" -ne 0 ]; then
+    echo "ESTADO: NO LISTO - el preflight encontro bloqueos (arriba)."
+    return 3
+  fi
   echo "ESTADO: REQUIERE CONFIRMACION ESCRITA EXPLICITA."
 }
 
@@ -109,6 +322,8 @@ detectar() {
   if has_windows; then echo "Windows: detectado"; else echo "Windows: no detectado"; fi
   echo "Espacio libre sin asignar: $(free_gb) GB"
   if [ -d /sys/firmware/efi ]; then echo "Arranque: UEFI"; else echo "Arranque: BIOS/legado o no detectado"; fi
+  echo "Preflight junto (solo lectura):"
+  preflight junto 2>/dev/null | grep -E '^(BLOQUEO|RESULTADO)=' || true
 }
 
 ejecutar() {
@@ -120,11 +335,11 @@ ejecutar() {
   [ "$(id -u)" = 0 ] || { echo "Se requiere root." >&2; return 4; }
   case "$modo" in
     junto)
-      plan_junto >/dev/null || { echo "No listo: falta espacio libre sin asignar." >&2; return 3; }
+      plan_junto >/dev/null || { echo "No listo: el preflight encontro bloqueos; corre chase-install preflight junto." >&2; return 3; }
       echo "La escritura junto a Windows queda bloqueada hasta su prueba en hardware real con respaldo; el plan de arriba es el contrato verificado." >&2
       return 5 ;;
     todo)
-      plan_todo
+      plan_todo || { echo "No listo: el preflight encontro bloqueos; corre chase-install preflight todo." >&2; return 3; }
       printf 'Escribe TENGO RESPALDO VERIFICADO para continuar: '
       read -r respaldo
       [ "$respaldo" = "TENGO RESPALDO VERIFICADO" ] || { echo "Cancelado: sin respaldo verificado no se toca el disco. Siguiente paso: respalda fuera del equipo y vuelve." >&2; return 4; }
@@ -144,7 +359,7 @@ ChaseOS - ¿que quieres hacer?
   1) Probar sin instalar (seguir en vivo desde la USB)
   2) Instalar al ladito de Windows (arranque dual)
   3) Instalar tomando todo el disco (borra Windows)
-  4) Ver discos detectados
+  4) Ver discos detectados y preflight (solo lectura)
   5) Salir
 EOF
   printf 'Elige 1-5: '
@@ -152,7 +367,7 @@ EOF
   case "$op" in
     1) plan_probar ;;
     2) plan_junto || true ;;
-    3) plan_todo ;;
+    3) plan_todo || true ;;
     4) detectar ;;
     *) echo "Sin cambios. Sigues en modo live." ;;
   esac
@@ -164,6 +379,7 @@ case "${1:-menu}" in
   junto|--junto) plan_junto ;;
   todo|--todo) plan_todo ;;
   detectar|--detectar) detectar ;;
+  preflight|--preflight) shift; preflight_cli "$@" ;;
   ejecutar) ejecutar "${2:-}" ;;
-  *) echo "Uso: chase-install [menu|probar|junto|todo|detectar|ejecutar junto|ejecutar todo]" >&2; exit 2 ;;
+  *) echo "Uso: chase-install [menu|probar|junto|todo|detectar|preflight [junto|todo] [--exportar RUTA]|ejecutar junto|ejecutar todo]" >&2; exit 2 ;;
 esac

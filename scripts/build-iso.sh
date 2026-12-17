@@ -43,8 +43,11 @@
 #   scripts/build-iso.sh [--edition desktop|terminal] [--secure-boot] [salida]
 #   scripts/build-iso.sh --test-qemu <iso>
 #   scripts/build-iso.sh --test-qemu-secureboot <iso>
+#   scripts/build-iso.sh --verificar-manifiesto   (solo lectura)
 #
-# Variables: CHASE_VERSION (defecto: ultima release publicada),
+# Variables: CHASE_VERSION (defecto: la fijada en ../manifiesto.env,
+# sincronizada con buildinfo de Chase; manifiesto con fecha y
+# caducidad: vencido o con ISO publicada distinta = aviso OBSOLETO),
 # CHASE_TARBALL_SHA256 (fija el hash esperado; si no, se verifica
 # contra SHA256SUMS.txt de la misma release), CHASE_BIN_LOCAL (binario
 # local ya verificado por ti, exige CHASE_BIN_SHA256), CHASEOS_ROOTFS,
@@ -52,11 +55,27 @@
 # Requisitos: xorriso, curl o wget, tar, gzip, sha256sum.
 set -eu
 
-# Chase fijado EXACTO para esta ISO: 0.28.0. La ISO precarga solo el
-# tarball oficial de esa release verificado contra SHA256SUMS.txt;
-# nunca un build local sin hash declarado ni otra version en silencio.
-CHASE_VERSION=${CHASE_VERSION:-0.28.0}
-ALPINE_VERSION=3.25.1
+# Manifiesto de versiones (../manifiesto.env): fuente unica con fecha
+# y caducidad. Se parsea clave=valor, nunca se ejecuta como shell.
+SCRIPT_DIR_EARLY=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+MANIFIESTO_FILE=${CHASEOS_MANIFIESTO:-$SCRIPT_DIR_EARLY/../manifiesto.env}
+manifiesto_get() { # clave
+  [ -f "$MANIFIESTO_FILE" ] || return 0
+  awk -F= -v k="$1" '$1 == k {sub(/^[^=]*=/, ""); gsub(/[ \r]/, ""); print; exit}' "$MANIFIESTO_FILE"
+}
+MANIFIESTO_CHASE=$(manifiesto_get CHASE_VERSION)
+MANIFIESTO_ALPINE=$(manifiesto_get ALPINE_VERSION)
+ISO_PUBLICADA=$(manifiesto_get ISO_PUBLICADA_CHASE_VERSION)
+MANIFIESTO_FECHA=$(manifiesto_get MANIFIESTO_FECHA)
+MANIFIESTO_CADUCA=$(manifiesto_get MANIFIESTO_CADUCA)
+# Chase fijado EXACTO para esta ISO: el del manifiesto (0.34.0,
+# sincronizado con internal/buildinfo de Chase el 2026-12-17). La ISO
+# precarga solo el tarball oficial de esa release verificado contra
+# SHA256SUMS.txt; nunca un build local sin hash declarado ni otra
+# version en silencio. Sin manifiesto no se adivina la version.
+[ -n "$MANIFIESTO_CHASE" ] || { echo "ERROR: falta CHASE_VERSION en $MANIFIESTO_FILE; no construyo adivinando la version de Chase." >&2; exit 1; }
+CHASE_VERSION=${CHASE_VERSION:-$MANIFIESTO_CHASE}
+ALPINE_VERSION=${MANIFIESTO_ALPINE:-3.25.1}
 ALPINE_BRANCH=v${ALPINE_VERSION%.*}
 ALPINE_ISO="alpine-standard-${ALPINE_VERSION}-x86_64.iso"
 ALPINE_URL="https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/releases/x86_64/${ALPINE_ISO}"
@@ -85,6 +104,30 @@ download() {
 verify_sha256() {
   actual=$(sha256sum "$1" | awk '{print $1}')
   [ "$actual" = "$2" ] || die "SHA-256 no coincide para $1: esperado $2, obtenido $actual"
+}
+
+# Solo lectura: versiones, fecha y caducidad del manifiesto, con aviso
+# OBSOLETO si vencio o si la ISO publicada no es la version fijada.
+# Salida clave=valor exportable; exit 3 si hay obsolescencia.
+verificar_manifiesto() {
+  hoy=${CHASEOS_HOY:-$(date +%F)}
+  estado=vigente; rc=0
+  printf 'CHASE_VERSION=%s\nALPINE_VERSION=%s\nISO_PUBLICADA_CHASE_VERSION=%s\nMANIFIESTO_FECHA=%s\nMANIFIESTO_CADUCA=%s\nHOY=%s\n' \
+    "$CHASE_VERSION" "$ALPINE_VERSION" "${ISO_PUBLICADA:-desconocida}" \
+    "${MANIFIESTO_FECHA:-desconocida}" "${MANIFIESTO_CADUCA:-desconocida}" "$hoy"
+  if [ -z "$MANIFIESTO_CADUCA" ] || [ "$hoy" \> "$MANIFIESTO_CADUCA" ]; then
+    echo "AVISO OBSOLETO: el manifiesto vencio (caduca ${MANIFIESTO_CADUCA:-sin fecha}, hoy $hoy); re-verifica la version de Chase en su buildinfo antes de construir." >&2
+    estado=obsoleto; rc=3
+  fi
+  if [ "$ISO_PUBLICADA" != "$CHASE_VERSION" ]; then
+    echo "AVISO OBSOLETO: la ISO publicada trae Chase ${ISO_PUBLICADA:-desconocida} y el manifiesto fija $CHASE_VERSION; la descargable NO es la version actual hasta reconstruir y republicar la ISO." >&2
+    estado=obsoleto; rc=3
+  fi
+  if [ "$CHASE_VERSION" != "$MANIFIESTO_CHASE" ]; then
+    echo "AVISO: CHASE_VERSION=$CHASE_VERSION difiere del manifiesto ($MANIFIESTO_CHASE) por variable de entorno; queda declarado, no en silencio." >&2
+  fi
+  printf 'MANIFIESTO_ESTADO=%s\n' "$estado"
+  return $rc
 }
 
 # ---------------------------------------------------------------- QEMU test
@@ -169,6 +212,9 @@ test_qemu_secureboot() {
   log "QEMU Secure Boot OK: login serial en ~${waited}s con Secure Boot activado"
 }
 
+if [ "${1:-}" = "--verificar-manifiesto" ]; then
+  verificar_manifiesto; exit $?
+fi
 if [ "${1:-}" = "--test-qemu" ]; then
   [ $# -eq 2 ] || die "uso: $0 --test-qemu <iso>"
   test_qemu "$2"; exit 0
@@ -212,6 +258,7 @@ ROOTFS=$(CDPATH= cd -- "$ROOTFS" && pwd)
 WORK_DIR=${WORK_DIR:-$(mktemp -d)}
 mkdir -p "$WORK_DIR/dl" "$WORK_DIR/tree" "$WORK_DIR/overlay" "$WORK_DIR/apkovl-src" "$WORK_DIR/pkgs"
 if [ "${KEEP_WORK:-}" != 1 ]; then trap 'rm -rf "$WORK_DIR"' EXIT INT TERM; fi
+verificar_manifiesto || true
 log "ChaseOS $EDITION: Chase v$CHASE_VERSION + Alpine $ALPINE_VERSION -> $OUT_DIR/$ISO_NAME"
 
 [ -f "$WORK_DIR/dl/$ALPINE_ISO" ] || download "$ALPINE_URL" "$WORK_DIR/dl/$ALPINE_ISO"
@@ -244,8 +291,11 @@ chmod -R u+w "$WORK_DIR/tree"
 
 rm -rf "$WORK_DIR/overlay"; mkdir -p "$WORK_DIR/overlay"
 cp -a "$ROOTFS/." "$WORK_DIR/overlay/"
-mkdir -p "$WORK_DIR/overlay/usr/local/bin" "$WORK_DIR/overlay/usr/local/share/chase"
+mkdir -p "$WORK_DIR/overlay/usr/local/bin" "$WORK_DIR/overlay/usr/local/share/chase" "$WORK_DIR/overlay/usr/local/share/chaseos"
 install -m 0755 "$WORK_DIR/apkovl-src/usr/local/bin/chase" "$WORK_DIR/overlay/usr/local/bin/chase"
+# El manifiesto viaja dentro de la ISO: la sesion live puede declarar
+# que version trae, de cuando es y cuando caduca esa declaracion.
+[ -f "$MANIFIESTO_FILE" ] && install -m 0644 "$MANIFIESTO_FILE" "$WORK_DIR/overlay/usr/local/share/chaseos/manifiesto.env"
 [ -f "$WORK_DIR/apkovl-src/usr/local/share/chase/ca-certificates.crt" ] && \
   install -m 0644 "$WORK_DIR/apkovl-src/usr/local/share/chase/ca-certificates.crt" \
     "$WORK_DIR/overlay/usr/local/share/chase/ca-certificates.crt"
@@ -414,6 +464,8 @@ fi
 cat > "$WORK_DIR/tree/README-CHASEOS.txt" <<EOF
 ChaseOS live $CHASE_VERSION ($EDITION, x86_64)
 Autor: Lucas Mateo Tabares Franco - Licencia MIT
+Manifiesto de versiones: fecha $MANIFIESTO_FECHA, caduca $MANIFIESTO_CADUCA
+(/usr/local/share/chaseos/manifiesto.env dentro de la sesion live).
 Base: Alpine Linux $ALPINE_VERSION diskless (ISO oficial; se agrego la
 capa chaseusb.apkovl.tar.gz y el menu de arranque).
 

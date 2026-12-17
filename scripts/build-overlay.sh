@@ -13,7 +13,9 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT INT TERM
 cp -a "$ROOT/rootfs/." "$STAGE/"
-mkdir -p "$STAGE/usr/local/bin" "$STAGE/usr/local/share/chase"
+mkdir -p "$STAGE/usr/local/bin" "$STAGE/usr/local/share/chase" "$STAGE/usr/local/share/chaseos"
+# Manifiesto de versiones dentro del overlay (fecha y caducidad).
+[ -f "$ROOT/manifiesto.env" ] && install -m 0644 "$ROOT/manifiesto.env" "$STAGE/usr/local/share/chaseos/manifiesto.env"
 install -m 0755 "$BIN" "$STAGE/usr/local/bin/chase"
 # TLS roots for model/API calls in a minimal Alpine rootfs, when available.
 for ca in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt; do
