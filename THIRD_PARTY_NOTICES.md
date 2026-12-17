@@ -20,3 +20,17 @@ ChaseOS Alpine route: Alpine Linux packages keep their own licenses
 The user downloads Alpine from its official source today; any future
 preloaded USB sale must ship licenses, notices and the GPL
 corresponding-source offer with the medium.
+
+ChaseOS Secure Boot edition (`-secureboot` ISOs, built by
+`scripts/build-iso.sh --secure-boot`): signed boot chain from the
+official Ubuntu 24.04 LTS archive (archive.ubuntu.com), each package
+verified by SHA-256 against the archive index at build time:
+- shim-signed (shim 15.8) — BSD-2-Clause, signed by Microsoft UEFI CA.
+- grub-efi-amd64-signed (GRUB 2.12) — GPL-3.0-or-later, signed by
+  Canonical Ltd.
+- linux-image / linux-modules (Ubuntu HWE kernel, e.g. 7.0.0-44) —
+  GPL-2.0, kernel and modules signed by Canonical Ltd.
+Corresponding source: https://archive.ubuntu.com/ubuntu/ (source
+packages shim, grub2-signed/grub2-unsigned, linux-hwe-7.0) and
+https://kernel.org. The live userspace remains Alpine Linux diskless
+plus Chase (MIT); only the EFI loader, kernel and modules change.

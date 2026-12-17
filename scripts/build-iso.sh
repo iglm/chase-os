@@ -10,6 +10,18 @@
 #            arranque tambien ofrece "solo terminal".
 #   terminal solo consola Chase, ISO mas pequena, para PCs viejos.
 #
+# Secure Boot (--secure-boot, combinable con --edition): Alpine no
+# publica shim/GRUB/kernel firmados, asi que esta variante usa la
+# cadena firmada estandar de Ubuntu 24.04 LTS (archive.ubuntu.com,
+# paquetes verificados por SHA-256 contra el indice oficial):
+# shim firmado por Microsoft UEFI CA -> GRUB firmado por Canonical ->
+# kernel Ubuntu firmado por Canonical (modulos firmados en el
+# modloop). El userspace sigue siendo Alpine diskless + Chase; solo
+# cambian kernel/modulos/initramfs y el cargador EFI. Sin esto, un PC
+# con Secure Boot activado rechaza la ISO ("Secure Boot Violation").
+# Requisitos extra: python3, depmod (kmod), mtools, squashfs-tools,
+# cpio. La instalacion a disco todavia NO instala esta cadena firmada.
+#
 # Que hace / What it does:
 #   1. Descarga la ISO oficial Alpine "standard" fijada por version y
 #      verifica su SHA-256.
@@ -25,8 +37,9 @@
 #      Rufus/balenaEtcher/dd/Ventoy.
 #
 # Uso / Usage:
-#   scripts/build-iso.sh [--edition desktop|terminal] [directorio-salida]
+#   scripts/build-iso.sh [--edition desktop|terminal] [--secure-boot] [salida]
 #   scripts/build-iso.sh --test-qemu <iso>
+#   scripts/build-iso.sh --test-qemu-secureboot <iso>
 #
 # Variables: CHASE_VERSION, APKOVL_SHA256 (obligatorio si cambias la
 # version), CHASEOS_ROOTFS, CHASEOS_ROOTFS_DESKTOP, DESKTOP_PACKAGES,
@@ -98,19 +111,74 @@ test_qemu() {
   done
 }
 
+
+# QEMU con Secure Boot REAL: OVMF secboot + variables con claves
+# Microsoft (db). La ISO sin firmar debe fallar aqui (Access Denied);
+# la variante --secure-boot debe llegar a login: con "Secure boot
+# enabled" en el log serial del kernel.
+test_qemu_secureboot() {
+  iso=$1
+  [ -f "$iso" ] || die "no existe la ISO: $iso"
+  need_cmd qemu-system-x86_64
+  out=${TEST_OUT:-./qemu-test-secureboot}
+  mkdir -p "$out"
+  code=${OVMF_CODE_SB:-/usr/share/OVMF/OVMF_CODE_4M.secboot.fd}
+  vars_src=${OVMF_VARS_MS:-/usr/share/OVMF/OVMF_VARS_4M.ms.fd}
+  [ -f "$code" ] && [ -f "$vars_src" ] || die "OVMF Secure Boot no encontrado; define OVMF_CODE_SB y OVMF_VARS_MS"
+  cp "$vars_src" "$out/OVMF_VARS-ms.fd"
+  log "QEMU Secure Boot: arrancando $iso (sin disco interno)"
+  qemu-system-x86_64 -machine q35,smm=on \
+    -global driver=cfi.pflash01,property=secure,value=on \
+    -m 2048 -smp 2 \
+    -drive "if=pflash,format=raw,readonly=on,file=$code" \
+    -drive "if=pflash,format=raw,file=$out/OVMF_VARS-ms.fd" \
+    -cdrom "$iso" -boot order=d -nic user,model=e1000e \
+    -display none -serial "file:$out/serial-secureboot.log" \
+    -monitor "unix:$out/monitor-secureboot.sock,server,nowait" \
+    -pidfile "$out/qemu-secureboot.pid" -daemonize
+  pid=$(cat "$out/qemu-secureboot.pid"); waited=0
+  while [ "$waited" -lt 300 ]; do
+    grep -q "login:" "$out/serial-secureboot.log" 2>/dev/null && break
+    kill -0 "$pid" 2>/dev/null || die "QEMU Secure Boot murio; ver $out/serial-secureboot.log"
+    sleep 5; waited=$((waited + 5))
+  done
+  if command -v socat >/dev/null 2>&1; then
+    echo "screendump $out/screen-secureboot.ppm" | socat - "UNIX-CONNECT:$out/monitor-secureboot.sock" >/dev/null 2>&1 || true
+    sleep 2
+  fi
+  kill "$pid" 2>/dev/null || true
+  grep -q "login:" "$out/serial-secureboot.log" \
+    || die "QEMU Secure Boot: sin login en 300 s (ver $out/serial-secureboot.log)"
+  grep -qi "secure boot enabled" "$out/serial-secureboot.log" \
+    || die "QEMU: hubo login pero el kernel no reporta Secure Boot activado"
+  log "QEMU Secure Boot OK: login serial en ~${waited}s con Secure Boot activado"
+}
+
 if [ "${1:-}" = "--test-qemu" ]; then
   [ $# -eq 2 ] || die "uso: $0 --test-qemu <iso>"
   test_qemu "$2"; exit 0
 fi
+if [ "${1:-}" = "--test-qemu-secureboot" ]; then
+  [ $# -eq 2 ] || die "uso: $0 --test-qemu-secureboot <iso>"
+  test_qemu_secureboot "$2"; exit 0
+fi
 
 EDITION=desktop
-if [ "${1:-}" = "--edition" ]; then
-  [ $# -ge 2 ] || die "uso: $0 --edition desktop|terminal [salida]"
-  EDITION=$2; shift 2
-fi
+SECURE_BOOT=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --edition) [ $# -ge 2 ] || die "uso: $0 --edition desktop|terminal [--secure-boot] [salida]"
+               EDITION=$2; shift 2 ;;
+    --secure-boot) SECURE_BOOT=1; shift ;;
+    *) break ;;
+  esac
+done
 case "$EDITION" in desktop|terminal) ;; *) die "edicion desconocida: $EDITION" ;; esac
-if [ "$EDITION" = desktop ]; then ISO_NAME="chaseos-${CHASE_VERSION}-x86_64.iso"
-else ISO_NAME="chaseos-${CHASE_VERSION}-terminal-x86_64.iso"; fi
+SB_SUFFIX=""
+[ "$SECURE_BOOT" = 1 ] && SB_SUFFIX="-secureboot"
+if [ "$EDITION" = desktop ]; then ISO_NAME="chaseos-${CHASE_VERSION}${SB_SUFFIX}-x86_64.iso"
+else ISO_NAME="chaseos-${CHASE_VERSION}-terminal${SB_SUFFIX}-x86_64.iso"; fi
+EFI_LOAD_SIZE=2880
 
 need_cmd xorriso; need_cmd tar; need_cmd gzip; need_cmd sha256sum; need_cmd awk
 OUT_DIR=${1:-.}; mkdir -p "$OUT_DIR"; OUT_DIR=$(CDPATH= cd -- "$OUT_DIR" && pwd)
@@ -329,6 +397,275 @@ paquete); codigo fuente en https://alpinelinux.org. Distribuir esta
 ISO exige cumplir esas licencias (avisos y oferta de fuente).
 EOF
 
+# --- Secure Boot: sustituye cargador EFI + kernel + modulos por la
+# cadena firmada de Ubuntu 24.04 LTS. Descarga los .deb oficiales de
+# archive.ubuntu.com resolviendo la version vigente en el indice
+# (noble + noble-updates, componente main) y verificando SHA-256 de
+# cada paquete contra ese indice. Falla si algun binario EFI/kernel
+# no trae tabla de firma Authenticode.
+apply_secure_boot() {
+  SB_TREE="$WORK_DIR/tree" SB_WORK="$WORK_DIR/sb" SB_EDITION="$EDITION" \
+  SB_CMDLINE="$CMDLINE_BASE" python3 - <<'PYEOF'
+import gzip, hashlib, os, pathlib, shutil, struct, subprocess, sys, urllib.request
+
+tree = pathlib.Path(os.environ["SB_TREE"])
+work = pathlib.Path(os.environ["SB_WORK"]); work.mkdir(parents=True, exist_ok=True)
+edition = os.environ["SB_EDITION"]; cmdline = os.environ["SB_CMDLINE"]
+BASE = "https://archive.ubuntu.com/ubuntu/"
+RELEASE = os.environ.get("SB_UBUNTU_RELEASE", "noble")
+
+def log(*a): print("==> Secure Boot:", *a, flush=True)
+def die(msg): print("ERROR Secure Boot:", msg, file=sys.stderr); sys.exit(1)
+def run(*a, **k): subprocess.check_call(a, **k)
+
+def fetch_index(suite):
+    url = f"{BASE}dists/{suite}/main/binary-amd64/Packages.gz"
+    dest = work / f"Packages-{suite}.gz"
+    if not dest.exists():
+        log("descargando indice", url)
+        urllib.request.urlretrieve(url, dest)
+    pkgs = {}
+    cur = {}
+    for line in gzip.open(dest, "rt", errors="ignore"):
+        if line.strip() == "":
+            if "Package" in cur: pkgs[cur["Package"]] = cur
+            cur = {}
+        elif ": " in line and not line[0].isspace():
+            k, v = line.rstrip("\n").split(": ", 1); cur[k] = v
+    return pkgs
+
+noble = fetch_index(RELEASE)
+updates = fetch_index(RELEASE + "-updates")
+# Kernel HWE vigente: linux-image-generic-hwe-24.04 depende del
+# linux-image-<version>-generic exacto; los modulos van en el paquete
+# linux-modules-<version>-generic de la misma version.
+meta = updates.get("linux-image-generic-hwe-24.04") or die("sin metapaquete HWE en el indice")
+image_pkg = None
+for tok in meta.get("Depends", "").replace(",", " ").split():
+    if tok.startswith("linux-image-") and tok.endswith("-generic"):
+        image_pkg = tok; break
+if not image_pkg: die("no pude resolver el kernel HWE desde " + meta.get("Depends", ""))
+kver = image_pkg[len("linux-image-"):]
+modules_pkg = "linux-modules-" + kver
+wanted = {
+    "shim-signed": noble,
+    "grub-efi-amd64-signed": updates,
+    image_pkg: updates,
+    modules_pkg: updates,
+}
+root = work / "ubuntu-root"
+if root.exists(): shutil.rmtree(root)
+root.mkdir(parents=True)
+versions = {}
+for pkg, index in wanted.items():
+    rec = index.get(pkg) or die(f"paquete {pkg} no esta en el indice oficial")
+    versions[pkg] = rec["Version"]
+    deb = work / rec["Filename"].split("/")[-1]
+    if not deb.exists():
+        log("descargando", pkg, rec["Version"], rec["Size"], "bytes")
+        urllib.request.urlretrieve(BASE + rec["Filename"], deb)
+    h = hashlib.sha256(deb.read_bytes()).hexdigest()
+    if h != rec["SHA256"]:
+        die(f"SHA-256 no coincide para {pkg}: esperado {rec['SHA256']}, obtenido {h}")
+    log("SHA-256 OK:", pkg, rec["Version"])
+    # Extraer .deb (ar + data.tar.*) sin dpkg: sirve en cualquier host.
+    data = deb.read_bytes()
+    if data[:8] != b"!<arch>\n": die(f"{deb} no es un .deb (ar) valido")
+    off = 8; member = None
+    while off < len(data):
+        hdr = data[off:off + 60]
+        name = hdr[0:16].decode().strip()
+        size = int(hdr[48:58].decode().strip())
+        if name.startswith("data.tar"):
+            member = (name, data[off + 60:off + 60 + size]); break
+        off += 60 + size + (size % 2)
+    if not member: die(f"{deb} sin data.tar")
+    tarball = work / (pkg + "-" + member[0])
+    tarball.write_bytes(member[1])
+    run("tar", "-xf", str(tarball), "-C", str(root))
+
+def signed_pe(path):
+    d = path.read_bytes()
+    if d[:2] != b"MZ": return False
+    pe = struct.unpack_from("<I", d, 0x3c)[0]
+    magic = struct.unpack_from("<H", d, pe + 24)[0]
+    dd = pe + 24 + (112 if magic == 0x20b else 96)
+    cert_off, cert_sz = struct.unpack_from("<II", d, dd + 4 * 8)
+    return cert_sz > 0
+
+shim = next((root / "usr/lib/shim" / n for n in
+             ("shimx64.efi.signed.latest", "shimx64.efi.signed", "shimx64.efi.dualsigned")
+             if (root / "usr/lib/shim" / n).exists()), None) or die("shim firmado no encontrado")
+grub = root / "usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed"
+mm = root / "usr/lib/shim/mmx64.efi"
+kernel = root / f"boot/vmlinuz-{kver}"
+for f, what in [(shim, "shim"), (grub, "GRUB"), (mm, "MokManager"), (kernel, "kernel")]:
+    if not f.exists(): die(f"falta {what}: {f}")
+    if not signed_pe(f): die(f"{what} SIN firma Authenticode: {f} (no se construye)")
+    log(f"firma presente: {what} ({f.stat().st_size} bytes)")
+
+# --- modloop con TODOS los modulos Ubuntu firmados (.ko.zst) ---
+modroot = work / "modloop-root"
+if modroot.exists(): shutil.rmtree(modroot)
+(modroot / "modules").mkdir(parents=True)
+shutil.copytree(root / f"lib/modules/{kver}", modroot / "modules" / kver)
+depbase = work / "depbase"; (depbase / "lib").mkdir(parents=True, exist_ok=True)
+link = depbase / "lib" / "modules"
+if link.is_symlink() or link.exists(): link.unlink()
+os.symlink(modroot / "modules", link)
+run("depmod", "-b", str(depbase), kver)
+modloop = work / "modloop-sb"
+run("mksquashfs", str(modroot), str(modloop), "-comp", "xz", "-b", "131072",
+    "-noappend", "-quiet")
+log("modloop-sb:", modloop.stat().st_size, "bytes")
+
+# --- initramfs Alpine con modulos Ubuntu (espejo de los Alpine +
+# extras de arranque, cierre de dependencias; lo demas es built-in
+# en el kernel Ubuntu: loop, squashfs, sd_mod, xhci, virtio...) ---
+initrd = work / "initrd"
+if initrd.exists(): shutil.rmtree(initrd)
+initrd.mkdir(parents=True)
+run("sh", "-c", f"gzip -dc '{tree}/boot/initramfs-lts' | (cd '{initrd}' && cpio -idm --quiet)")
+alpine_kver = next((initrd / "lib/modules").iterdir()).name
+alpine_mods = sorted(p.name[:-3] for p in (initrd / "lib/modules" / alpine_kver).rglob("*.ko"))
+shutil.rmtree(initrd / "lib/modules")
+dest = initrd / f"lib/modules/{kver}"; dest.mkdir(parents=True)
+src = modroot / "modules" / kver
+for f in ("modules.builtin", "modules.builtin.modinfo", "modules.order"):
+    if (src / f).exists(): shutil.copy2(src / f, dest / f)
+byname = {p.name[:-7]: p.relative_to(src) for p in src.rglob("*.ko.zst")}
+deps = {}
+for line in (src / "modules.dep").read_text().splitlines():
+    if ":" in line:
+        lhs, rhs = line.split(":", 1); deps[lhs.strip()] = rhs.split()
+extras = ("uas usb-storage nvme nvme-core ahci virtio_pci virtio_blk "
+          "e1000e simpledrm hid-generic usbhid mmc_block sdhci-pci "
+          "rtsx_pci_sdmmc overlay isofs udf exfat ntfs3 btrfs xfs f2fs "
+          "phram mtdblock nbd wireguard bonding bridge 8021q veth").split()
+want = set()
+for name in alpine_mods + extras:
+    key = name.replace("-", "_")
+    hit = byname.get(name) or byname.get(key) or next(
+        (r for n, r in byname.items() if n.replace("-", "_") == key), None)
+    if hit: want.add(str(hit))
+queue = list(want)
+while queue:
+    for d in deps.get(queue.pop(), []):
+        if d not in want: want.add(d); queue.append(d)
+for rel in sorted(want):
+    d = dest / rel; d.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src / rel, d)
+depbase2 = work / "depbase2"; (depbase2 / "lib").mkdir(parents=True, exist_ok=True)
+link2 = depbase2 / "lib" / "modules"
+if link2.is_symlink() or link2.exists(): link2.unlink()
+os.symlink(initrd / "lib/modules", link2)
+run("depmod", "-b", str(depbase2), kver)
+initramfs = work / "initramfs-sb"
+with open(initramfs, "wb") as fh:
+    p1 = subprocess.Popen(["find", ".", "-print0"], cwd=initrd, stdout=subprocess.PIPE)
+    p2 = subprocess.Popen(["cpio", "--null", "-o", "-H", "newc", "--reproducible", "--quiet"],
+                          cwd=initrd, stdin=p1.stdout, stdout=subprocess.PIPE)
+    p3 = subprocess.Popen(["gzip", "-n", "-9"], stdin=p2.stdout, stdout=fh)
+    p3.communicate()
+    if p2.wait() != 0: die("cpio fallo empaquetando initramfs-sb")
+log(f"initramfs-sb: {initramfs.stat().st_size} bytes, {len(want)} modulos Ubuntu")
+
+# --- efi.img (ESP El Torito / GPT basdat): shim como BOOTX64.EFI ---
+efi = work / "efi.img"
+with open(efi, "wb") as fh: fh.truncate(16 * 1024 * 1024)
+env = dict(os.environ, MTOOLS_SKIP_CHECK="1")
+run("mformat", "-i", str(efi), "-v", "CHASEOS-EFI", "::", env=env)
+for d in ("::/EFI", "::/EFI/boot", "::/EFI/ubuntu"):
+    run("mmd", "-i", str(efi), d, env=env)
+stub = work / "grub-stub.cfg"
+stub.write_text("search --no-floppy --file /boot/grub/grub.cfg --set=root\n"
+                "set prefix=($root)/boot/grub\n"
+                "configfile /boot/grub/grub.cfg\n")
+for s, d in [(shim, "::/EFI/boot/BOOTX64.EFI"), (grub, "::/EFI/boot/grubx64.efi"),
+             (mm, "::/EFI/boot/mmx64.efi"), (stub, "::/EFI/boot/grub.cfg"),
+             (stub, "::/EFI/ubuntu/grub.cfg")]:
+    run("mcopy", "-i", str(efi), str(s), d, env=env)
+
+# --- Sustituir en el arbol ISO ---
+for old in ("boot/vmlinuz-lts", "boot/initramfs-lts", "boot/modloop-lts"):
+    p = tree / old
+    if p.exists(): p.unlink()
+for old in tree.glob("boot/config-*"): old.unlink()
+for old in tree.glob("boot/System.map-*"): old.unlink()
+shutil.copy2(kernel, tree / f"boot/vmlinuz-{kver}")
+cfg = root / f"boot/config-{kver}"
+if cfg.exists(): shutil.copy2(cfg, tree / f"boot/config-{kver}")
+shutil.copy2(initramfs, tree / "boot/initramfs-sb")
+shutil.copy2(modloop, tree / "boot/modloop-sb")
+shutil.copy2(efi, tree / "boot/grub/efi.img")
+eb = tree / "efi/boot"; eb.mkdir(parents=True, exist_ok=True)
+for old in eb.iterdir(): old.unlink()
+shutil.copy2(shim, eb / "bootx64.efi")
+shutil.copy2(grub, eb / "grubx64.efi")
+shutil.copy2(mm, eb / "mmx64.efi")
+shutil.copy2(stub, eb / "grub.cfg")
+# El GRUB firmado de Ubuntu busca su config en el prefijo /EFI/ubuntu
+# sobre el dispositivo raiz, que en El Torito puede ser el propio CD
+# (ISO9660): el stub tambien va en el arbol ISO, no solo en efi.img.
+eu = tree / "EFI/ubuntu"; eu.mkdir(parents=True, exist_ok=True)
+shutil.copy2(stub, eu / "grub.cfg")
+
+cmd = cmdline.replace("usb-storage", "usb-storage,uas")
+if edition == "desktop":
+    entries = [("escritorio liviano", "desktop", 5), ("solo terminal", "terminal", None)]
+    grub_cfg = "set timeout=5\nset default=0\n\n" + "\n".join(
+        f'menuentry "ChaseOS live - {label} (Secure Boot)" {{\n'
+        f"linux\t/boot/vmlinuz-{kver} {cmd} chaseos.mode={mode}\n"
+        f"initrd\t/boot/initramfs-sb\n}}\n" for label, mode, _ in entries)
+    sys_cfg = ("TIMEOUT 50\nPROMPT 1\nDEFAULT chaseos-desktop\n\n" + "\n".join(
+        f"LABEL chaseos-{mode}\nMENU LABEL ChaseOS live - {label}\n"
+        f"KERNEL /boot/vmlinuz-{kver}\nINITRD /boot/initramfs-sb\n"
+        f"APPEND {cmd} chaseos.mode={mode}\n" for label, mode, _ in entries))
+else:
+    grub_cfg = ("set timeout=3\n\n"
+                'menuentry "ChaseOS live - solo terminal (Secure Boot)" {\n'
+                f"linux\t/boot/vmlinuz-{kver} {cmd} chaseos.mode=terminal\n"
+                "initrd\t/boot/initramfs-sb\n}\n")
+    sys_cfg = ("TIMEOUT 30\nPROMPT 1\nDEFAULT chaseos\n\n"
+               "LABEL chaseos\n"
+               "MENU LABEL ChaseOS live - solo terminal (probar sin instalar)\n"
+               f"KERNEL /boot/vmlinuz-{kver}\nINITRD /boot/initramfs-sb\n"
+               f"APPEND {cmd} chaseos.mode=terminal\n")
+(tree / "boot/grub/grub.cfg").write_text(grub_cfg)
+(tree / "boot/syslinux/syslinux.cfg").write_text(sys_cfg)
+
+readme = tree / "README-CHASEOS.txt"
+with open(readme, "a") as fh:
+    fh.write(f"""
+Secure Boot (esta edicion): cadena firmada estandar Linux.
+  EFI/boot/BOOTX64.EFI = shim (shim-signed {versions['shim-signed']},
+    firmado Microsoft UEFI CA 2011)
+  grubx64.efi = GRUB (grub-efi-amd64-signed {versions['grub-efi-amd64-signed']},
+    firmado Canonical Ltd. Secure Boot Signing 2022 v1)
+  boot/vmlinuz-{kver} = kernel Ubuntu ({image_pkg} {versions[image_pkg]},
+    firmado Canonical; modulos firmados en boot/modloop-sb)
+  Fuente oficial: https://archive.ubuntu.com/ubuntu/ (paquetes .deb
+  verificados por SHA-256 contra el indice del archivo Ubuntu).
+  Licencias: shim BSD-2-Clause, GRUB GPL-3.0-or-later, kernel y
+  modulos GPL-2.0; codigo fuente correspondiente en
+  archive.ubuntu.com y https://kernel.org. El userspace sigue siendo
+  Alpine Linux diskless + Chase (MIT).
+  No necesitas desactivar Secure Boot para arrancar esta ISO en modo
+  live. La instalacion a disco todavia no instala esta cadena
+  firmada: no prometas arranque Secure Boot del sistema instalado.
+""")
+log("cadena Secure Boot aplicada:", versions)
+PYEOF
+}
+
+if [ "$SECURE_BOOT" = 1 ]; then
+  need_cmd python3; need_cmd depmod; need_cmd mformat; need_cmd mmd
+  need_cmd mcopy; need_cmd mksquashfs; need_cmd cpio
+  log "Secure Boot: cadena firmada Ubuntu (shim Microsoft -> GRUB/kernel Canonical)"
+  apply_secure_boot
+  EFI_LOAD_SIZE=32768
+fi
+
 log "Reconstruyendo ISO hibrida BIOS+UEFI con xorriso"
 xorriso -as mkisofs \
   -o "$OUT_DIR/$ISO_NAME" \
@@ -343,7 +680,7 @@ xorriso -as mkisofs \
   -no-emul-boot -boot-load-size 4 -boot-info-table \
   -eltorito-alt-boot \
   -e /boot/grub/efi.img \
-  -no-emul-boot -boot-load-size 2880 \
+  -no-emul-boot -boot-load-size "$EFI_LOAD_SIZE" \
   -isohybrid-gpt-basdat \
   -r -J "$WORK_DIR/tree" >/dev/null 2>&1 \
   || die "xorriso fallo reconstruyendo la ISO"

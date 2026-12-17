@@ -2,6 +2,18 @@
 
 ## Unreleased — 2026-12-16
 
+- Secure Boot ISO: `scripts/build-iso.sh --secure-boot` (desktop and
+  terminal) with the Ubuntu 24.04 LTS signed chain — shim 15.8 signed
+  by Microsoft, GRUB 2.12 and kernel 7.0.0-44 signed by Canonical,
+  signed modules in the modloop, Alpine userspace unchanged. Born
+  from a real "Secure Boot Violation" on Lucas's PC: the regular ISO
+  stays unsigned because Alpine publishes no signed artifacts. Tested
+  in QEMU/OVMF with Secure Boot and Microsoft keys up to login (both
+  editions), plus plain UEFI and BIOS; the regular ISO fails that same
+  test (Access Denied) as a negative control. ISOs published next to
+  the regular ones at chase.lucasmateo.cloud/descargas. Limit: disk
+  installation does not install the signed chain yet.
+
 - Rust kernel stage 3: real `ExitBootServices`, own bump allocator (64 MiB arena, `asignador` command verifies 1 MiB byte by byte), GOP screen with own 5x7 font, direct PS/2 keyboard and serial; QEMU test types commands after the firmware exit. 10,240-byte binary, zero crates. Alpine stays the product.
 
 - Rust kernel stage 2: interactive terminal-only system (`chase>` prompt, ayuda/memoria/eco/version/quien/limpiar/reiniciar/apagar commands), UEFI console input, QEMU test that types commands over serial and requires real answers. No desktop; still on boot services, Alpine stays the product.

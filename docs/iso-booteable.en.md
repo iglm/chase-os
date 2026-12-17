@@ -16,6 +16,8 @@ single ready-to-write file, with no hand-assembled USB.
 |---|---|
 | `chaseos-0.22.3-x86_64.iso` | **Lightweight desktop edition** (recommended): boots live into a light graphical desktop with Chase visible; the boot menu also offers terminal-only |
 | `chaseos-0.22.3-terminal-x86_64.iso` | **Terminal-only edition**: same base without the desktop, for very old or low-RAM PCs |
+| `chaseos-0.22.3-secureboot-x86_64.iso` | **Lightweight desktop with Secure Boot** (274 MB): boots with Secure Boot enabled, no BIOS/UEFI changes |
+| `chaseos-0.22.3-terminal-secureboot-x86_64.iso` | **Terminal only with Secure Boot** (230 MB): same signed chain, no desktop |
 | `*.iso.sha256` | SHA-256 fingerprint of each ISO to verify the download arrived intact |
 
 Both boot via UEFI and BIOS (64-bit Intel/AMD PCs), Alpine Linux
@@ -163,9 +165,18 @@ explains, and declares that limit instead of promising the untested.
   in it, the Chase chat in the desktop terminal is the complete,
   reliable route, and `chase desktop` keeps serving on
   `127.0.0.1:8765` for any browser you install.
-- **Secure Boot:** this ISO is not signed with Microsoft keys; if the
-  machine blocks it, use the manufacturer's boot menu or disable
-  Secure Boot only if you understand the risk on that machine.
+- **Secure Boot:** the regular ISO is unsigned (Alpine publishes no
+  signed shim/GRUB/kernel) and a PC with Secure Boot enabled rejects
+  it with "Secure Boot Violation". For those machines use the
+  `-secureboot` edition in the table: Ubuntu 24.04 LTS signed chain
+  (shim-signed 1.58+15.8-0ubuntu1 signed by Microsoft UEFI CA 2011,
+  grub-efi-amd64-signed 1.202.5+2.12-1ubuntu7.3 and kernel
+  7.0.0-44-generic signed by Canonical), tested in QEMU/OVMF with
+  Secure Boot and Microsoft keys up to login in both editions, plus
+  plain UEFI and BIOS. **Honest limit:** this covers live USB boot;
+  disk installation does not install this signed chain yet, so the
+  installed system does not promise Secure Boot booting yet. Real
+  hardware testing per model is still pending.
 - **Wi-Fi, chip by chip:** wired networking is the reliable route.
   Wi-Fi depends on the chip, on the firmware Alpine ships, and on
   configuring `wpa_supplicant`; it is not promised on any laptop.
@@ -185,7 +196,10 @@ explains, and declares that limit instead of promising the untested.
 ```sh
 scripts/build-iso.sh                       # lightweight desktop edition
 scripts/build-iso.sh --edition terminal    # terminal-only edition
+scripts/build-iso.sh --secure-boot         # desktop with Secure Boot
+scripts/build-iso.sh --edition terminal --secure-boot
 scripts/build-iso.sh --test-qemu chaseos-0.22.3-x86_64.iso
+scripts/build-iso.sh --test-qemu-secureboot chaseos-0.22.3-secureboot-x86_64.iso
 ```
 
 The script pins Alpine 3.25.1 and Chase v0.22.3 by version and
