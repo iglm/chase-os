@@ -56,9 +56,11 @@ Necesitas una USB de 2 GB o más; 8 GB o más si guardarás documentos.
    - Simple: carpeta `ChaseUSB/` en la partición de arranque, con
      subcarpetas `config/` y `cerebro/` si quieres prepararlas antes.
 5. Arranca el computador desde la USB (menú de arranque UEFI/BIOS).
-   Si Secure Boot bloquea el medio, usa el menú de arranque del
-   fabricante o desactiva Secure Boot solo si entiendes el riesgo en
-   ese equipo.
+   Si el PC dice «Secure Boot Violation», no desactives nada todavía:
+   esta capa armada a mano no va firmada, y para esos equipos existe
+   la [ISO edición `-secureboot`](iso-booteable.md), que arranca con
+   Secure Boot activado. Desactivar Secure Boot es último recurso y
+   solo si entiendes el riesgo en ese equipo.
 6. Primera vez: Chase abre `setup` en consola y guarda la
    configuración en la USB. Elige proveedor/modelo y, si quieres,
    Telegram con un bot propio. No pegues claves en chats ni repos.
@@ -85,6 +87,27 @@ Descarga el nuevo `chaseusb.apkovl.tar.gz`, reemplaza el anterior en
 la partición de arranque y conserva `CHASEDATA` o `ChaseUSB/`. Tu
 configuración, cerebro, ledger y modo quedan intactos. Verifica
 siempre el SHA-256 publicado en la release.
+
+## Avisos en lenguaje llano, antes de empezar
+
+- **La persistencia no va cifrada.** `CHASEDATA`/`ChaseUSB` guarda tu
+  configuración y tus claves en claro: si pierdes la USB, quien la
+  encuentre puede leerlas. Guárdala como una llave de la casa, haz
+  respaldo cifrado en otro lugar y, si se pierde, revoca el token de
+  Telegram y rota tus claves API ese mismo día.
+- **BitLocker (Windows):** si tu Windows usa BitLocker y algún día
+  instalas junto a él, ten tu clave de recuperación a mano antes de
+  tocar particiones o el orden de arranque, porque Windows puede
+  pedirla. ChaseOS no la pide ni la guarda. Probar en vivo desde la
+  USB no toca tu disco ni tu BitLocker.
+- **Secure Boot:** es el candado del PC que solo deja arrancar
+  sistemas firmados. La ISO normal de ChaseOS no va firmada y ese
+  candado la rechaza; la edición `-secureboot` trae la cadena firmada
+  estándar y pasa sin desactivar nada. Si aun así tu PC la bloquea,
+  anota marca, modelo y mensaje exacto antes de cambiar ajustes.
+- **Corte de luz:** si se va la energía escribiendo en la USB, la
+  persistencia puede quedar a medias. Apaga desde el menú cuando
+  puedas y conserva el respaldo cifrado.
 
 ## Límites honestos
 

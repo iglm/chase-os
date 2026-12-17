@@ -25,8 +25,11 @@
 # Que hace / What it does:
 #   1. Descarga la ISO oficial Alpine "standard" fijada por version y
 #      verifica su SHA-256.
-#   2. Descarga chaseusb.apkovl.tar.gz de la release fijada de Chase y
-#      verifica su SHA-256; de ahi toma el binario `chase` verificado.
+#   2. Descarga chase-linux-amd64.tar.gz + SHA256SUMS.txt de la release
+#      fijada de Chase y verifica el SHA-256 contra ese manifiesto
+#      oficial antes de usar el binario `chase`. (La release 0.22.8 ya
+#      no publica chaseusb.apkovl.tar.gz; el apkovl se reconstruye aqui
+#      desde rootfs/ de este repo.)
 #   3. Reconstruye el apkovl desde rootfs/ de este repo (incluye
 #      chase-install). En la edicion desktop suma los paquetes Alpine
 #      fijados en desktop-packages.txt (verificados por SHA-256) y la
@@ -41,20 +44,25 @@
 #   scripts/build-iso.sh --test-qemu <iso>
 #   scripts/build-iso.sh --test-qemu-secureboot <iso>
 #
-# Variables: CHASE_VERSION, APKOVL_SHA256 (obligatorio si cambias la
-# version), CHASEOS_ROOTFS, CHASEOS_ROOTFS_DESKTOP, DESKTOP_PACKAGES,
+# Variables: CHASE_VERSION (defecto: ultima release publicada),
+# CHASE_TARBALL_SHA256 (fija el hash esperado; si no, se verifica
+# contra SHA256SUMS.txt de la misma release), CHASE_BIN_LOCAL (binario
+# local ya verificado por ti, exige CHASE_BIN_SHA256), CHASEOS_ROOTFS,
 # WORK_DIR, KEEP_WORK=1.
 # Requisitos: xorriso, curl o wget, tar, gzip, sha256sum.
 set -eu
 
-CHASE_VERSION=${CHASE_VERSION:-0.22.3}
+# Ultima release PUBLICADA de Chase (el codigo puede ir adelante: la
+# ISO precarga solo binarios de release verificados, nunca un build
+# local sin hash declarado).
+CHASE_VERSION=${CHASE_VERSION:-0.22.8}
 ALPINE_VERSION=3.25.1
 ALPINE_BRANCH=v${ALPINE_VERSION%.*}
 ALPINE_ISO="alpine-standard-${ALPINE_VERSION}-x86_64.iso"
 ALPINE_URL="https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/releases/x86_64/${ALPINE_ISO}"
 ALPINE_SHA256=13057c3b790989a1a37a7543818545152a78d6eb7e90c8cbe7b48e98fc19fbc9
-APKOVL_URL="https://github.com/iglm/chase/releases/download/v${CHASE_VERSION}/chaseusb.apkovl.tar.gz"
-APKOVL_SHA256=${APKOVL_SHA256:-fda6b93a840cc5be9c46ea6196311de969cdbf8754245746d86d5d0e3a4bba23}
+CHASE_TARBALL="chase-linux-amd64.tar.gz"
+CHASE_RELEASE_URL="https://github.com/iglm/chase/releases/download/v${CHASE_VERSION}"
 CMDLINE_BASE="modules=loop,squashfs,sd-mod,usb-storage console=ttyS0,115200 console=tty0"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
@@ -62,9 +70,16 @@ log() { echo "==> $*"; }
 need_cmd() { command -v "$1" >/dev/null 2>&1 || die "falta el comando requerido: $1"; }
 
 download() {
-  if command -v curl >/dev/null 2>&1; then curl -fL --retry 3 -o "$2" "$1"
-  elif command -v wget >/dev/null 2>&1; then wget -O "$2" "$1"
-  else die "se necesita curl o wget para descargar"; fi
+  # Solo https y escritura atomica: un corte de red o de luz nunca
+  # deja un archivo a medias que luego parezca valido.
+  case "$1" in https://*) ;; *) die "descarga rechazada, no es https: $1" ;; esac
+  part="$2.part.$$"
+  rm -f "$part"
+  if command -v curl >/dev/null 2>&1; then curl -fL --proto '=https' --retry 3 -o "$part" "$1"
+  elif command -v wget >/dev/null 2>&1; then wget -O "$part" "$1"
+  else die "se necesita curl o wget para descargar. Siguiente paso: instala curl y vuelve a correr el script."; fi \
+    || { rm -f "$part"; die "no pude descargar $1. Revisa tu conexion y vuelve a correr el script; nada quedo a medias."; }
+  mv "$part" "$2"
 }
 
 verify_sha256() {
@@ -201,15 +216,31 @@ log "ChaseOS $EDITION: Chase v$CHASE_VERSION + Alpine $ALPINE_VERSION -> $OUT_DI
 
 [ -f "$WORK_DIR/dl/$ALPINE_ISO" ] || download "$ALPINE_URL" "$WORK_DIR/dl/$ALPINE_ISO"
 verify_sha256 "$WORK_DIR/dl/$ALPINE_ISO" "$ALPINE_SHA256"; log "SHA-256 OK: Alpine ISO"
-[ -f "$WORK_DIR/dl/chaseusb.apkovl.tar.gz" ] || download "$APKOVL_URL" "$WORK_DIR/dl/chaseusb.apkovl.tar.gz"
-verify_sha256 "$WORK_DIR/dl/chaseusb.apkovl.tar.gz" "$APKOVL_SHA256"; log "SHA-256 OK: apkovl Chase"
+if [ -n "${CHASE_BIN_LOCAL:-}" ]; then
+  [ -n "${CHASE_BIN_SHA256:-}" ] || die "CHASE_BIN_LOCAL exige CHASE_BIN_SHA256: ningun binario entra a la ISO sin hash declarado"
+  [ -f "$CHASE_BIN_LOCAL" ] || die "no existe CHASE_BIN_LOCAL: $CHASE_BIN_LOCAL"
+  verify_sha256 "$CHASE_BIN_LOCAL" "$CHASE_BIN_SHA256"; log "SHA-256 OK: binario local declarado"
+  mkdir -p "$WORK_DIR/apkovl-src/usr/local/bin"
+  install -m 0755 "$CHASE_BIN_LOCAL" "$WORK_DIR/apkovl-src/usr/local/bin/chase"
+else
+  [ -f "$WORK_DIR/dl/SHA256SUMS.txt" ] || download "$CHASE_RELEASE_URL/SHA256SUMS.txt" "$WORK_DIR/dl/SHA256SUMS.txt"
+  expected=${CHASE_TARBALL_SHA256:-$(awk -v f="$CHASE_TARBALL" '$2 == f || $2 == "*" f {print $1}' "$WORK_DIR/dl/SHA256SUMS.txt")}
+  [ -n "$expected" ] || die "SHA256SUMS.txt de la release v$CHASE_VERSION no trae $CHASE_TARBALL; no construyo sin verificacion"
+  [ -f "$WORK_DIR/dl/$CHASE_TARBALL" ] || download "$CHASE_RELEASE_URL/$CHASE_TARBALL" "$WORK_DIR/dl/$CHASE_TARBALL"
+  verify_sha256 "$WORK_DIR/dl/$CHASE_TARBALL" "$expected"; log "SHA-256 OK: Chase v$CHASE_VERSION ($CHASE_TARBALL)"
+  mkdir -p "$WORK_DIR/chase-bin"
+  tar -xzf "$WORK_DIR/dl/$CHASE_TARBALL" -C "$WORK_DIR/chase-bin"
+  chase_bin=$(find "$WORK_DIR/chase-bin" -type f -name chase | head -n 1)
+  [ -n "$chase_bin" ] || die "el tarball verificado de Chase no trae el binario chase"
+  mkdir -p "$WORK_DIR/apkovl-src/usr/local/bin"
+  install -m 0755 "$chase_bin" "$WORK_DIR/apkovl-src/usr/local/bin/chase"
+fi
 
 log "Extrayendo arbol Alpine"
 rm -rf "$WORK_DIR/tree"; mkdir -p "$WORK_DIR/tree"
 xorriso -osirrox on -indev "$WORK_DIR/dl/$ALPINE_ISO" -extract / "$WORK_DIR/tree" >/dev/null 2>&1
 chmod -R u+w "$WORK_DIR/tree"
-tar -xzf "$WORK_DIR/dl/chaseusb.apkovl.tar.gz" -C "$WORK_DIR/apkovl-src"
-[ -f "$WORK_DIR/apkovl-src/usr/local/bin/chase" ] || die "el apkovl verificado no trae usr/local/bin/chase"
+[ -f "$WORK_DIR/apkovl-src/usr/local/bin/chase" ] || die "no quedo binario chase verificado para la ISO"
 
 rm -rf "$WORK_DIR/overlay"; mkdir -p "$WORK_DIR/overlay"
 cp -a "$ROOTFS/." "$WORK_DIR/overlay/"
@@ -402,7 +433,10 @@ EOF
 # archive.ubuntu.com resolviendo la version vigente en el indice
 # (noble + noble-updates, componente main) y verificando SHA-256 de
 # cada paquete contra ese indice. Falla si algun binario EFI/kernel
-# no trae tabla de firma Authenticode.
+# no trae tabla de firma Authenticode. Limite honesto: la firma se
+# verifica presente y los .deb por SHA-256 contra el indice oficial;
+# la validacion criptografica completa la hace el firmware al
+# arrancar (db de Microsoft), no este script.
 apply_secure_boot() {
   SB_TREE="$WORK_DIR/tree" SB_WORK="$WORK_DIR/sb" SB_EDITION="$EDITION" \
   SB_CMDLINE="$CMDLINE_BASE" python3 - <<'PYEOF'
@@ -668,7 +702,7 @@ fi
 
 log "Reconstruyendo ISO hibrida BIOS+UEFI con xorriso"
 xorriso -as mkisofs \
-  -o "$OUT_DIR/$ISO_NAME" \
+  -o "$OUT_DIR/.$ISO_NAME.part" \
   -V "CHASEOS $CHASE_VERSION x86_64" \
   --modification-date='2026121600000000' \
   -isohybrid-mbr "$WORK_DIR/tree/boot/syslinux/isohdpfx.bin" \
@@ -683,10 +717,11 @@ xorriso -as mkisofs \
   -no-emul-boot -boot-load-size "$EFI_LOAD_SIZE" \
   -isohybrid-gpt-basdat \
   -r -J "$WORK_DIR/tree" >/dev/null 2>&1 \
-  || die "xorriso fallo reconstruyendo la ISO"
+  || { rm -f "$OUT_DIR/.$ISO_NAME.part"; die "xorriso fallo reconstruyendo la ISO; no quedo ISO a medias. Siguiente paso: revisa espacio en disco y vuelve a correr."; }
+mv "$OUT_DIR/.$ISO_NAME.part" "$OUT_DIR/$ISO_NAME"
 
 size=$(wc -c < "$OUT_DIR/$ISO_NAME" | tr -d ' ')
 hash=$(sha256sum "$OUT_DIR/$ISO_NAME" | awk '{print $1}')
-printf '%s  %s\n' "$hash" "$ISO_NAME" > "$OUT_DIR/$ISO_NAME.sha256"
+printf '%s  %s\n' "$hash" "$ISO_NAME" > "$OUT_DIR/.$ISO_NAME.sha256.part" && mv "$OUT_DIR/.$ISO_NAME.sha256.part" "$OUT_DIR/$ISO_NAME.sha256"
 log "ISO lista: $OUT_DIR/$ISO_NAME"
 log "Edicion: $EDITION | Tamano: $size bytes | SHA-256: $hash"

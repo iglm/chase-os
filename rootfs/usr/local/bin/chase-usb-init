@@ -42,18 +42,41 @@ find_data() {
     printf '%s\n' "$base/ChaseUSB"
     return 0
   done
-  return 1
+  # CHASE_LIVE_RAM_FALLBACK: live desde ISO/USB de solo lectura sin
+  # persistencia: sesion temporal en RAM, se pierde al apagar y nunca
+  # toca el disco interno.
+  mkdir -p /run/chasedata-live
+  echo "ChaseOS live: sin persistencia CHASEDATA; sesion temporal en RAM (se pierde al apagar)." >&2
+  printf '%s\n' /run/chasedata-live
+  return 0
 }
 
 DATA=$(find_data) || {
-  echo "Chase USB: no encontre particion CHASEDATA ni carpeta ChaseUSB persistente." >&2
-  echo "Crea una particion CHASEDATA (ext4/exFAT) o una carpeta ChaseUSB en la particion de arranque." >&2
+  echo "Chase USB: no encontre donde guardar tus datos." >&2
+  echo "Siguiente paso: crea una particion CHASEDATA o una carpeta ChaseUSB en la USB y vuelve a arrancar." >&2
   exit 1
 }
 
+# Secretos separados y cerrados: config solo para el dueno.
 mkdir -p "$DATA/config" "$DATA/cerebro"
-[ -f "$DATA/chase-portable.txt" ] || printf '%s\n' "Chase portable USB. Config and memory stay in this folder." > "$DATA/chase-portable.txt"
-[ -f "$DATA/chase-usb-mode.txt" ] || printf '%s\n' chat > "$DATA/chase-usb-mode.txt"
+chmod 700 "$DATA/config" 2>/dev/null || true
+[ -f "$DATA/config/chase.env" ] && chmod 600 "$DATA/config/chase.env" 2>/dev/null || true
+# Aviso de cifrado honesto: sin LUKS, quien tenga la USB lee cerebro
+# y configuracion. No se promete cifrado que no existe.
+if command -v blkid >/dev/null 2>&1; then
+  dev=$(blkid -L CHASEDATA 2>/dev/null || true)
+  if [ -n "$dev" ] && [ "$(blkid -o value -s TYPE "$dev" 2>/dev/null || true)" != "crypto_LUKS" ]; then
+    echo "Aviso: la particion CHASEDATA no esta cifrada; quien tenga la USB puede leer tu cerebro y tu configuracion. No guardes claves bancarias aqui." >&2
+  fi
+fi
+# Marcadores con escritura atomica: un corte de luz no deja archivos
+# a medias que el siguiente arranque lea como validos.
+write_marker() { # ruta contenido
+  [ -f "$1" ] && return 0
+  printf '%s\n' "$2" > "$1.part.$$" && mv "$1.part.$$" "$1"
+}
+write_marker "$DATA/chase-portable.txt" "Chase portable USB. Config and memory stay in this folder."
+write_marker "$DATA/chase-usb-mode.txt" chat
 if [ -z "$MODE" ]; then
   MODE=$(tr -d ' \r\n' < "$DATA/chase-usb-mode.txt")
 fi
@@ -89,7 +112,7 @@ if [ ! -f "$CHASE_ENV_FILE" ]; then
   if [ -t 0 ] && [ -t 1 ]; then
     "$BIN" modelo-local || "$BIN" setup
   else
-    echo "Chase USB: primera vez sin configuracion. Arranca en modo chat para ejecutar setup." >&2
+    echo "Chase USB: primera vez sin configuracion. Siguiente paso: arranca en modo chat y completa el setup una vez." >&2
     exit 2
   fi
 fi

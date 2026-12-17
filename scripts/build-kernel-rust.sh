@@ -11,7 +11,7 @@ if command -v rustup >/dev/null 2>&1; then
     rustup target add x86_64-unknown-uefi
 fi
 cd "$ROOT/kernel-rust"
-cargo build --release
+cargo build --release --locked --target x86_64-unknown-uefi
 EFI="$ROOT/kernel-rust/target/x86_64-unknown-uefi/release/chaseos-kernel.efi"
 [ -f "$EFI" ] || { echo "expected EFI binary missing: $EFI" >&2; exit 1; }
 mkdir -p "$OUT/EFI/BOOT"

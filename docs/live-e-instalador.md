@@ -1,6 +1,6 @@
 # ChaseOS live e instalador guiado — al ladito de Windows o todo el disco
 
-[Español](live-e-instalador.md) · [English](live-e-instalador.en.md)
+[Español](live-e-instalador.md) · [English](live-and-installer.en.md)
 
 Autor: Lucas Mateo Tabares Franco · Licencia MIT · 2026-12-16
 

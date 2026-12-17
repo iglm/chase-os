@@ -25,6 +25,9 @@ Autor: Lucas Mateo Tabares Franco · Licencia MIT · Revisado 2026-12-16
 | Alpine: kernel Linux, BusyBox, apk-tools | GPL-2.0 | Sí, vender permitido | Si distribuimos binarios/USB: código fuente correspondiente u oferta escrita, y avisos |
 | musl | MIT | Sí | Aviso |
 | APIs de terceros (OpenRouter, etc.) | Términos del proveedor | Según su contrato | La clave es del usuario; no revender acceso sin permiso |
+| shim firmado (edición Secure Boot) | BSD-2-Clause | Sí | Aviso; firmado por Microsoft UEFI CA |
+| GRUB firmado (edición Secure Boot) | GPL-3.0-o-posterior | Sí, vender permitido | Al distribuir la ISO: fuente correspondiente u oferta escrita |
+| Kernel Ubuntu firmado (edición Secure Boot) | GPL-2.0 | Sí, vender permitido | Igual: fuente u oferta escrita con el medio |
 
 Hallazgo que motivó el arreglo: la familia Qwen2.5 no es toda
 Apache-2.0. El 3B es solo investigación/evaluación. Estaba en la
@@ -46,7 +49,11 @@ español un modelo mayor Apache-2.0/MIT.
    origen y si se redistribuye o solo se usa/conecta.
 6. Si un día se vende USB preconfigurada o instalador con terceros
    dentro: incluir licencias, avisos y oferta de fuente GPL antes
-   de cobrar, no después.
+   de cobrar, no después. Esto ya aplica a distribuir la ISO, gratis
+   o vendida: la ISO lleva binarios GPL (kernel/BusyBox de Alpine y,
+   en la edición Secure Boot, GRUB y kernel de Ubuntu), así que cada
+   descarga debe ir acompañada de los avisos y de la oferta de la
+   fuente correspondiente, válida para quien reciba el medio.
 7. Marcas: no usar logos/nombres de terceros como si fueran propios;
    nombrar para compatibilidad sí, aval no.
 8. Contenido del usuario y datos de campo nunca se venden ni se

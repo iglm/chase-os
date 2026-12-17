@@ -28,7 +28,29 @@ has_windows() {
 
 free_gb() {
   if [ -n "$FREE_FILE" ] && [ -f "$FREE_FILE" ]; then tr -dc '0-9' < "$FREE_FILE"; echo; return 0; fi
+  # Sonda real cuando hay herramientas: mayor hueco sin asignar (GiB)
+  # segun parted en el primer disco interno. Sin sonda, 0 declarado:
+  # nunca se asume espacio que no se midio.
+  if command -v parted >/dev/null 2>&1; then
+    for d in /dev/sda /dev/nvme0n1 /dev/vda; do
+      [ -b "$d" ] || continue
+      parted -m "$d" unit GiB print free 2>/dev/null | awk -F: '$5 == "free" {gsub(/GiB/,"",$4); if ($4+0 > m) m = $4+0} END {printf "%d\n", m}'
+      return 0
+    done
+  fi
   echo 0
+}
+
+plan_exacto() {
+  echo "PLAN EXACTO (esto es lo unico que se tocaria, nada mas):"
+  probe_lsblk | sed 's/^/  /'
+  echo "  - Particiones EFI y MSR existentes: NO se tocan, no se formatean, no se mueven."
+  echo "  - Particion de Windows/NTFS: NO se encoge ni se escribe desde aqui."
+  echo "  - BitLocker: si esta activo, Windows puede pedir la clave de"
+  echo "    recuperacion al cambiar el arranque; tenla a mano ANTES."
+  echo "    ChaseOS nunca la pide ni la guarda."
+  echo "  - Respaldo: exigido y verificado fuera de este equipo antes"
+  echo "    de cualquier escritura; sin respaldo no se ejecuta."
 }
 
 plan_probar() {
@@ -63,6 +85,7 @@ EOF
     echo "ESTADO: NO LISTO - falta espacio libre sin asignar."
     return 3
   fi
+  plan_exacto
   echo "ESTADO: LISTO PARA INSTALAR JUNTO A WINDOWS."
 }
 
@@ -75,8 +98,9 @@ INSTALAR TOMANDO TODO EL DISCO
 - Antes: respaldo verificado fuera de este equipo.
 - Se crea particion EFI + sistema ChaseOS (Alpine hoy; la via
   Rust nativa madura por etapas sin cambiar esta experiencia).
-ESTADO: REQUIERE CONFIRMACION ESCRITA EXPLICITA.
 EOF
+  plan_exacto
+  echo "ESTADO: REQUIERE CONFIRMACION ESCRITA EXPLICITA."
 }
 
 detectar() {
@@ -100,6 +124,10 @@ ejecutar() {
       echo "La escritura junto a Windows queda bloqueada hasta su prueba en hardware real con respaldo; el plan de arriba es el contrato verificado." >&2
       return 5 ;;
     todo)
+      plan_todo
+      printf 'Escribe TENGO RESPALDO VERIFICADO para continuar: '
+      read -r respaldo
+      [ "$respaldo" = "TENGO RESPALDO VERIFICADO" ] || { echo "Cancelado: sin respaldo verificado no se toca el disco. Siguiente paso: respalda fuera del equipo y vuelve." >&2; return 4; }
       printf 'Escribe BORRAR TODO EL DISCO para continuar: '
       read -r frase
       [ "$frase" = "BORRAR TODO EL DISCO" ] || { echo "Cancelado." >&2; return 4; }

@@ -60,6 +60,7 @@ dentro del arranque.
 
 | Qué quieres | Dónde está | Cómo |
 |---|---|---|
+| **ISO booteable con Chase precargado** (escritorio liviano o solo terminal, con o sin Secure Boot) | [chase.lucasmateo.cloud/descargas](https://chase.lucasmateo.cloud/descargas/) | Graba la ISO en una USB y arranca; detalle y límites en [docs/iso-booteable.md](docs/iso-booteable.md) |
 | **Capa USB mini sistema operativo** (`chaseusb.apkovl.tar.gz`) | [Release más reciente de Chase](https://github.com/iglm/chase/releases/latest) | Descárgala de esa release, verifica su SHA-256 publicado y sigue la [guía USB](docs/guia-usb.md) |
 | **USB portable** (corre dentro de Windows/Linux/macOS ya encendido) | Release de Chase + [guía USB portable](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | Doble clic al lanzador; config y cerebro quedan en la USB |
 | **Preparar la USB arrancable paso a paso** | [docs/guia-usb.md](docs/guia-usb.md) | Alpine standard x86_64 + overlay en la raíz + persistencia `CHASEDATA` |
@@ -116,7 +117,7 @@ Detalle completo: [docs/arquitectura.md](docs/arquitectura.md).
 
 | | **ChaseOS sobre Alpine (hoy)** | **ChaseOS nativo en Rust (mañana)** |
 |---|---|---|
-| Estado honesto | Producto vigente: Alpine diskless en USB + Chase en consola/desktop | Etapa 2 verificada en QEMU/OVMF: sistema de mero terminal, prompt `chase>` con comandos reales, mapa de memoria real |
+| Estado honesto | Producto vigente: Alpine diskless en USB + Chase en consola/desktop | Etapa 3 verificada en QEMU/OVMF: salió de boot services, asignador, pantalla GOP y teclado PS/2 propios; laboratorio, no producto |
 | Base | Alpine Linux mínimo en RAM + overlay apkovl | Núcleo propio desde cero en [`kernel-rust/`](kernel-rust/), cero crates externos |
 | Agente | Chase (Go) corriendo de verdad | Todavía no corre al agente |
 | Persistencia | `CHASEDATA` / `ChaseUSB/` | Cuando existan disco y espacio de usuario verificados |
@@ -170,6 +171,10 @@ del apkovl sin hardware. Preparar la USB y arrancar:
 | Falta prueba en hardware real por equipo | Hay que arrancar una USB concreta y confirmar red, consola y persistencia tras reiniciar; la capa se prueba sin hardware con [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
 | Sin release propia en este repo | El overlay se descarga de las [releases de Chase](https://github.com/iglm/chase/releases/latest) |
 | Kernel Rust en etapa 3 | Ya salió de boot services: asignador, pantalla GOP y teclado PS/2 propios, verificada en QEMU tecleando tras la salida; aún no corre al agente ni promete fechas |
+| ISO con Chase v0.22.3 precargado | La ISO trae esa versión fijada, no la última de Chase; actualizar el agente dentro de la ISO es trabajo pendiente declarado |
+| Secure Boot solo en arranque live | La edición `-secureboot` arranca la USB con Secure Boot (probado en QEMU/OVMF); la instalación a disco aún no instala la cadena firmada |
+| Persistencia sin cifrar | `CHASEDATA` guarda claves en claro: quien tenga la USB puede leerlas; trátala como llave y respalda cifrado |
+| Escritura junto a Windows bloqueada | El instalador detecta y planea; escribir en arranque dual espera prueba en hardware real con respaldo |
 
 ---
 
@@ -182,6 +187,7 @@ Toda la documentación existe en español y en inglés, espejo completo.
 | Visión: dos caminos, dos ediciones | [docs/vision.md](docs/vision.md) | [docs/vision.en.md](docs/vision.en.md) |
 | Arquitectura y frontera entre hermanitos | [docs/arquitectura.md](docs/arquitectura.md) | [docs/architecture.en.md](docs/architecture.en.md) |
 | Guía USB paso a paso | [docs/guia-usb.md](docs/guia-usb.md) | [docs/usb-guide.en.md](docs/usb-guide.en.md) |
+| ISO booteable y Secure Boot | [docs/iso-booteable.md](docs/iso-booteable.md) | [docs/iso-booteable.en.md](docs/iso-booteable.en.md) |
 | Kernel Rust nativo | [docs/kernel-rust.md](docs/kernel-rust.md) | [docs/kernel-rust.en.md](docs/kernel-rust.en.md) |
 | Live e instalador guiado | [docs/live-e-instalador.md](docs/live-e-instalador.md) | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) |
 | Interconexiones del ecosistema | [docs/interconexiones-ecosistema.md](docs/interconexiones-ecosistema.md) | [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md) |

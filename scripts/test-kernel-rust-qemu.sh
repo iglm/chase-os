@@ -1,7 +1,7 @@
 #!/bin/sh
 # Boot the Rust terminal OS in QEMU/OVMF and drive its shell over
 # serial: wait for the terminal marker, send real commands, and
-# require their real answers. This proves stage 2 is an interactive
+# require their real answers. This proves stage 3 is an interactive
 # terminal, not just a boot banner.
 # Usage: sh scripts/test-kernel-rust-qemu.sh [esp-dir]
 # Needs: qemu-system-x86_64 and OVMF firmware (Debian/Ubuntu: qemu-system-x86 ovmf).

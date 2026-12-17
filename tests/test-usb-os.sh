@@ -34,3 +34,27 @@ if CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.
 if "$ROOT/rootfs/usr/local/bin/chase-install" ejecutar todo 2>/dev/null; then echo "ejecutar sin activacion debio bloquear" >&2; exit 1; fi
 tar -tzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q './usr/local/bin/chase-install$'
 echo "usb-os tests ok"
+
+# --- Reparacion 2026-12-16 (orden de Lucas: tocar los OS) ---
+# La ISO precarga la ultima release publicada, no 0.22.3, y verifica
+# el tarball contra SHA256SUMS.txt de la release.
+grep -q 'CHASE_VERSION=${CHASE_VERSION:-0.22.8}' "$ROOT/scripts/build-iso.sh"
+grep -q 'SHA256SUMS.txt' "$ROOT/scripts/build-iso.sh"
+grep -q "proto '=https'" "$ROOT/scripts/build-iso.sh"
+if grep -q '0.22.3' "$ROOT/scripts/build-iso.sh"; then echo "version vieja en build-iso" >&2; exit 1; fi
+# Overlay con manifiesto SHA-256 y chase-install ejecutable dentro.
+[ -f "$TMP/chaseusb.apkovl.tar.gz.sha256" ]
+(cd "$TMP" && sha256sum -c chaseusb.apkovl.tar.gz.sha256 >/dev/null)
+tar -tvzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q 'rwxr-xr-x.*./usr/local/bin/chase-install$'
+# Plan exacto con guardas EFI/MSR/BitLocker/respaldo.
+printf '32' > "$TMP/free.txt"
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'PLAN EXACTO'
+CHASE_INSTALL_LSBLK_FILE="$TMP/lsblk.txt" CHASE_INSTALL_FREE_FILE="$TMP/free.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-install" junto | grep -q 'BitLocker'
+"$ROOT/rootfs/usr/local/bin/chase-install" todo | grep -q 'EFI y MSR'
+# Config de secretos cerrada 0700 tras init.
+[ "$(stat -c %a "$TMP/data/config")" = 700 ]
+# Fallback RAM declarado en el propio init (sin parche awk obligatorio).
+grep -q 'CHASE_LIVE_RAM_FALLBACK' "$ROOT/rootfs/usr/local/bin/chase-usb-init"
+echo "reparacion chaseos tests ok"

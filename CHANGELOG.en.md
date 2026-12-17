@@ -2,6 +2,15 @@
 
 ## Unreleased — 2026-12-16
 
+- Bootable ISO with Chase v0.22.3 preloaded (lightweight desktop and
+  terminal-only, Alpine 3.25.1 diskless), published at
+  chase.lucasmateo.cloud/descargas with a SHA-256 per file. Tested in
+  QEMU UEFI/BIOS up to desktop and console; real hardware per model
+  pending. The preloaded version is pinned 0.22.3, not the latest Chase.
+- Honest, wired documentation: ES/EN README with ISO and Secure Boot,
+  plain-language encryption/BitLocker/Secure Boot warnings in the USB
+  guide, signed-chain licensing and verified relative links.
+
 - Secure Boot ISO: `scripts/build-iso.sh --secure-boot` (desktop and
   terminal) with the Ubuntu 24.04 LTS signed chain — shim 15.8 signed
   by Microsoft, GRUB 2.12 and kernel 7.0.0-44 signed by Canonical,

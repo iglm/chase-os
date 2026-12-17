@@ -8,7 +8,7 @@ There are two ways to carry Chase on a USB drive. They are not the same:
 
 | Form | What it does | When to use it |
 |---|---|---|
-| **Portable USB** (`chase-usb-portable.zip`) | Runs inside an already-booted Windows, Linux or macOS. Double-click the launcher; config and cerebro stay on the USB. | Daily use on known computers. Guide: [usb-portable.en.md](usb-portable.en.md) |
+| **Portable USB** (`chase-usb-portable.zip`) | Runs inside an already-booted Windows, Linux or macOS. Double-click the launcher; config and cerebro stay on the USB. | Daily use on known computers. Guide in the Chase repo: https://github.com/iglm/chase/blob/main/docs/usb-portable.md |
 | **Mini OS USB** (`chaseusb.apkovl.tar.gz`) | The computer boots from USB into minimal Alpine Linux diskless in RAM and Chase appears on the console as the agent. Nothing is installed on the internal disk. | A machine with no useful OS, rescue work, an agent kiosk, or carrying your Chase to an x86_64 machine and powering it on with him. |
 
 Chase remains Chase: a single Go binary, your Markdown cerebro, local
@@ -54,9 +54,12 @@ documents. **Preparing it erases its contents.** Back up first.
      to read it from Windows/macOS.
    - Simple: a `ChaseUSB/` folder on the boot partition, with
      `config/` and `cerebro/` subfolders if you want to prepare them.
-5. Boot the computer from USB (UEFI/BIOS boot menu). If Secure Boot
-   blocks the medium, use the manufacturer's boot menu or disable
-   Secure Boot only if you understand the risk on that machine.
+5. Boot the computer from USB (UEFI/BIOS boot menu). If the PC says
+   "Secure Boot Violation", do not disable anything yet: this
+   hand-assembled layer is unsigned, and for those machines there is
+   the [`-secureboot` ISO edition](iso-booteable.en.md), which boots
+   with Secure Boot enabled. Disabling Secure Boot is a last resort
+   and only if you understand the risk on that machine.
 6. First boot: Chase opens `setup` on the console and stores config
    on the USB. Choose provider/model and, if you want, Telegram with
    your own bot. Never paste keys into chats or repos.
@@ -83,6 +86,27 @@ Download the new `chaseusb.apkovl.tar.gz`, replace the previous one
 on the boot partition and keep `CHASEDATA` or `ChaseUSB/`. Your
 configuration, cerebro, ledger and mode remain intact. Always verify
 the SHA-256 published in the release.
+
+## Plain-language warnings, before you start
+
+- **Persistence is not encrypted.** `CHASEDATA`/`ChaseUSB` stores your
+  configuration and keys in plain text: if you lose the stick, whoever
+  finds it can read them. Guard it like a house key, keep an encrypted
+  backup elsewhere and, if it is lost, revoke the Telegram token and
+  rotate your API keys that same day.
+- **BitLocker (Windows):** if your Windows uses BitLocker and you one
+  day install alongside it, keep your recovery key at hand before
+  touching partitions or boot order, because Windows may ask for it.
+  ChaseOS never asks for or stores it. Trying live from USB touches
+  neither your disk nor your BitLocker.
+- **Secure Boot:** the PC lock that only boots signed systems. The
+  regular ChaseOS ISO is unsigned and that lock rejects it; the
+  `-secureboot` edition carries the standard signed chain and passes
+  without disabling anything. If your PC still blocks it, note the
+  brand, model and exact message before changing settings.
+- **Power cuts:** if power dies while writing to the stick,
+  persistence can be left half-written. Shut down from the menu when
+  you can and keep the encrypted backup.
 
 ## Honest limits
 

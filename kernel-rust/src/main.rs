@@ -299,7 +299,11 @@ unsafe fn fb_put_pixel(x: u32, y: u32, color: u32) {
     if base == 0 || x >= ptr::addr_of!(FB_WIDTH).read() || y >= ptr::addr_of!(FB_HEIGHT).read() {
         return;
     }
-    let pixel = (base as *mut u32).add((y * stride + x) as usize);
+    let offset = (y as usize)
+        .checked_mul(stride as usize)
+        .and_then(|row| row.checked_add(x as usize));
+    let Some(offset) = offset else { return };
+    let pixel = (base as *mut u32).add(offset);
     ptr::write_volatile(pixel, color);
 }
 
@@ -520,12 +524,24 @@ unsafe fn arena_alloc(size: u64, align: u64) -> *mut u8 {
     let base = ptr::addr_of!(ARENA_BASE).read();
     let total = ptr::addr_of!(ARENA_SIZE).read();
     let used = ptr::addr_of!(ARENA_USED).read();
-    if base == 0 || size == 0 {
+    if base == 0 || size == 0 || !align.is_power_of_two() {
         return ptr::null_mut();
     }
-    let start = (base + used + align - 1) & !(align - 1);
-    let end = start + size;
-    if end > base + total {
+    // Checked arithmetic: a wrapped end must never look like room.
+    let Some(cursor) = base.checked_add(used) else {
+        return ptr::null_mut();
+    };
+    let Some(aligned) = cursor.checked_add(align - 1) else {
+        return ptr::null_mut();
+    };
+    let start = aligned & !(align - 1);
+    let Some(end) = start.checked_add(size) else {
+        return ptr::null_mut();
+    };
+    let Some(limit) = base.checked_add(total) else {
+        return ptr::null_mut();
+    };
+    if start < base || end > limit {
         return ptr::null_mut();
     }
     ARENA_USED = end - base;
@@ -536,9 +552,9 @@ unsafe fn report_memory() {
     print("memory map: ");
     print_u64(ptr::addr_of!(MAP_REGIONS).read());
     print(" regions, usable RAM ");
-    print_u64(ptr::addr_of!(USABLE_PAGES).read() * PAGE_BYTES / (1024 * 1024));
+    print_u64(ptr::addr_of!(USABLE_PAGES).read().saturating_mul(PAGE_BYTES) / (1024 * 1024));
     print(" MiB, largest free region ");
-    print_u64(ptr::addr_of!(LARGEST_PAGES).read() * PAGE_BYTES / (1024 * 1024));
+    print_u64(ptr::addr_of!(LARGEST_PAGES).read().saturating_mul(PAGE_BYTES) / (1024 * 1024));
     print(" MiB\n");
     print("asignador propio: arena ");
     print_u64(ptr::addr_of!(ARENA_SIZE).read() / (1024 * 1024));
@@ -596,10 +612,17 @@ unsafe fn test_allocator() {
 static mut SHIFT_DOWN: bool = false;
 
 unsafe fn ps2_read_byte() -> Option<u8> {
-    if inb(0x64) & 0x01 == 0 {
+    let status = inb(0x64);
+    if status & 0x01 == 0 {
         return None;
     }
     let code = inb(0x60);
+    if status & 0x20 != 0 {
+        return None; // mouse byte: drain it, never read as a key
+    }
+    if code == 0xE0 {
+        return None; // extended prefix; next byte maps on its own
+    }
     match code {
         0x2A | 0x36 => {
             SHIFT_DOWN = true;
@@ -713,7 +736,7 @@ unsafe fn execute(line: &[u8]) {
     } else if eq_ignore_case(cmd, "asignador") || eq_ignore_case(cmd, "allocator") {
         test_allocator();
     } else if eq_ignore_case(cmd, "eco") || eq_ignore_case(cmd, "echo") {
-        print(core::str::from_utf8_unchecked(arg));
+        print(core::str::from_utf8(arg).unwrap_or("?"));
         print("\n");
     } else if eq_ignore_case(cmd, "version") {
         print("ChaseOS Rust etapa 3: sistema de mero terminal, no_std, cero crates.\n");
@@ -744,7 +767,7 @@ unsafe fn execute(line: &[u8]) {
         print("Usa reiniciar o apagar. Escribe ayuda para ver comandos.\n");
     } else {
         print("comando no conocido: ");
-        print(core::str::from_utf8_unchecked(cmd));
+        print(core::str::from_utf8(cmd).unwrap_or("?"));
         print("\nEscribe ayuda para ver los comandos reales.\n");
     }
 }
@@ -788,6 +811,8 @@ unsafe fn shell() -> ! {
                     len += 1;
                     let buf = [byte];
                     print(core::str::from_utf8_unchecked(&buf));
+                } else {
+                    serial_putc(0x07); // line full: say so, never drop silently
                 }
             }
             _ => {}
@@ -840,6 +865,12 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut SystemTable
         }
         let con_out = (*system_table).con_out;
         let boot_services = (*system_table).boot_services;
+        if boot_services.is_null() {
+            serial_write("CHASEOS_RUST_BOOT_FAIL no boot services\n");
+            loop {
+                asm!("hlt", options(nomem, nostack));
+            }
+        }
         RUNTIME_SERVICES = (*system_table).runtime_services;
 
         conout_write(con_out, "\nChaseOS Rust - sistema de mero terminal (etapa 3)\n");
@@ -858,8 +889,18 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut SystemTable
                 FB_HEIGHT = (*info).vertical_resolution;
                 FB_STRIDE = (*info).pixels_per_scan_line;
                 FB_FORMAT = (*info).pixel_format;
-                if FB_FORMAT > 1 {
-                    FB_BASE = 0; // bitmask/blt-only: serial-only, declared
+                // Validate geometry against the real framebuffer
+                // size before trusting any of it after the exit.
+                let need = (FB_STRIDE as u64)
+                    .checked_mul(FB_HEIGHT as u64)
+                    .and_then(|px| px.checked_mul(4));
+                if FB_FORMAT > 1
+                    || FB_WIDTH == 0
+                    || FB_HEIGHT == 0
+                    || FB_STRIDE < FB_WIDTH
+                    || need.map_or(true, |n| n > (*mode).frame_buffer_size as u64)
+                {
+                    FB_BASE = 0; // unusable GOP: serial-only, declared
                 }
             }
         }
@@ -885,7 +926,10 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut SystemTable
                 &mut descriptor_size,
                 &mut descriptor_version,
             );
-            if status != EFI_SUCCESS || descriptor_size == 0 {
+            if status != EFI_SUCCESS
+                || descriptor_size < core::mem::size_of::<MemoryDescriptor>()
+                || map_size > 32 * 1024
+            {
                 break;
             }
             let entries = map_size / descriptor_size;
@@ -910,7 +954,7 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut SystemTable
             // Conventional memory is free RAM: our image and stack
             // live in loader memory, never inside this arena.
             ARENA_BASE = largest_start;
-            ARENA_SIZE = core::cmp::min(largest_pages * PAGE_BYTES, 64 * 1024 * 1024);
+            ARENA_SIZE = core::cmp::min(largest_pages.saturating_mul(PAGE_BYTES), 64 * 1024 * 1024);
             ARENA_USED = 0;
 
             let status = ((*boot_services).exit_boot_services)(image, map_key);
@@ -920,10 +964,12 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut SystemTable
             }
         }
         if !exited {
+            // Boot services are still alive: hand control back to
+            // the firmware with an error instead of hanging dead
+            // with interrupts off.
             serial_write("CHASEOS_RUST_BOOT_FAIL ExitBootServices\n");
-            loop {
-                asm!("hlt", options(nomem, nostack));
-            }
+            asm!("sti", options(nomem, nostack));
+            return 1;
         }
 
         // ---- Firmware boot services are gone. We own the machine. ----
@@ -939,9 +985,29 @@ pub extern "efiapi" fn efi_main(image: EfiHandle, system_table: *mut SystemTable
 }
 
 #[panic_handler]
-fn panic(_info: &PanicInfo) -> ! {
+fn panic(info: &PanicInfo) -> ! {
     unsafe {
-        serial_write("\nCHASEOS_RUST_PANIC\n");
+        serial_write("\nCHASEOS_RUST_PANIC");
+        if let Some(loc) = info.location() {
+            serial_write(" at ");
+            serial_write(loc.file());
+            serial_write(":");
+            let mut line = loc.line();
+            let mut digits = [0u8; 10];
+            let mut i = digits.len();
+            if line == 0 {
+                serial_putc(b'0');
+            }
+            while line > 0 {
+                i -= 1;
+                digits[i] = b'0' + (line % 10) as u8;
+                line /= 10;
+            }
+            for d in &digits[i..] {
+                serial_putc(*d);
+            }
+        }
+        serial_write("\n");
         loop {
             asm!("hlt", options(nomem, nostack));
         }

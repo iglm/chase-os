@@ -4,6 +4,14 @@
 
 Autor: Lucas Mateo Tabares Franco · Licencia MIT · 2026-12-16
 
+> **Esto es visión, no estado:** lo de abajo es la idea de Lucas y
+> hacia dónde va el proyecto. El estado medido hoy —ISO con Chase
+> v0.22.3 precargado probada en QEMU, Secure Boot solo en arranque
+> live, hardware real por modelo pendiente y kernel Rust en etapa 3
+> de laboratorio— está en [iso-booteable.md](iso-booteable.md) y
+> [kernel-rust.md](kernel-rust.md).
+
+
 > **La idea de Lucas:** ChaseOS sobre Alpine y ChaseOS nativo en Rust
 > serán dos caminos del mismo producto. Tendrán una versión liviana,
 > solo terminal, y una versión con el escritorio de `chase desktop`.
@@ -32,7 +40,7 @@ exactas; el modelo entra solo donde aporta lenguaje o juicio.
 | Camino | Estado honesto | Para qué |
 |---|---|---|
 | **ChaseOS sobre Alpine** (`iglm/chase-os`) | Producto vigente: Alpine diskless en USB + Chase en consola | Usarlo hoy en PCs x86_64, revivir equipos viejos, persistencia en `CHASEDATA` |
-| **ChaseOS nativo en Rust** (`kernel-rust/`) | Etapa 1 verificada en QEMU: núcleo UEFI `no_std`, consola y mapa de memoria | Construir, etapa por etapa, la base propia sin sistema operativo debajo |
+| **ChaseOS nativo en Rust** (`kernel-rust/`) | Etapa 3 verificada en QEMU: salió de boot services, asignador, GOP y PS/2 propios; laboratorio | Construir, etapa por etapa, la base propia sin sistema operativo debajo |
 | **Chase, el agente en Go** (`iglm/chase`) | Producto maduro: binario único, terminal y `chase desktop` | La inteligencia operativa que habita ambos caminos sin cambiar su esquema |
 
 Separarlos evita la fricción: el agente evoluciona en su repo, la
