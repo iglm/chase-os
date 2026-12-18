@@ -14,15 +14,15 @@
     "desktop": {
       "archivo": "chaseos-0.43.0-x86_64.iso",
       "url": "https://github.com/iglm/chase-os/releases/download/v0.43.0/chaseos-0.43.0-x86_64.iso",
-      "sha256": "7b5000ab1af1bec7860548f8d61ee95c944ebd3bf3ec00c727a944989ecabe2d",
+      "sha256": "6ebc73c19a3befbfab95813bbfc056368896fef54446f254669a2b916a7a4ed8",
       "bytes": 447741952,
       "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.43.0/chaseos-0.43.0-x86_64.iso.sha256"
     },
     "terminal": {
       "archivo": "chaseos-0.43.0-terminal-x86_64.iso",
       "url": "https://github.com/iglm/chase-os/releases/download/v0.43.0/chaseos-0.43.0-terminal-x86_64.iso",
-      "sha256": "0fed037fce6630f1e28583c0c494b5882b0906f335225baacfe512bb24165526",
-      "bytes": 402653184,
+      "sha256": "f16bf68c62be28691c65851c54fbfabe1907b2286ac5d3c47349643bc4942c99",
+      "bytes": 404750336,
       "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.43.0/chaseos-0.43.0-terminal-x86_64.iso.sha256"
     },
     "secureboot_asset": false,
