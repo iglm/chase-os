@@ -29,6 +29,7 @@ jobs:
           sh scripts/build-iso.sh --edition desktop $PWD/out
           sh scripts/build-iso.sh --edition terminal $PWD/out
           cd out && for f in *.iso; do sha256sum "$f" > "$f.sha256"; done && ls -lh
+          cd ..
           # latest.json de la release: generado con los SHA-256 y
           # tamanos reales recien construidos. Despues de publicar se
           # actualiza manifiesto.env con esos valores y se regenera
