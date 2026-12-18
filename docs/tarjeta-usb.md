@@ -1,0 +1,63 @@
+# ChaseOS — Tarjeta de arranque (imprimir y pegar a la USB)
+
+[Español](tarjeta-usb.md) · [English](usb-card.en.md)
+
+> Versión honesta al 2026-12-17: la ISO publicada vigente es
+> **ChaseOS v0.43.0** con Chase v0.43.0 precargado (escritorio liviano
+> recomendado y solo terminal, cada una con su `.sha256`, en las
+> releases de `iglm/chase-os`). La variante `-secureboot` no viene como
+> archivo en esa release: se construye en local. La prueba en hardware
+> real de cada modelo sigue pendiente; esta tarjeta no la promete.
+
+## Para quien prepara la USB
+
+1. **Una sola edición recomendada:** escritorio liviano
+   (`chaseos-0.43.0-x86_64.iso`). No le des a elegir entre varias ISO a
+   quien no sabe qué es Secure Boot; solo terminal
+   (`chaseos-0.43.0-terminal-x86_64.iso`) es para PCs muy viejos o con
+   poca RAM.
+2. **Grabar borra la USB, no el disco, si eliges bien:** desconecta las
+   demás USB, confirma tamaño y nombre en voz alta y verifica el
+   SHA-256 tú antes de grabar.
+3. **La persistencia no viene de fábrica en modo DD:** grabando con
+   dd/Rufus modo DD la sesión vive en RAM y al apagar se pierde, salvo
+   que crees la partición `CHASEDATA` en el espacio libre y la
+   compruebes arrancando dos veces (la segunda debe recordar). Si no,
+   dilo claro: «prueba de un día, no guarda».
+4. **La USB guarda claves en claro por defecto:** trátala como la llave
+   de tu casa. ChaseOS lo declara en la primera pantalla. Si se
+   pierde, revoca el token de Telegram y rota las claves API ese mismo
+   día. LUKS opcional: ver la [guía USB](guia-usb.md).
+5. **Secure Boot:** si el PC dice «Secure Boot Violation», la ISO
+   normal no va firmada. No desactives nada a ciegas: la variante
+   `-secureboot` se construye en local según la
+   [guía de la ISO](iso-booteable.md).
+6. **Semáforo:** `chase-semaforo` es un comando de solo lectura que
+   dice si probar es verde y qué bloquea instalar. Córrelo tú en la
+   primera pantalla si la persona quiere instalar algún día; instalar
+   junto a Windows sigue bloqueado hasta probarlo en hardware real con
+   respaldo.
+
+## Para quien arranca
+
+**Probar ChaseOS no toca el disco de tu computador.** Corre en memoria
+desde la USB: no instala nada, no borra Windows, no cambia tus
+archivos. Si algo sale mal: apaga, retira la USB y enciende normal. Tu
+computador queda exactamente como estaba.
+
+## Encender desde la USB
+
+1. Apaga el computador. Conecta la USB de Chase.
+2. Enciende y oprime varias veces la tecla de tu marca: **Dell** F12 ·
+   **HP** Esc y luego F9 · **Lenovo** F12 · **Asus** F8 · **MSI** F11 ·
+   **Acer** F12 · **Samsung** F10.
+3. En el menú elige la USB —suele decir su marca o «UEFI: USB»—. Nunca
+   elijas el disco interno: ese es tu Windows, no se toca.
+4. Si ves el escritorio de Chase, ya estás dentro. Si ves Windows, no
+   pasó nada malo: solo arrancó como siempre; apaga e inténtalo de
+   nuevo oprimiendo la tecla desde el encendido.
+
+## Salir sin miedo
+
+Apaga desde el menú cuando puedas (así la USB termina de guardar),
+retira la USB y enciende normal. Nada quedó instalado.

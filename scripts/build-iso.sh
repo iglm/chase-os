@@ -341,32 +341,41 @@ fi
 grep -q '^ttyS0::' "$WORK_DIR/overlay/etc/inittab" || \
   printf 'ttyS0::respawn:/sbin/getty -L 115200 ttyS0 vt100\n' >> "$WORK_DIR/overlay/etc/inittab"
 
-if [ "$EDITION" = desktop ]; then
-  PKG_LIST=${DESKTOP_PACKAGES:-$SCRIPT_DIR/desktop-packages.txt}
-  [ -f "$PKG_LIST" ] || die "falta la lista fijada de paquetes: $PKG_LIST"
-  ROOTFS_DESKTOP=$(find_dir "${CHASEOS_ROOTFS_DESKTOP:-}" \
-    "$SCRIPT_DIR/../rootfs-desktop" "$SCRIPT_DIR/rootfs-desktop" ./rootfs-desktop)
-  [ -n "$ROOTFS_DESKTOP" ] && [ -d "$ROOTFS_DESKTOP" ] \
-    || die "no encontre rootfs-desktop/; define CHASEOS_ROOTFS_DESKTOP"
-  log "Escritorio liviano: descargando/verificando paquetes Alpine fijados"
+# Paquetes Alpine fijados por version y SHA-256 (repo archivo hash).
+# En el overlay solo va el contenido del .apk, sin metadatos ni scripts
+# de instalacion: la sesion live es determinista.
+instalar_paquetes() { # lista etiqueta
+  [ -f "$1" ] || die "falta la lista fijada de paquetes: $1"
+  log "$2: descargando/verificando paquetes Alpine fijados"
   count=0
   while read -r repo file hash; do
     case "$repo" in ''|'#'*) continue ;; esac
+    mkdir -p "$WORK_DIR/pkgs"
     if [ ! -f "$WORK_DIR/pkgs/$file" ]; then
       download "https://dl-cdn.alpinelinux.org/alpine/${ALPINE_BRANCH}/$repo/x86_64/$file" \
         "$WORK_DIR/pkgs/$file"
     fi
     verify_sha256 "$WORK_DIR/pkgs/$file" "$hash"
-    # .apk = tar.gz con metadatos .SIGN/.PKGINFO y scripts de instalacion;
-    # en el overlay solo va el contenido (sin scripts: la sesion no los
-    # necesita y asi el arranque live es determinista).
     tar -xzf "$WORK_DIR/pkgs/$file" -C "$WORK_DIR/overlay" \
       --exclude='.SIGN.*' --exclude='.PKGINFO' --exclude='.pre-*' \
       --exclude='.post-*' --exclude='.trigger' 2>/dev/null \
       || die "no pude desempaquetar $file"
     count=$((count + 1))
-  done < "$PKG_LIST"
-  log "Paquetes de escritorio integrados: $count"
+  done < "$1"
+  log "$2: paquetes integrados: $count"
+}
+
+# Base de ambas ediciones: cryptsetup para CHASEDATA cifrada con LUKS
+# opcional (la frase la pide la consola al arrancar; nada se formatea
+# ni se cifra solo).
+instalar_paquetes "${BASE_PACKAGES:-$SCRIPT_DIR/base-packages.txt}" "Base LUKS opcional"
+
+if [ "$EDITION" = desktop ]; then
+  ROOTFS_DESKTOP=$(find_dir "${CHASEOS_ROOTFS_DESKTOP:-}" \
+    "$SCRIPT_DIR/../rootfs-desktop" "$SCRIPT_DIR/rootfs-desktop" ./rootfs-desktop)
+  [ -n "$ROOTFS_DESKTOP" ] && [ -d "$ROOTFS_DESKTOP" ] \
+    || die "no encontre rootfs-desktop/; define CHASEOS_ROOTFS_DESKTOP"
+  instalar_paquetes "${DESKTOP_PACKAGES:-$SCRIPT_DIR/desktop-packages.txt}" "Escritorio liviano"
   cp -a "$ROOTFS_DESKTOP/." "$WORK_DIR/overlay/"
   # Xorg sin GL (mesa/llvm excluidos a proposito): modesetting con
   # aceleracion desactivada; fbdev/vesa quedan como respaldo.
@@ -395,7 +404,7 @@ EOF
   grep -q chase-live-session "$WORK_DIR/overlay/etc/inittab" \
     || die "no pude apuntar tty1 a chase-live-session"
 fi
-chmod 0755 "$WORK_DIR/overlay/usr/local/bin/"* "$WORK_DIR/overlay/etc/local.d/chase-usb.start"
+chmod 0755 "$WORK_DIR/overlay/usr/local/bin/"* "$WORK_DIR/overlay/etc/local.d/chase-usb.start" "$WORK_DIR/overlay/etc/network/if-up.d/chase-sync"
 
 log "Empaquetando chaseusb.apkovl.tar.gz (determinista)"
 if tar --version >/dev/null 2>&1; then

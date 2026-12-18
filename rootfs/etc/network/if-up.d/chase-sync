@@ -1,0 +1,10 @@
+#!/bin/sh
+# Al subir una interfaz (DHCP incluido), enganche de sincronizacion:
+# corre en segundo plano para no frenar el arranque de red y solo hace
+# algo si el dueno declaro config/chase-sync-hook en la persistencia
+# adoptada. Ver /usr/local/bin/chase-sync-reconectar.
+[ "${IFACE:-}" = lo ] && exit 0
+CHASE_SYNC_IFACE=${IFACE:-desconocida} \
+  nohup /usr/local/bin/chase-sync-reconectar reconexion \
+  >>/var/log/chase-sync.log 2>&1 &
+exit 0

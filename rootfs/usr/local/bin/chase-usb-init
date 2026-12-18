@@ -2,14 +2,31 @@
 # Chase USB OS: Alpine diskless is only the small host shell; Chase remains
 # the agent. Data (config + cerebro) lives on the USB, never in RAM-only root.
 #
-# CHASEDATA identification is NOT by label alone: a partition is adopted
-# only when its filesystem UUID is known and the chaseos-manifiesto.env
-# stored on it names that same UUID (written atomically on first
-# adoption of an empty or already-Chase partition). Two partitions
-# labelled CHASEDATA, a cloned/mismatched manifest, a label on foreign
-# data, or a missing UUID all refuse the partition and fall back to a
-# declared RAM session instead of guessing where the cerebro lives.
-# CHASEDATA_UUID=<uuid> pins the exact partition when several exist.
+# Identidad de la persistencia, sin adivinar:
+# - CHASEDATA: una particion se adopta solo si su UUID es conocido y el
+#   chaseos-manifiesto.env guardado en ella nombra ese mismo UUID
+#   (creado atomico en la primera adopcion de una particion vacia o ya
+#   Chase). Dos CHASEDATA, un clon, datos ajenos bajo la etiqueta o sin
+#   UUID caen a sesion RAM declarada. CHASEDATA_UUID=<uuid> fija la exacta.
+# - Carpeta ChaseUSB/: mismo trato que la particion. Solo se adopta en
+#   un medio removible/USB con UUID conocido y manifiesto que nombre
+#   ese UUID (o adopcion declarada si ya es carpeta Chase con marcador
+#   y config/cerebro). Nunca se crea en un disco interno ni en un medio
+#   sin UUID o sin verificar que es removible: sin eso, RAM declarada.
+#   CHASE_USB_ALLOW_INTERNAL=1 es la unica excepcion, explicita del
+#   dueno (por ejemplo, ChaseOS instalado en disco interno a proposito).
+# - CHASEDATA cifrada con LUKS (tipo crypto_LUKS): se abre con
+#   cryptsetup pidiendo la frase en la consola y despues se verifica el
+#   UUID interno igual que una particion normal. Nada se formatea ni
+#   se cifra solo; sin cryptsetup o sin consola se declara y cae a RAM.
+#
+# Cierre sucio: todo marcador/manifiesto se escribe atomico con sync de
+# archivo y directorio; al arrancar se verifica la persistencia
+# (manifiesto, marcadores, config/cerebro legibles, restos .part), se
+# detecta el cierre sucio anterior y se conserva una copia de la ultima
+# version buena (config + cerebro con SHA-256) que nunca se pisa con
+# un estado sin verificar. Al salir Chase se hace sync y se marca el
+# cierre limpio.
 set -eu
 
 BIN=${CHASE_BIN:-/usr/local/bin/chase}
@@ -17,12 +34,37 @@ DATA=${CHASE_USB_DATA:-}
 MODE=${1:-${CHASE_USB_MODE:-}}
 DATA_UUID=""
 DATA_TIPO=""
+DATA_CIFRADA=0
+DATA_ORIGEN=sin-persistencia
 MANIFIESTO_ESTADO=sin-persistencia
 MANIFIESTO_NOMBRE=chaseos-manifiesto.env
+ESTADO_NOMBRE=.chaseos-estado.env
+ULTIMA_BUENA=.ultima-buena
+ARRANQUE_ESTADO=sin-verificar
+ULTIMA_BUENA_ESTADO=sin-copia
+DRY_RUN=${CHASE_USB_DRY_RUN:-}
 
 manifiesto_get() { # archivo clave
   [ -f "$1" ] || return 0
   awk -F= -v k="$2" '$1 == k {sub(/^[^=]*=/, ""); gsub(/[ \r]/, ""); print; exit}' "$1"
+}
+
+# sync de archivo/directorio si la herramienta lo acepta (GNU), sync
+# general si no (BusyBox): lo importante es que nada quede solo en
+# cache cuando declaramos guardado. Inyectable en tests.
+sync_path() { # ruta...
+  "${CHASE_USB_SYNC_BIN:-sync}" "$@" 2>/dev/null || "${CHASE_USB_SYNC_BIN:-sync}" 2>/dev/null || true
+}
+
+# Escritura atomica con fsync/sync: parte + sync + mv + sync del
+# directorio. Un corte de luz deja el archivo viejo o el nuevo, nunca
+# uno a medias que el siguiente arranque lea como valido.
+write_atomic() { # ruta  (contenido por stdin)
+  part="$1.part.$$"
+  cat > "$part"
+  sync_path "$part"
+  mv "$part" "$1"
+  sync_path "$(dirname -- "$1")"
 }
 
 ram_fallback() { # motivo
@@ -30,31 +72,78 @@ ram_fallback() { # motivo
   mkdir -p "$DATA"
   echo "ChaseOS live: $1 Sesion temporal en RAM (se pierde al apagar); el disco interno no se toca." >&2
   MANIFIESTO_ESTADO=ram-declarada
+  DATA_ORIGEN=ram
 }
 
-# Candidatas CHASEDATA como TSV: dispositivo uuid etiqueta tipo.
+# ¿El dispositivo vive en un medio removible/USB? /sys/block/<disco>/
+# removable=1 o ruta de dispositivo bajo usb. Sin evidencia, interno:
+# nunca se crea ni se adopta persistencia en un disco interno por
+# accidente. CHASE_USB_SYS_BLOCK inyectable para tests.
+es_removible() { # dispositivo
+  [ -d "$1" ] && return 0  # directorio ya montado/simulado en tests
+  base=$(basename -- "$1")
+  case "$base" in
+    nvme*n*p[0-9]*|mmcblk*p[0-9]*) disco=${base%p*} ;;
+    *) disco=$(printf '%s' "$base" | sed 's/[0-9]*$//') ;;
+  esac
+  sys=${CHASE_USB_SYS_BLOCK:-/sys/block}
+  [ -f "$sys/$disco/removable" ] && [ "$(cat "$sys/$disco/removable" 2>/dev/null)" = 1 ] && return 0
+  case "$(readlink -f "$sys/$disco/device" 2>/dev/null || true)" in
+    */usb/*|*/usb[0-9]*) return 0 ;;
+  esac
+  return 1
+}
+
+# Candidatas CHASEDATA como TSV: dispositivo uuid etiqueta tipo medio.
 # Sonda inyectable para tests sin hardware: CHASE_USB_BLKID_FILE con
-# lineas "dispositivo uuid etiqueta tipo" (uuid/etiqueta '-' si faltan;
-# el dispositivo puede ser un directorio ya montado).
+# lineas "dispositivo uuid etiqueta tipo [usb|interno]" (uuid/etiqueta
+# '-' si faltan; el dispositivo puede ser un directorio ya montado).
 chasedata_candidates() {
   if [ -n "${CHASE_USB_BLKID_FILE:-}" ]; then
-    awk 'NF >= 4 && ($3 == "CHASEDATA" || (ENVIRON["CHASEDATA_UUID"] != "" && tolower($2) == tolower(ENVIRON["CHASEDATA_UUID"]))) {
-           printf "%s\t%s\t%s\t%s\n", $1, ($2 == "-" ? "" : $2), ($3 == "-" ? "" : $3), $4 }' \
+    awk 'NF >= 4 && ($3 == "CHASEDATA" || $4 == "crypto_LUKS" || (ENVIRON["CHASEDATA_UUID"] != "" && tolower($2) == tolower(ENVIRON["CHASEDATA_UUID"]))) {
+           printf "%s\t%s\t%s\t%s\t%s\n", $1, ($2 == "-" ? "" : $2), ($3 == "-" ? "" : $3), $4, (NF >= 5 ? $5 : "usb") }' \
       "$CHASE_USB_BLKID_FILE"
     return 0
   fi
   command -v blkid >/dev/null 2>&1 || return 0
   devs=$(blkid -t LABEL=CHASEDATA -o device 2>/dev/null || true)
+  # Una CHASEDATA cifrada no declara etiqueta: su tipo es crypto_LUKS.
+  devs_luks=$(blkid -t TYPE=crypto_LUKS -o device 2>/dev/null || true)
+  devs=$(printf '%s\n%s\n' "$devs" "$devs_luks" | sort -u)
   if [ -n "${CHASEDATA_UUID:-}" ]; then
     dev_uuid=$(blkid -U "$CHASEDATA_UUID" 2>/dev/null || true)
     [ -n "$dev_uuid" ] && devs=$(printf '%s\n%s\n' "$devs" "$dev_uuid" | sort -u)
   fi
   for dev in $devs; do
     [ -n "$dev" ] || continue
-    printf '%s\t%s\t%s\t%s\n' "$dev" \
+    if es_removible "$dev"; then medio=usb; else medio=interno; fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$dev" \
       "$(blkid -o value -s UUID "$dev" 2>/dev/null || true)" \
       "$(blkid -o value -s LABEL "$dev" 2>/dev/null || true)" \
-      "$(blkid -o value -s TYPE "$dev" 2>/dev/null || true)"
+      "$(blkid -o value -s TYPE "$dev" 2>/dev/null || true)" \
+      "$medio"
+  done
+}
+
+# Medios montados candidatos a carpeta ChaseUSB/, TSV:
+# base uuid medio tipo. Sonda inyectable: CHASE_USB_MEDIA_FILE con
+# lineas "base uuid usb|interno [tipo]". En real se resuelve la fuente
+# de cada montaje en /media y /mnt contra /proc/mounts y blkid: un
+# montaje sin UUID conocido o de disco interno no es candidato a crear.
+media_candidates() {
+  if [ -n "${CHASE_USB_MEDIA_FILE:-}" ]; then
+    awk 'NF >= 3 {printf "%s\t%s\t%s\t%s\n", $1, ($2 == "-" ? "" : $2), $3, (NF >= 4 ? $4 : "")}' \
+      "$CHASE_USB_MEDIA_FILE"
+    return 0
+  fi
+  for base in /media/* /mnt/*; do
+    [ -d "$base" ] || continue
+    src=$(awk -v p="$base" '$2 == p {print $1; exit}' /proc/mounts 2>/dev/null || true)
+    [ -n "$src" ] && [ -b "$src" ] || continue
+    if es_removible "$src"; then medio=usb; else medio=interno; fi
+    printf '%s\t%s\t%s\t%s\n' "$base" \
+      "$(blkid -o value -s UUID "$src" 2>/dev/null || true)" "$medio" \
+      "$(blkid -o value -s TYPE "$src" 2>/dev/null || true)"
   done
 }
 
@@ -81,7 +170,7 @@ remount_rw() { # raiz dev
 }
 
 write_chasedata_manifiesto() { # raiz uuid origen
-  [ "${CHASE_USB_DRY_RUN:-}" = 1 ] && { MANIFIESTO_ESTADO=pendiente-dry-run; return 0; }
+  [ "$DRY_RUN" = 1 ] && { MANIFIESTO_ESTADO=pendiente-dry-run; return 0; }
   version=$(manifiesto_get "${CHASEOS_MANIFIESTO_FILE:-/usr/local/share/chaseos/manifiesto.env}" CHASE_VERSION)
   {
     printf 'FORMATO=1\n'
@@ -89,13 +178,15 @@ write_chasedata_manifiesto() { # raiz uuid origen
     printf 'ORIGEN=%s\n' "$3"
     printf 'CHASE_VERSION=%s\n' "${version:-desconocida}"
     printf 'FECHA=%s\n' "$(date +%F 2>/dev/null || echo desconocida)"
-  } > "$1/$MANIFIESTO_NOMBRE.part.$$" && mv "$1/$MANIFIESTO_NOMBRE.part.$$" "$1/$MANIFIESTO_NOMBRE"
+  } | write_atomic "$1/$MANIFIESTO_NOMBRE"
   MANIFIESTO_ESTADO=creado
 }
 
-# Verifica raiz+uuid contra el manifiesto guardado en la particion.
+# Verifica raiz+uuid contra el manifiesto guardado en la persistencia.
 # 0 = adoptable (verificado o adopcion declarada), 1 = rechazada.
-verify_candidate() { # raiz uuid
+verify_candidate() { # raiz uuid [carpeta]
+  # Carpeta ChaseUSB exige mas que la particion: marcador + datos, o
+  # config+cerebro; una carpeta suelta con solo config no se adopta.
   manifiesto="$1/$MANIFIESTO_NOMBRE"
   if [ -f "$manifiesto" ]; then
     guardado=$(manifiesto_get "$manifiesto" CHASEDATA_UUID)
@@ -104,24 +195,130 @@ verify_candidate() { # raiz uuid
       MANIFIESTO_ESTADO=verificado
       return 0
     fi
-    echo "ChaseOS: rechazo CHASEDATA UUID $2: su manifiesto nombra UUID ${guardado:-ninguno} (formato ${formato:-ninguno}); particion clonada o renombrada, no adivino." >&2
+    echo "ChaseOS: rechazo persistencia UUID $2: su manifiesto nombra UUID ${guardado:-ninguno} (formato ${formato:-ninguno}); medio clonado o renombrado, no adivino." >&2
     return 1
   fi
-  # Sin manifiesto solo se adopta lo vacio o lo que ya es de Chase;
-  # una etiqueta CHASEDATA sobre datos ajenos no basta.
-  if [ -f "$1/chase-portable.txt" ] || [ -d "$1/config" ] || [ -d "$1/cerebro" ] \
-     || [ -z "$(ls -A "$1" 2>/dev/null)" ]; then
+  # Sin manifiesto solo se adopta lo vacio o lo que ya es de Chase
+  # (marcador portable + config o cerebro); una etiqueta o una carpeta
+  # sobre datos ajenos no basta.
+  adoptable=0
+  if [ "${3:-}" = carpeta ]; then
+    if [ -f "$1/chase-portable.txt" ] && { [ -d "$1/config" ] || [ -d "$1/cerebro" ]; }; then
+      adoptable=1
+    fi
+    if [ -d "$1/config" ] && [ -d "$1/cerebro" ]; then adoptable=1; fi
+  elif [ -f "$1/chase-portable.txt" ] || [ -d "$1/config" ] || [ -d "$1/cerebro" ]; then
+    adoptable=1
+  fi
+  if [ -z "$(ls -A "$1" 2>/dev/null)" ]; then adoptable=1; fi
+  if [ "$adoptable" = 1 ]; then
     MANIFIESTO_ESTADO=adopcion
     return 0
   fi
-  echo "ChaseOS: rechazo la particion etiquetada CHASEDATA (UUID $2): sin manifiesto Chase y con datos que no reconozco; la etiqueta sola no identifica." >&2
+  echo "ChaseOS: rechazo la persistencia UUID $2: sin manifiesto Chase y con datos que no reconozco; la etiqueta o la carpeta sola no identifica." >&2
+  return 1
+}
+
+# Abre una CHASEDATA LUKS y imprime el dispositivo interno. La frase la
+# pide cryptsetup en la consola; nunca viaja por entorno ni a logs.
+# CHASE_USB_LUKS_OPEN_CMD inyectable para tests sin hardware.
+luks_open() { # dev uuid
+  if [ -n "${CHASE_USB_LUKS_OPEN_CMD:-}" ]; then
+    "$CHASE_USB_LUKS_OPEN_CMD" "$1" "$2"
+    return $?
+  fi
+  command -v cryptsetup >/dev/null 2>&1 || {
+    echo "ChaseOS: la CHASEDATA UUID $2 esta cifrada con LUKS pero esta ISO no trae cryptsetup; no la abro a ciegas." >&2
+    return 1
+  }
+  [ -t 0 ] && [ -t 1 ] || {
+    echo "ChaseOS: la CHASEDATA UUID $2 esta cifrada con LUKS y no hay consola para pedir la frase; arranca en modo chat una vez." >&2
+    return 1
+  }
+  corto=$(printf '%s' "$2" | tr -cd 'A-Za-z0-9' | cut -c1-12)
+  nombre="chasedata-$corto"
+  echo "ChaseOS: persistencia cifrada con LUKS (UUID $2). Escribe tu frase de paso; sin ella no hay cerebro ni claves." >&2
+  cryptsetup open "$1" "$nombre" || return 1
+  printf '/dev/mapper/%s\n' "$nombre"
+}
+
+# Carpeta ChaseUSB/: adopcion verificada por UUID en medio removible, o
+# creacion solo en el unico medio removible con UUID. Devuelve 0 si
+# DATA quedo resuelta, 1 si no hay carpeta adoptable/creable.
+find_chaseusb_folder() {
+  medios=$(media_candidates)
+  [ -n "$medios" ] || return 1
+  verificadas=""
+  creables=""
+  # IFS tab para leer el TSV sin partir rutas con espacios simples.
+  medios_tmp=$(mktemp)
+  printf '%s\n' "$medios" | while IFS="$(printf '\t')" read -r base uuid medio tipo; do
+    [ -n "$base" ] && [ -d "$base" ] || continue
+    if [ "$medio" != usb ] && [ "${CHASE_USB_ALLOW_INTERNAL:-}" != 1 ]; then
+      echo "ChaseOS: no adopto ni creo ChaseUSB en $base: no es un medio removible verificado (disco interno o desconocido)." >&2
+      continue
+    fi
+    if [ -z "$uuid" ]; then
+      echo "ChaseOS: no adopto ni creo ChaseUSB en $base: el medio no declara UUID y sin UUID no se verifica identidad." >&2
+      continue
+    fi
+    if [ -d "$base/ChaseUSB" ]; then
+      if verify_candidate "$base/ChaseUSB" "$uuid" carpeta 2>/dev/null; then
+        printf 'verificada\t%s\t%s\t%s\t%s\n' "$base" "$uuid" "$medio" "$MANIFIESTO_ESTADO"
+      else
+        echo "ChaseOS: rechazo la carpeta ChaseUSB en $base (UUID $uuid): manifiesto ausente o de otro medio; no adivino." >&2
+      fi
+    elif [ -w "$base" ]; then
+      printf 'creable\t%s\t%s\t%s\t%s\n' "$base" "$uuid" "$medio" ""
+    fi
+  done > "$medios_tmp"
+  verificadas=$(grep '^verificada' "$medios_tmp" || true)
+  creables=$(grep '^creable' "$medios_tmp" || true)
+  rm -f "$medios_tmp"
+  n_ver=$(printf '%s\n' "$verificadas" | grep -c . || true)
+  if [ "$n_ver" -gt 1 ]; then
+    ram_fallback "hay $n_ver carpetas ChaseUSB verificadas en medios distintos y no adivino cual es la tuya; desconecta una."
+    return 0
+  fi
+  if [ "$n_ver" -eq 1 ]; then
+    base=$(printf '%s' "$verificadas" | cut -f2)
+    DATA_UUID=$(printf '%s' "$verificadas" | cut -f3)
+    MANIFIESTO_ESTADO=$(printf '%s' "$verificadas" | cut -f5)
+    DATA="$base/ChaseUSB"
+    DATA_ORIGEN=carpeta
+    if [ "$MANIFIESTO_ESTADO" = adopcion ]; then
+      write_chasedata_manifiesto "$DATA" "$DATA_UUID" carpeta
+    fi
+    return 0
+  fi
+  n_cre=$(printf '%s\n' "$creables" | grep -c . || true)
+  if [ "$n_cre" -eq 1 ]; then
+    base=$(printf '%s' "$creables" | cut -f2)
+    DATA_UUID=$(printf '%s' "$creables" | cut -f3)
+    DATA="$base/ChaseUSB"
+    DATA_ORIGEN=carpeta-creada
+    if [ "$DRY_RUN" != 1 ]; then
+      mkdir -p "$DATA"
+      write_chasedata_manifiesto "$DATA" "$DATA_UUID" carpeta
+    else
+      MANIFIESTO_ESTADO=pendiente-dry-run
+    fi
+    echo "ChaseOS: cree la carpeta ChaseUSB en el medio removible $base (UUID $DATA_UUID); nunca en un disco interno." >&2
+    return 0
+  fi
+  if [ "$n_cre" -gt 1 ]; then
+    ram_fallback "hay $n_cre medios removibles escribibles y no adivino en cual crear ChaseUSB; deja conectado solo el de Chase."
+    return 0
+  fi
   return 1
 }
 
 find_data() {
   if [ -n "$DATA" ]; then
-    mkdir -p "$DATA"
+    # Ruta explicita del dueno (CHASE_USB_DATA): se respeta y se declara.
+    [ "$DRY_RUN" = 1 ] || mkdir -p "$DATA"
     MANIFIESTO_ESTADO=explicita
+    DATA_ORIGEN=explicita
     return 0
   fi
   candidatas=$(chasedata_candidates)
@@ -134,18 +331,57 @@ find_data() {
         return 0
       fi
     elif [ "$n" -gt 1 ]; then
-      uuids=$(printf '%s\n' "$candidatas" | awk -F'\t' '{u = u (u ? ", " : "") ($2 ? $2 : "sin-uuid")} END {print u}')
-      ram_fallback "hay $n particiones etiquetadas CHASEDATA (UUID: $uuids) y la etiqueta no identifica cual es la tuya; desconecta una o arranca con CHASEDATA_UUID=<uuid>."
-      return 0
+      # Varias candidatas: si solo una es removible verificada y las
+      # demas son internas, la interna no compite; si hay dos
+      # removibles, ambiguo declarado.
+      removibles=$(printf '%s\n' "$candidatas" | awk -F'\t' '$5 == "usb"')
+      n_rem=$(printf '%s\n' "$removibles" | grep -c . || true)
+      if [ "$n_rem" -eq 1 ] && [ "${CHASE_USB_ALLOW_INTERNAL:-}" != 1 ]; then
+        elegida=$removibles
+      else
+        uuids=$(printf '%s\n' "$candidatas" | awk -F'\t' '{u = u (u ? ", " : "") ($2 ? $2 : "sin-uuid")} END {print u}')
+        ram_fallback "hay $n particiones CHASEDATA/LUKS candidatas (UUID: $uuids) y la etiqueta no identifica cual es la tuya; desconecta una o arranca con CHASEDATA_UUID=<uuid>."
+        return 0
+      fi
     else
       elegida=$candidatas
     fi
     dev=$(printf '%s' "$elegida" | cut -f1)
     uuid=$(printf '%s' "$elegida" | cut -f2)
     tipo=$(printf '%s' "$elegida" | cut -f4)
+    medio=$(printf '%s' "$elegida" | cut -f5)
     if [ -z "$uuid" ]; then
       ram_fallback "la particion CHASEDATA ($dev) no declara UUID; sin UUID no se verifica identidad."
       return 0
+    fi
+    if [ "$medio" != usb ] && [ -z "${CHASEDATA_UUID:-}" ] && [ "${CHASE_USB_ALLOW_INTERNAL:-}" != 1 ]; then
+      # Candidata interna (o un LUKS ajeno del disco interno): no se
+      # adopta, pero tampoco bloquea la carpeta ChaseUSB verificada
+      # de la USB. Sin carpeta, RAM declarada con este motivo.
+      if find_chaseusb_folder; then
+        return 0
+      fi
+      ram_fallback "la candidata CHASEDATA UUID $uuid no esta en un medio removible verificado; no adopto persistencia de un disco interno sin que la nombres por UUID."
+      return 0
+    fi
+    # LUKS opcional: abrir primero, verificar el interior despues con
+    # el mismo manifiesto (que nombra el UUID interno, no el LUKS).
+    if [ "$tipo" = crypto_LUKS ]; then
+      interno=$(luks_open "$dev" "$uuid") || {
+        ram_fallback "no pude abrir la CHASEDATA cifrada UUID $uuid (motivo arriba)."
+        return 0
+      }
+      DATA_CIFRADA=1
+      dev=$interno
+      if [ -d "$dev" ]; then
+        # Interior simulado/ya montado: su UUID viaja en el manifiesto
+        # o en CHASE_USB_LUKS_INNER_UUID (tests).
+        uuid=${CHASE_USB_LUKS_INNER_UUID:-$uuid}
+      else
+        uuid_interno=$(blkid -o value -s UUID "$dev" 2>/dev/null || true)
+        [ -n "$uuid_interno" ] && uuid=$uuid_interno
+        tipo=$(blkid -o value -s TYPE "$dev" 2>/dev/null || true)
+      fi
     fi
     raiz=$(mount_candidate_ro "$dev" "$uuid") || {
       ram_fallback "no pude montar en solo lectura la CHASEDATA UUID $uuid para verificarla."
@@ -159,68 +395,183 @@ find_data() {
       ram_fallback "la CHASEDATA UUID $uuid verifico pero no paso a escritura."
       return 0
     fi
-    DATA=$raiz; DATA_UUID=$uuid; DATA_TIPO=$tipo
+    DATA=$raiz; DATA_UUID=$uuid; DATA_TIPO=$tipo; DATA_ORIGEN=particion
     if [ "$MANIFIESTO_ESTADO" = adopcion ]; then
       write_chasedata_manifiesto "$DATA" "$uuid" particion
     fi
     return 0
   fi
-  # Fallback: ChaseUSB folder on the already-mounted boot partition.
-  for base in /media/* /mnt/*; do
-    [ -d "$base" ] || continue
-    if [ -f "$base/ChaseUSB/chase-portable.txt" ] || [ -d "$base/ChaseUSB/config" ]; then
-      DATA="$base/ChaseUSB"
-      MANIFIESTO_ESTADO=carpeta
-      return 0
-    fi
-  done
-  # Last resort: first writable mounted USB-like media gets a ChaseUSB folder.
-  for base in /media/*; do
-    [ -d "$base" ] && [ -w "$base" ] || continue
-    mkdir -p "$base/ChaseUSB" 2>/dev/null || continue
-    DATA="$base/ChaseUSB"
-    MANIFIESTO_ESTADO=carpeta
+  # Sin particion CHASEDATA: carpeta ChaseUSB verificada o creada solo
+  # en medio removible con UUID. Nunca el primer medio escribible.
+  if find_chaseusb_folder; then
     return 0
-  done
+  fi
   # CHASE_LIVE_RAM_FALLBACK: live desde ISO/USB de solo lectura sin
   # persistencia: sesion temporal en RAM, se pierde al apagar y nunca
   # toca el disco interno.
   ram_fallback "sin persistencia CHASEDATA verificada."
 }
 
+# Primera pantalla: el riesgo se declara antes de que Chase abra, no
+# escondido en un documento. Cifrada, sin cifrar o RAM: cada una dice
+# lo suyo en lenguaje llano.
+primera_pantalla() {
+  {
+    echo "============================================================"
+    if [ "$DATA_ORIGEN" = ram ]; then
+      echo "ChaseOS: sesion temporal en RAM, sin persistencia verificada."
+      echo "Lo de esta sesion se pierde al apagar y el disco interno no"
+      echo "se toca. Para guardar: particion CHASEDATA o carpeta"
+      echo "ChaseUSB en la USB removible, y vuelve a arrancar."
+    elif [ "$DATA_CIFRADA" = 1 ]; then
+      echo "ChaseOS: persistencia cifrada con LUKS (UUID $DATA_UUID)."
+      echo "Sin tu frase de paso, quien tenga la USB no lee tu cerebro"
+      echo "ni tus claves. Si pierdes la frase, se pierde el acceso:"
+      echo "guarda un respaldo cifrado en otro lugar."
+    else
+      echo "ChaseOS: AVISO, tu persistencia NO esta cifrada."
+      echo "Quien tenga esta USB puede leer tu cerebro y tus claves"
+      echo "(config/chase.env en claro; en exFAT/FAT los permisos no"
+      echo "protegen). Tratala como la llave de tu casa: no guardes"
+      echo "claves bancarias aqui, respalda cifrado en otro lugar y,"
+      echo "si se pierde, revoca el token de Telegram y rota tus"
+      echo "claves API ese mismo dia. Cifrado opcional con LUKS:"
+      echo "docs/guia-usb.md de iglm/chase-os."
+    fi
+    echo "============================================================"
+  } >&2
+}
+
+# Verificacion de arranque + copia de la ultima buena. Solo sobre
+# persistencia real (no RAM ni dry-run). No corre fsck sobre un
+# sistema de archivos montado: verifica identidad, legibilidad y
+# huellas, y declara el cierre sucio en vez de repararlo a ciegas.
+verificar_y_resguardar() {
+  [ "$DRY_RUN" = 1 ] && { ARRANQUE_ESTADO=dry-run; return 0; }
+  [ "$DATA_ORIGEN" = ram ] && { ARRANQUE_ESTADO=ram; return 0; }
+  sucio=0
+  if [ -f "$DATA/$ESTADO_NOMBRE" ]; then
+    [ "$(manifiesto_get "$DATA/$ESTADO_NOMBRE" LIMPIO)" = si ] || sucio=1
+  fi
+  # Restos de escrituras atomicas interrumpidas: se nombran, no se
+  # leen como validos ni se borran en silencio.
+  restos=$(find "$DATA" -maxdepth 2 -name '*.part.*' 2>/dev/null | head -n 5)
+  if [ -n "$restos" ]; then
+    echo "ChaseOS: aviso de arranque, quedaron escrituras interrumpidas sin completar:" >&2
+    printf '%s\n' "$restos" >&2
+    sucio=1
+  fi
+  # Config/cerebro ausentes con copia buena presente: se restaura lo
+  # que falta desde la copia, sin pisar lo que si existe.
+  if { [ ! -d "$DATA/cerebro" ] || [ ! -d "$DATA/config" ]; } && [ -d "$DATA/$ULTIMA_BUENA" ]; then
+    echo "ChaseOS: falta config o cerebro y hay copia de la ultima buena; restauro solo lo ausente." >&2
+    [ -d "$DATA/config" ] || cp -a "$DATA/$ULTIMA_BUENA/config" "$DATA/config" 2>/dev/null || true
+    [ -d "$DATA/cerebro" ] || cp -a "$DATA/$ULTIMA_BUENA/cerebro" "$DATA/cerebro" 2>/dev/null || true
+    sync_path "$DATA"
+  fi
+  mkdir -p "$DATA/config" "$DATA/cerebro"
+  if [ ! -r "$DATA/config" ] || [ ! -r "$DATA/cerebro" ]; then
+    ARRANQUE_ESTADO=no-legible
+    echo "ChaseOS: aviso de arranque, config o cerebro no se pueden leer; revisa la USB antes de confiar en esta sesion." >&2
+    return 0
+  fi
+  if [ "$sucio" = 1 ]; then
+    ARRANQUE_ESTADO=cierre-sucio
+    echo "ChaseOS: aviso de arranque, la sesion anterior no cerro limpio (corte de luz o tiron de USB). Verifique manifiesto y legibilidad; la copia de la ultima buena NO se pisa con este estado sin verificar." >&2
+    if [ -d "$DATA/$ULTIMA_BUENA" ]; then
+      ULTIMA_BUENA_ESTADO=conservada
+    fi
+  else
+    ARRANQUE_ESTADO=limpio
+    copiar_ultima_buena
+  fi
+  # Marca de sesion en curso: si el proximo arranque la encuentra sin
+  # LIMPIO=si, fue cierre sucio. Atomica y con sync.
+  {
+    printf 'LIMPIO=no\n'
+    printf 'INICIO=%s\n' "$(date '+%F %T' 2>/dev/null || echo desconocido)"
+    printf 'UUID=%s\n' "${DATA_UUID:-ninguno}"
+  } | write_atomic "$DATA/$ESTADO_NOMBRE"
+}
+
+copiar_ultima_buena() {
+  # Cerebro gigante no se copia a ciegas en cada arranque: limite
+  # declarado, la copia anterior queda intacta.
+  kb=$(du -sk "$DATA/config" "$DATA/cerebro" 2>/dev/null | awk '{s += $1} END {print s + 0}')
+  limite=${CHASE_USB_ULTIMA_BUENA_MAX_KB:-524288}
+  if [ "$kb" -gt "$limite" ] 2>/dev/null; then
+    ULTIMA_BUENA_ESTADO=omitida-grande
+    echo "ChaseOS: copia de la ultima buena omitida (${kb} KB > ${limite} KB); la anterior queda intacta." >&2
+    return 0
+  fi
+  nueva="$DATA/$ULTIMA_BUENA.part.$$"
+  rm -rf "$nueva"
+  mkdir -p "$nueva"
+  cp -a "$DATA/config" "$nueva/config" 2>/dev/null || true
+  cp -a "$DATA/cerebro" "$nueva/cerebro" 2>/dev/null || true
+  chmod 700 "$nueva" "$nueva/config" 2>/dev/null || true
+  # Huellas de la copia para verificarla al restaurar/comparar.
+  (cd "$nueva" && find config cerebro -type f -exec sha256sum {} + 2>/dev/null | sort -k2) \
+    > "$nueva/SHA256SUMS.txt.part.$$" 2>/dev/null || true
+  mv "$nueva/SHA256SUMS.txt.part.$$" "$nueva/SHA256SUMS.txt" 2>/dev/null || true
+  sync_path "$nueva"
+  # Rotacion: la copia verificada anterior queda como .anterior hasta
+  # que la nueva esta completa en su sitio.
+  rm -rf "$DATA/$ULTIMA_BUENA.anterior"
+  [ -d "$DATA/$ULTIMA_BUENA" ] && mv "$DATA/$ULTIMA_BUENA" "$DATA/$ULTIMA_BUENA.anterior"
+  mv "$nueva" "$DATA/$ULTIMA_BUENA"
+  sync_path "$DATA"
+  ULTIMA_BUENA_ESTADO=copiada
+}
+
+marcar_cierre_limpio() {
+  [ "$DRY_RUN" = 1 ] && return 0
+  [ "$DATA_ORIGEN" = ram ] && return 0
+  {
+    printf 'LIMPIO=si\n'
+    printf 'CIERRE=%s\n' "$(date '+%F %T' 2>/dev/null || echo desconocido)"
+    printf 'UUID=%s\n' "${DATA_UUID:-ninguno}"
+  } | write_atomic "$DATA/$ESTADO_NOMBRE" 2>/dev/null || true
+  sync_path "$DATA"
+}
+
 find_data
 [ -n "$DATA" ] || {
   echo "Chase USB: no encontre donde guardar tus datos." >&2
-  echo "Siguiente paso: crea una particion CHASEDATA o una carpeta ChaseUSB en la USB y vuelve a arrancar." >&2
+  echo "Siguiente paso: crea una particion CHASEDATA o una carpeta ChaseUSB en la USB removible y vuelve a arrancar." >&2
   exit 1
 }
 # Carpeta/explicita sin manifiesto: se deja el manifiesto de origen
-# (sin UUID de particion que verificar; queda declarado como carpeta).
-if [ ! -f "$DATA/$MANIFIESTO_NOMBRE" ]; then
+# (la carpeta ya verifico UUID arriba; la explicita es orden del dueno).
+if [ "$DRY_RUN" != 1 ] && [ ! -f "$DATA/$MANIFIESTO_NOMBRE" ]; then
   case "$MANIFIESTO_ESTADO" in
     carpeta|explicita) write_chasedata_manifiesto "$DATA" "${DATA_UUID:-carpeta}" "$MANIFIESTO_ESTADO" ;;
   esac
 fi
 
+primera_pantalla
+verificar_y_resguardar
+
 # Secretos separados y cerrados: config solo para el dueno.
-mkdir -p "$DATA/config" "$DATA/cerebro"
-chmod 700 "$DATA/config" 2>/dev/null || true
-[ -f "$DATA/config/chase.env" ] && chmod 600 "$DATA/config/chase.env" 2>/dev/null || true
-# Aviso de cifrado honesto: sin LUKS, quien tenga la USB lee cerebro
-# y configuracion. No se promete cifrado que no existe.
-if [ -n "$DATA_UUID" ] && [ "$DATA_TIPO" != "crypto_LUKS" ]; then
-  echo "Aviso: la particion CHASEDATA (UUID $DATA_UUID) no esta cifrada; quien tenga la USB puede leer tu cerebro y tu configuracion. No guardes claves bancarias aqui." >&2
+if [ "$DRY_RUN" != 1 ]; then
+  mkdir -p "$DATA/config" "$DATA/cerebro"
+  chmod 700 "$DATA/config" 2>/dev/null || true
+  [ -f "$DATA/config/chase.env" ] && chmod 600 "$DATA/config/chase.env" 2>/dev/null || true
 fi
-# Marcadores con escritura atomica: un corte de luz no deja archivos
-# a medias que el siguiente arranque lea como validos.
+# Marcadores con escritura atomica y sync (ver write_atomic).
 write_marker() { # ruta contenido
+  [ "$DRY_RUN" = 1 ] && return 0
   [ -f "$1" ] && return 0
-  printf '%s\n' "$2" > "$1.part.$$" && mv "$1.part.$$" "$1"
+  printf '%s\n' "$2" | write_atomic "$1"
 }
 write_marker "$DATA/chase-portable.txt" "Chase portable USB. Config and memory stay in this folder."
 write_marker "$DATA/chase-usb-mode.txt" chat
 if [ -z "$MODE" ]; then
-  MODE=$(tr -d ' \r\n' < "$DATA/chase-usb-mode.txt")
+  if [ -f "$DATA/chase-usb-mode.txt" ]; then
+    MODE=$(tr -d ' \r\n' < "$DATA/chase-usb-mode.txt")
+  else
+    MODE=chat
+  fi
 fi
 case "$MODE" in chat|desktop|telegram|scheduler|shell) ;; *) MODE=chat ;; esac
 
@@ -243,10 +594,30 @@ if [ -f /usr/local/share/chase/ca-certificates.crt ]; then
   export SSL_CERT_FILE=${SSL_CERT_FILE:-/usr/local/share/chase/ca-certificates.crt}
 fi
 
-if [ "${CHASE_USB_DRY_RUN:-}" = 1 ]; then
-  printf 'DATA=%s\nMODE=%s\nROLE=%s\nBIN=%s\nUUID=%s\nMANIFIESTO=%s\n' \
-    "$DATA" "$MODE" "$CHASE_TELEGRAM_ROLE" "$BIN" "${DATA_UUID:-ninguno}" "$MANIFIESTO_ESTADO"
+if [ "$DRY_RUN" = 1 ]; then
+  printf 'DATA=%s\nMODE=%s\nROLE=%s\nBIN=%s\nUUID=%s\nMANIFIESTO=%s\nORIGEN=%s\nCIFRADA=%s\nARRANQUE=%s\nULTIMA_BUENA=%s\n' \
+    "$DATA" "$MODE" "$CHASE_TELEGRAM_ROLE" "$BIN" "${DATA_UUID:-ninguno}" "$MANIFIESTO_ESTADO" \
+    "$DATA_ORIGEN" "$DATA_CIFRADA" "$ARRANQUE_ESTADO" "$ULTIMA_BUENA_ESTADO"
   exit 0
+fi
+
+# Persistencia adoptada para el enganche de red (chase-sync-reconectar
+# la lee al reconectar; clave=valor, nunca se ejecuta como shell).
+if [ "$DATA_ORIGEN" != ram ]; then
+  estado_dir=$(dirname -- "${CHASEOS_DATA_FILE:-/run/chaseos-data.env}")
+  mkdir -p "$estado_dir" 2>/dev/null || true
+  {
+    printf 'DATA=%s\n' "$DATA"
+    printf 'UUID=%s\n' "${DATA_UUID:-ninguno}"
+    printf 'CIFRADA=%s\n' "$DATA_CIFRADA"
+  } | write_atomic "${CHASEOS_DATA_FILE:-/run/chaseos-data.env}" 2>/dev/null || true
+  # Si la red ya estaba arriba antes de adoptar, el enganche corre
+  # ahora en segundo plano; si no, correra al reconectar (if-up.d).
+  if [ -x /usr/local/bin/chase-sync-reconectar ]; then
+    nohup /usr/local/bin/chase-sync-reconectar arranque >/var/log/chase-sync.log 2>&1 &
+  elif [ -n "${CHASE_SYNC_RECONECTAR_BIN:-}" ] && [ -x "$CHASE_SYNC_RECONECTAR_BIN" ]; then
+    nohup "$CHASE_SYNC_RECONECTAR_BIN" arranque >/dev/null 2>&1 &
+  fi
 fi
 
 # First boot: guided setup writes only to the USB config. In telegram mode
@@ -254,16 +625,29 @@ fi
 if [ ! -f "$CHASE_ENV_FILE" ]; then
   if [ -t 0 ] && [ -t 1 ]; then
     "$BIN" modelo-local || "$BIN" setup
+    sync_path "$DATA"
   else
     echo "Chase USB: primera vez sin configuracion. Siguiente paso: arranca en modo chat y completa el setup una vez." >&2
+    marcar_cierre_limpio
     exit 2
   fi
 fi
 
+# Sin exec: al salir Chase se hace sync y se marca el cierre limpio, asi
+# un apagado normal no se confunde con un corte de luz al arrancar.
+CHASE_PID=""
+trap 'if [ -n "$CHASE_PID" ]; then kill "$CHASE_PID" 2>/dev/null || true; fi; marcar_cierre_limpio; exit 130' INT TERM
 case "$MODE" in
-  chat) exec "$BIN" ;;
-  desktop) exec "$BIN" desktop ;;
-  telegram) exec "$BIN" -telegram ;;
-  scheduler) exec "$BIN" -scheduler ;;
-  shell) exec /bin/sh -l ;;
+  chat) "$BIN" & ;;
+  desktop) "$BIN" desktop & ;;
+  telegram) "$BIN" -telegram & ;;
+  scheduler) "$BIN" -scheduler & ;;
+  shell) /bin/sh -l & ;;
 esac
+CHASE_PID=$!
+rc=0
+wait "$CHASE_PID" || rc=$?
+trap - INT TERM
+sync_path "$DATA"
+marcar_cierre_limpio
+exit "$rc"

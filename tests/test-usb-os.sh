@@ -270,3 +270,171 @@ for doc in README.md README.en.md docs/vision.md docs/vision.en.md; do
   done
 done
 echo "docs sincronizados con manifiesto tests ok"
+
+# --- Revision ZIP 2026-12-17: latest.json, tarjeta, etapa4,
+# persistencia segura y sync al reconectar ---
+# latest.json generado solo desde manifiesto.env y coherente en CI.
+sh -n "$ROOT/scripts/generar-latest.sh"
+sh "$ROOT/scripts/generar-latest.sh" --check >/dev/null
+grep -q "\"version\": \"$M_ISO\"" "$ROOT/site/latest.json"
+grep -q "\"chase_version\": \"$M_CHASE\"" "$ROOT/site/latest.json"
+grep -q 'chaseos-'"$M_ISO"'-x86_64.iso' "$ROOT/site/latest.json"
+grep -q 'secureboot_asset": false' "$ROOT/site/latest.json"
+# La pagina lee latest.json y su respaldo estatico dice lo mismo que
+# el manifiesto; ningun enlace al APK de latest (404) ni ISO vieja.
+grep -q "fetch('latest.json')" "$ROOT/site/index.html"
+grep -q 'data-latest-iso-desktop' "$ROOT/site/index.html"
+if grep -q 'releases/latest/download/Chase.apk' "$ROOT/site/index.html"; then
+  echo "pagina enlaza el APK de latest que da 404" >&2; exit 1; fi
+M_APK=$(manifiesto_valor CHASE_APK_VERSION)
+grep -q "releases/download/v$M_APK/Chase.apk" "$ROOT/site/index.html"
+grep -q "\"version\": \"$M_APK\"" "$ROOT/site/latest.json"
+for doc in site/index.html docs/tarjeta-usb.md docs/usb-card.en.md; do
+  versiones=$(grep -Eo 'chaseos-[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/$doc" | sort -u || true)
+  for v in $versiones; do
+    [ "$v" = "chaseos-$M_ISO" ] || { echo "$doc nombra $v, manifiesto publica chaseos-$M_ISO" >&2; exit 1; }
+  done
+done
+grep -q 'generar-latest.sh --check' "$ROOT/.github/workflows/ci.yml"
+grep -q 'generar-latest.sh out/latest.json' "$ROOT/.github/workflows/release-iso.yml"
+# Generador con manifiesto fixture obsoleto: estado declarado, sin
+# depender de la version del dia.
+printf 'CHASE_VERSION=9.9.9\nALPINE_VERSION=3.25.1\nISO_PUBLICADA_CHASE_VERSION=0.0.1\nMANIFIESTO_FECHA=2026-12-17\nMANIFIESTO_CADUCA=2026-12-24\nISO_DESKTOP_SHA256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nISO_DESKTOP_BYTES=1\nISO_TERMINAL_SHA256=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nISO_TERMINAL_BYTES=2\nCHASE_APK_VERSION=0.0.1\n' > "$TMP/manifiesto-latest.env"
+CHASEOS_MANIFIESTO="$TMP/manifiesto-latest.env" sh "$ROOT/scripts/generar-latest.sh" "$TMP/latest.json" >/dev/null
+grep -q '"estado": "obsoleto"' "$TMP/latest.json"
+grep -q '"version": "0.0.1"' "$TMP/latest.json"
+# Tarjeta USB e issue etapa4 como docs ES/EN enlazados.
+grep -q 'F12' "$ROOT/docs/tarjeta-usb.md"
+grep -q 'F12' "$ROOT/docs/usb-card.en.md"
+grep -q 'tarjeta-usb.md' "$ROOT/README.md"
+grep -q 'usb-card.en.md' "$ROOT/README.en.md"
+grep -q 'compuerta' "$ROOT/docs/kernel-rust-etapa4.md"
+grep -q 'gate' "$ROOT/docs/kernel-rust-stage4.en.md"
+grep -q 'kernel-rust-etapa4.md' "$ROOT/README.md"
+
+# Adopcion ChaseUSB: solo UUID en medio removible, nunca interno.
+mkdir -p "$TMP/media-usb" "$TMP/media-interno" "$TMP/ram2"
+printf '%s aaaa-1111 usb ext4\n%s bbbb-2222 interno ext4\n' \
+  "$TMP/media-usb" "$TMP/media-interno" > "$TMP/media.txt"
+printf '/dev/null - - ext4\n' > "$TMP/blkid-vacio.txt"
+# Sin carpeta previa: se crea solo en el removible, con manifiesto UUID.
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-vacio.txt" CHASE_USB_MEDIA_FILE="$TMP/media.txt" \
+  CHASE_USB_RAM_DIR="$TMP/ram2" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>"$TMP/init.err")
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/media-usb/ChaseUSB\$"
+printf '%s\n' "$out" | grep -q '^UUID=aaaa-1111$'
+printf '%s\n' "$out" | grep -q '^ORIGEN=carpeta-creada$'
+[ ! -e "$TMP/media-interno/ChaseUSB" ]
+[ ! -e "$TMP/media-usb/ChaseUSB" ]
+grep -q 'NO esta cifrada' "$TMP/init.err"
+# Solo medio interno: no crea nada, RAM declarada.
+printf '%s bbbb-2222 interno ext4\n' "$TMP/media-interno" > "$TMP/media-interno.txt"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-vacio.txt" CHASE_USB_MEDIA_FILE="$TMP/media-interno.txt" \
+  CHASE_USB_RAM_DIR="$TMP/ram2" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/ram2\$"
+[ ! -e "$TMP/media-interno/ChaseUSB" ]
+# Carpeta clonada a otro UUID: rechazo a RAM.
+mkdir -p "$TMP/media-usb/ChaseUSB/config" "$TMP/media-usb/ChaseUSB/cerebro"
+printf 'x\n' > "$TMP/media-usb/ChaseUSB/chase-portable.txt"
+printf 'FORMATO=1\nCHASEDATA_UUID=otro-uuid\n' > "$TMP/media-usb/ChaseUSB/chaseos-manifiesto.env"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-vacio.txt" CHASE_USB_MEDIA_FILE="$TMP/media.txt" \
+  CHASE_USB_RAM_DIR="$TMP/ram2" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/ram2\$"
+# Carpeta verificada por UUID: adopta.
+printf 'FORMATO=1\nCHASEDATA_UUID=aaaa-1111\n' > "$TMP/media-usb/ChaseUSB/chaseos-manifiesto.env"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-vacio.txt" CHASE_USB_MEDIA_FILE="$TMP/media.txt" \
+  CHASE_USB_RAM_DIR="$TMP/ram2" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/media-usb/ChaseUSB\$"
+printf '%s\n' "$out" | grep -q '^MANIFIESTO=verificado$'
+# CHASEDATA en disco interno sin nombrar UUID: no se adopta.
+mkdir -p "$TMP/p-interna/config" "$TMP/p-interna/cerebro"
+printf '%s cccc-3333 CHASEDATA ext4 interno\n' "$TMP/p-interna" > "$TMP/blkid-interna.txt"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-interna.txt" CHASE_USB_MEDIA_FILE="$TMP/media-interno.txt" \
+  CHASE_USB_RAM_DIR="$TMP/ram2" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/ram2\$"
+
+# LUKS opcional: abre con comando inyectado, verifica interior y
+# declara cifrada en la primera pantalla; cryptsetup fijado en base.
+grep -q '^main cryptsetup-' "$ROOT/scripts/base-packages.txt"
+grep -q 'base-packages.txt' "$ROOT/scripts/build-iso.sh"
+mkdir -p "$TMP/luks-interior/config" "$TMP/luks-interior/cerebro"
+printf 'X=1\n' > "$TMP/luks-interior/config/chase.env"
+printf 'FORMATO=1\nCHASEDATA_UUID=inner-uuid\n' > "$TMP/luks-interior/chaseos-manifiesto.env"
+cat > "$TMP/fake-luks-open" <<EOF
+#!/bin/sh
+printf '%s\n' "$TMP/luks-interior"
+EOF
+chmod +x "$TMP/fake-luks-open"
+printf '%s luks-uuid - crypto_LUKS usb\n' "$TMP/luks-dev" > "$TMP/blkid-luks.txt"
+mkdir -p "$TMP/luks-dev"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-luks.txt" CHASE_USB_LUKS_OPEN_CMD="$TMP/fake-luks-open" \
+  CHASE_USB_LUKS_INNER_UUID=inner-uuid CHASE_USB_RAM_DIR="$TMP/ram2" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>"$TMP/init.err")
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/luks-interior\$"
+printf '%s\n' "$out" | grep -q '^CIFRADA=1$'
+grep -q 'cifrada con LUKS' "$TMP/init.err"
+
+# fsync/sync + ultima buena + verificacion de arranque + cierre limpio.
+mkdir -p "$TMP/data2/config" "$TMP/data2/cerebro"
+printf 'X=1\n' > "$TMP/data2/config/chase.env"
+printf 'nota buena\n' > "$TMP/data2/cerebro/nota.md"
+printf '#!/bin/sh\nprintf "sync %%s\\n" "$*" >> "%s/sync.log"\n' "$TMP" > "$TMP/fake-sync"
+chmod +x "$TMP/fake-sync"
+: > "$TMP/sync.log"
+CHASE_USB_DATA="$TMP/data2" CHASE_BIN="$TMP/fake-chase" CHASE_USB_SYNC_BIN="$TMP/fake-sync" \
+  CHASEOS_DATA_FILE="$TMP/chaseos-data.env" \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat >/dev/null 2>"$TMP/init.err"
+grep -q 'sync ' "$TMP/sync.log"
+[ -f "$TMP/data2/.ultima-buena/cerebro/nota.md" ]
+grep -q 'cerebro/nota.md' "$TMP/data2/.ultima-buena/SHA256SUMS.txt"
+grep -q '^LIMPIO=si$' "$TMP/data2/.chaseos-estado.env"
+grep -q "^DATA=$TMP/data2\$" "$TMP/chaseos-data.env"
+grep -q 'NO esta cifrada' "$TMP/init.err"
+# Cierre sucio: no pisa la ultima buena y lo declara.
+printf 'LIMPIO=no\n' > "$TMP/data2/.chaseos-estado.env"
+printf 'nota cambiada tras corte\n' > "$TMP/data2/cerebro/nota.md"
+CHASE_USB_DATA="$TMP/data2" CHASE_BIN="$TMP/fake-chase" CHASE_USB_SYNC_BIN="$TMP/fake-sync" \
+  CHASEOS_DATA_FILE="$TMP/chaseos-data.env" \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat >/dev/null 2>"$TMP/init.err"
+grep -q 'no cerro limpio' "$TMP/init.err"
+grep -q 'nota buena' "$TMP/data2/.ultima-buena/cerebro/nota.md"
+
+# Sync al reconectar: hook declarado + ruta = corre una vez con
+# candado y registro; sin ruta o sin hook no corre nada solo.
+sh -n "$ROOT/rootfs/usr/local/bin/chase-sync-reconectar" "$ROOT/rootfs/etc/network/if-up.d/chase-sync"
+grep -q 'chase-sync-reconectar' "$ROOT/rootfs/etc/network/if-up.d/chase-sync"
+printf 'default via 192.168.1.1 dev eth0\n' > "$TMP/ruta.txt"
+printf '#!/bin/sh\nprintf "hook %%s %%s\\n" "$CHASE_SYNC_MOTIVO" "$CHASE_USB_DATA" >> "%s/hook.log"\n' "$TMP" \
+  > "$TMP/data2/config/chase-sync-hook"
+chmod +x "$TMP/data2/config/chase-sync-hook"
+: > "$TMP/hook.log"
+CHASE_USB_DATA="$TMP/data2" CHASE_SYNC_ROUTE_FILE="$TMP/ruta.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-sync-reconectar" reconexion >/dev/null
+grep -q "^hook reconexion $TMP/data2\$" "$TMP/hook.log"
+grep -q 'ok motivo=reconexion' "$TMP/data2/config/chase-sync.log"
+printf 'sin ruta\n' > "$TMP/ruta.txt"
+CHASE_USB_DATA="$TMP/data2" CHASE_SYNC_ROUTE_FILE="$TMP/ruta.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-sync-reconectar" reconexion >/dev/null 2>&1
+[ "$(grep -c '^hook ' "$TMP/hook.log")" = 1 ]
+grep -q 'sin-ruta' "$TMP/data2/config/chase-sync.log"
+rm "$TMP/data2/config/chase-sync-hook"
+printf 'default via 192.168.1.1 dev eth0\n' > "$TMP/ruta.txt"
+CHASE_USB_DATA="$TMP/data2" CHASE_SYNC_ROUTE_FILE="$TMP/ruta.txt" \
+  "$ROOT/rootfs/usr/local/bin/chase-sync-reconectar" reconexion >/dev/null 2>&1
+grep -q 'sin-hook' "$TMP/data2/config/chase-sync.log"
+# El enganche viaja ejecutable en el overlay.
+sh "$ROOT/scripts/build-overlay.sh" "$TMP/fake-chase" "$TMP/chaseusb.apkovl.tar.gz" >/dev/null
+tar -tvzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q 'rwxr-xr-x.*./usr/local/bin/chase-sync-reconectar$'
+tar -tvzf "$TMP/chaseusb.apkovl.tar.gz" | grep -q 'rwxr-xr-x.*./etc/network/if-up.d/chase-sync$'
+echo "revision zip chaseos tests ok"
+# Un LUKS interno ajeno no bloquea la carpeta USB verificada.
+printf '%s luks-interno - crypto_LUKS interno\n' "$TMP/luks-dev" > "$TMP/blkid-luks-interno.txt"
+out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-luks-interno.txt" CHASE_USB_MEDIA_FILE="$TMP/media.txt" \
+  CHASE_USB_RAM_DIR="$TMP/ram2" CHASE_USB_DRY_RUN=1 \
+  "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
+printf '%s\n' "$out" | grep -q "^DATA=$TMP/media-usb/ChaseUSB\$"
+echo "luks interno no bloquea tests ok"

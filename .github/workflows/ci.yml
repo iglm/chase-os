@@ -7,9 +7,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Shell syntax
         run: |
-          sh -n scripts/build-overlay.sh tests/test-usb-os.sh
+          sh -n scripts/build-overlay.sh scripts/generar-latest.sh tests/test-usb-os.sh
           sh -n scripts/build-kernel-rust.sh scripts/test-kernel-rust-qemu.sh
-          sh -n rootfs/usr/local/bin/chase-usb-init rootfs/usr/local/bin/chase-usb-console rootfs/usr/local/bin/chase-install rootfs/etc/local.d/chase-usb.start
+          sh -n rootfs/usr/local/bin/chase-usb-init rootfs/usr/local/bin/chase-usb-console rootfs/usr/local/bin/chase-install rootfs/usr/local/bin/chase-sync-reconectar rootfs/etc/local.d/chase-usb.start rootfs/etc/network/if-up.d/chase-sync
+      - name: Coherencia latest.json / manifiesto / pagina / docs
+        # latest.json se genera desde manifiesto.env; si difiere del
+        # guardado, o pagina/docs nombran otra version (tests), CI
+        # falla el mismo dia en vez de publicar numeros distintos.
+        run: sh scripts/generar-latest.sh --check
       - name: USB OS simulation tests
         run: sh tests/test-usb-os.sh
   kernel-rust:

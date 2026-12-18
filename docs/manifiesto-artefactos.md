@@ -18,6 +18,20 @@ versión de Chase y viaja dentro de la ISO en
   si algún día difieren, la descargable se declara obsoleta hasta
   reconstruirla y republicarla, sin renombrar una ISO vieja.
 
+- **latest.json generado:** `site/latest.json` sale solo de
+  `manifiesto.env` con `scripts/generar-latest.sh` (versión, ISO
+  escritorio/terminal con SHA-256 y bytes, APK fijado y nota Secure
+  Boot sin asset). La página lee ese archivo; nadie lo edita a mano.
+  CI corre `scripts/generar-latest.sh --check` y los tests de
+  coherencia: si página o docs nombran otra versión, CI falla el mismo
+  día. Tren de release: tag igual a la versión del manifiesto →
+  construir ISO → generar `latest.json` con los SHA reales y subirlo
+  como asset → actualizar `manifiesto.env` y regenerar
+  `site/latest.json` el mismo día. Si algo falla, no se actualiza
+  `latest.json` y la página sigue mostrando la versión anterior
+  completa; rollback = volver a apuntarlo a la anterior regenerando
+  desde el manifiesto anterior.
+
 | Artefacto | Origen | Versión | SHA-256 | Licencia |
 |---|---|---|---|---|
 | Chase (binario precargado) | github.com/iglm/chase releases | 0.43.0 exacto | contra SHA256SUMS.txt de la release v0.43.0 antes de usarlo | MIT |

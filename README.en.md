@@ -194,6 +194,8 @@ All documentation exists in Spanish and English, full mirror.
 | Native Rust kernel | [docs/kernel-rust.md](docs/kernel-rust.md) | [docs/kernel-rust.en.md](docs/kernel-rust.en.md) |
 | Live and guided installer | [docs/live-e-instalador.md](docs/live-e-instalador.md) | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) |
 | Try without touching the disk (traffic light) | [docs/probar-sin-tocar-disco.md](docs/probar-sin-tocar-disco.md) | [docs/try-without-touching-disk.en.md](docs/try-without-touching-disk.en.md) |
+| Printable USB card | [docs/tarjeta-usb.md](docs/tarjeta-usb.md) | [docs/usb-card.en.md](docs/usb-card.en.md) |
+| Rust kernel: stage 4 gate | [docs/kernel-rust-etapa4.md](docs/kernel-rust-etapa4.md) | [docs/kernel-rust-stage4.en.md](docs/kernel-rust-stage4.en.md) |
 | Ecosystem interconnections | [docs/interconexiones-ecosistema.md](docs/interconexiones-ecosistema.md) | [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md) |
 | Philosophy | [docs/filosofia.md](docs/filosofia.md) | [docs/filosofia.en.md](docs/filosofia.en.md) |
 | Licensing and monetization | [docs/licencias-monetizacion.md](docs/licencias-monetizacion.md) | [docs/licensing-monetization.en.md](docs/licensing-monetization.en.md) |

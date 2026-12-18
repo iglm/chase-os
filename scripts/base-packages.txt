@@ -1,0 +1,14 @@
+# Paquetes Alpine v3.25 x86_64 de la base ChaseOS (ambas ediciones):
+# cryptsetup para la persistencia CHASEDATA cifrada con LUKS opcional.
+# repo archivo.apk sha256  (cierre de dependencias de cryptsetup
+# resuelto contra el indice v3.25 main y verificado descargando cada
+# .apk el 2026-12-17; musl queda fuera porque ya es la base Alpine).
+main cryptsetup-2.8.8-r0.apk 40d01818c32c96ca79f4dafc540a6fe45bb2f3324da759c1d682235ab699d3e8
+main cryptsetup-libs-2.8.8-r0.apk e74f5c087957bedfa6d79aba3e16ad19610bc8ae5ef75884fd565d9757f5f1f7
+main device-mapper-libs-2.03.44-r1.apk ac743ff1f5fa0865ceb6b16f138547e73a307ba1023f4d5d85f5db1fb0511af8
+main json-c-0.19-r1.apk 98e06877914b4be55a922345ebd00afe50e3f26d805744365b557f2969d2ec42
+main libblkid-2.42.4-r3.apk 8d8dba04a09fb82112933432d3e254b6a11a4f12022da3845eb4a50772a7e03a
+main libcrypto3-3.5.10-r0.apk 9c3030ec11ed1e93de79ed2075e2621d3f40595581df91fe75935d70b68a7b1a
+main libeconf-0.8.8-r0.apk fc55659af035ee48370ec45d60e14d4c5d4aa332fd9836663216e96663fce587
+main libuuid-2.42.4-r3.apk d1a8276a8f57514f5a35dc8fca7b6ecea109ce5f6e228ebd6278eca5aa8ec561
+main popt-1.19-r4.apk 40364d9bb427a5932910cbde17d2bee9d1578f86305105ececea0d2b885e5a43

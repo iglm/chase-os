@@ -26,7 +26,7 @@ for ca in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt; d
 done
 find "$STAGE" -type d -exec chmod 0755 {} +
 find "$STAGE" -type f -exec chmod 0644 {} +
-chmod 0755 "$STAGE/usr/local/bin/chase" "$STAGE/usr/local/bin/chase-usb-init" "$STAGE/usr/local/bin/chase-usb-console" "$STAGE/usr/local/bin/chase-install" "$STAGE/usr/local/bin/chase-semaforo" "$STAGE/usr/local/bin/chase-asistente" "$STAGE/etc/local.d/chase-usb.start"
+chmod 0755 "$STAGE/usr/local/bin/chase" "$STAGE/usr/local/bin/chase-usb-init" "$STAGE/usr/local/bin/chase-usb-console" "$STAGE/usr/local/bin/chase-install" "$STAGE/usr/local/bin/chase-semaforo" "$STAGE/usr/local/bin/chase-asistente" "$STAGE/usr/local/bin/chase-sync-reconectar" "$STAGE/etc/local.d/chase-usb.start" "$STAGE/etc/network/if-up.d/chase-sync"
 # Deterministic tar where GNU tar is available; plain tar fallback elsewhere.
 # Escritura atomica + manifiesto SHA-256 al lado.
 PART="$OUT.part.$$"

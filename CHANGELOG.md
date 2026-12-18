@@ -1,5 +1,18 @@
 # Changelog
 
+## Sin publicar — 2026-12-17 (revisión ZIP)
+
+- ISO y docs ya en 0.43.0: `site/latest.json` generado solo desde
+  `manifiesto.env` (`scripts/generar-latest.sh`, CI `--check`), página
+  leyéndolo con APK fijado y Secure Boot sin asset declarado, tarjeta
+  USB imprimible ES/EN e issue kernel etapa 4 como documento ES/EN.
+- Persistencia: primera pantalla declara cifrada/sin cifrar/RAM, LUKS
+  opcional con `cryptsetup` fijado por SHA-256, escritura atómica con
+  sync, verificación de arranque, copia de la última buena con
+  SHA-256, carpeta `ChaseUSB/` solo por UUID en medio removible
+  (nunca creada en disco interno) y enganche de sincronización al
+  reconectar (`chase-sync-reconectar` + if-up.d).
+
 ## Sin publicar — 2026-12-17
 
 - Versión sincronizada: `manifiesto.env` (fuente única, fecha

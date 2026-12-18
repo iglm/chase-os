@@ -1,0 +1,108 @@
+#!/bin/sh
+# chase-sync-reconectar - Enganche de sincronizacion al reconectar.
+#
+# ChaseOS no inventa un servidor de sincronizacion: el dueno deja un
+# ejecutable propio en $DATA/config/chase-sync-hook (por ejemplo, el
+# que sube lo encolado offline a su destino) y este enganche lo corre
+# cuando la red vuelve: al subir la interfaz (if-up.d), al arrancar
+# con red ya presente (chase-usb-init) o a mano. Sin hook declarado no
+# corre nada y queda dicho en el registro; sin ruta por defecto
+# tampoco, para no marcar como sincronizado lo que no salio.
+#
+# Contrato del hook: recibe CHASE_USB_DATA, CHASE_CEREBRO,
+# CHASE_SYNC_IFACE y CHASE_SYNC_MOTIVO en el entorno; salida 0 = lo
+# pendiente quedo entregado. Corre con candado (nunca dos a la vez),
+# limite de tiempo y registro acotado en config/chase-sync.log. Al
+# terminar, sync: lo que el hook dejo en la USB queda guardado antes
+# de declarar exito. Reintentar al reconectar es seguro solo si el
+# hook del dueno es idempotente; el registro guarda cada intento.
+set -u
+
+DATA=${CHASE_USB_DATA:-}
+# chase-usb-init deja la persistencia adoptada en /run/chaseos-data.env
+# (clave=valor, se parsea, nunca se ejecuta) para que el enganche de
+# red sepa donde vive sin re-adoptar nada por su cuenta.
+ESTADO_FILE=${CHASEOS_DATA_FILE:-/run/chaseos-data.env}
+if [ -z "$DATA" ] && [ -f "$ESTADO_FILE" ]; then
+  DATA=$(awk -F= '$1 == "DATA" {sub(/^[^=]*=/, ""); print; exit}' "$ESTADO_FILE")
+fi
+[ -n "$DATA" ] && [ -d "$DATA/config" ] || {
+  echo "chase-sync: sin persistencia adoptada todavia; no sincronizo nada." >&2
+  exit 0
+}
+HOOK=${CHASE_SYNC_HOOK:-$DATA/config/chase-sync-hook}
+LOG=$DATA/config/chase-sync.log
+MOTIVO=${1:-manual}
+IFACE=${CHASE_SYNC_IFACE:-${IFACE:-desconocida}}
+
+registrar() { # mensaje
+  printf '%s %s\n' "$(date '+%F %T' 2>/dev/null || echo sin-hora)" "$1" >> "$LOG" 2>/dev/null || true
+  # Registro acotado: ultimas 200 lineas, reescrito atomico.
+  if [ -f "$LOG" ] && [ "$(wc -l < "$LOG" 2>/dev/null || echo 0)" -gt 200 ]; then
+    tail -n 200 "$LOG" > "$LOG.part.$$" 2>/dev/null && mv "$LOG.part.$$" "$LOG" 2>/dev/null || rm -f "$LOG.part.$$"
+  fi
+}
+
+# Ruta por defecto: sin ella no hay reconexion que valga. Sonda
+# inyectable para tests: CHASE_SYNC_ROUTE_FILE con una linea que
+# empiece por "default".
+hay_ruta() {
+  if [ -n "${CHASE_SYNC_ROUTE_FILE:-}" ]; then
+    grep -q '^default' "$CHASE_SYNC_ROUTE_FILE" 2>/dev/null
+    return $?
+  fi
+  if command -v ip >/dev/null 2>&1; then
+    ip route show default 2>/dev/null | grep -q '^default'
+    return $?
+  fi
+  # /proc/net/route: destino 00000000 = ruta por defecto.
+  awk 'NR > 1 && $2 == "00000000" {f=1} END {exit !f}' /proc/net/route 2>/dev/null
+}
+
+if [ ! -x "$HOOK" ]; then
+  registrar "sin-hook motivo=$MOTIVO iface=$IFACE (no hay $HOOK ejecutable; nada que sincronizar)"
+  echo "chase-sync: no hay hook de sincronizacion declarado ($HOOK); nada corre solo." >&2
+  exit 0
+fi
+if ! hay_ruta; then
+  registrar "sin-ruta motivo=$MOTIVO iface=$IFACE (hook declarado pero aun sin red; se reintenta al reconectar)"
+  echo "chase-sync: aun sin ruta por defecto; lo pendiente espera a la reconexion." >&2
+  exit 0
+fi
+
+# Candado atomico: dos reconexiones seguidas no corren el hook dos
+# veces a la vez. Candado viejo de un corte se retira solo si su PID
+# ya no vive.
+LOCK=$DATA/config/.chase-sync.lock
+if ! mkdir "$LOCK" 2>/dev/null; then
+  pid=$(cat "$LOCK/pid" 2>/dev/null || echo "")
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    registrar "ocupado motivo=$MOTIVO iface=$IFACE pid=$pid (ya hay una sincronizacion corriendo)"
+    exit 0
+  fi
+  rm -rf "$LOCK"
+  mkdir "$LOCK" 2>/dev/null || { registrar "sin-candado motivo=$MOTIVO"; exit 0; }
+fi
+printf '%s\n' "$$" > "$LOCK/pid"
+trap 'rm -rf "$LOCK"' EXIT INT TERM
+
+registrar "inicio motivo=$MOTIVO iface=$IFACE hook=$HOOK"
+export CHASE_USB_DATA="$DATA" CHASE_CEREBRO="$DATA/cerebro" \
+  CHASE_SYNC_IFACE="$IFACE" CHASE_SYNC_MOTIVO="$MOTIVO"
+if command -v timeout >/dev/null 2>&1; then
+  timeout "${CHASE_SYNC_TIMEOUT:-300}" "$HOOK" >> "$LOG" 2>&1
+else
+  "$HOOK" >> "$LOG" 2>&1
+fi
+rc=$?
+# sync antes de declarar: lo entregado y el registro quedan en la USB,
+# no solo en la cache de un corte de luz.
+"${CHASE_USB_SYNC_BIN:-sync}" 2>/dev/null || true
+if [ "$rc" -eq 0 ]; then
+  registrar "ok motivo=$MOTIVO iface=$IFACE"
+  echo "chase-sync: sincronizacion al reconectar terminada (motivo=$MOTIVO)."
+else
+  registrar "fallo motivo=$MOTIVO iface=$IFACE rc=$rc (se reintenta en la proxima reconexion)"
+  echo "chase-sync: el hook fallo (rc=$rc); queda registrado y se reintenta al reconectar." >&2
+fi
+exit "$rc"

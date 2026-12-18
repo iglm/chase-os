@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — 2026-12-17 (ZIP review)
+
+- ISO and docs already at 0.43.0: `site/latest.json` generated only
+  from `manifiesto.env` (`scripts/generar-latest.sh`, CI `--check`),
+  page reading it with pinned APK and no Secure Boot asset declared,
+  printable USB card ES/EN and the Rust kernel stage 4 issue as an
+  ES/EN document.
+- Persistence: first screen declares encrypted/unencrypted/RAM,
+  optional LUKS with SHA-256-pinned `cryptsetup`, atomic writes with
+  sync, boot verification, last-known-good copy with SHA-256,
+  `ChaseUSB/` folder only by UUID on removable media (never created
+  on an internal disk) and a sync-on-reconnect hook
+  (`chase-sync-reconectar` + if-up.d).
+
 ## Unreleased — 2026-12-17
 
 - Version synced: `manifiesto.env` (single source, dated 2026-12-17,

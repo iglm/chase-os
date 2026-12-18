@@ -195,6 +195,8 @@ Toda la documentación existe en español y en inglés, espejo completo.
 | Kernel Rust nativo | [docs/kernel-rust.md](docs/kernel-rust.md) | [docs/kernel-rust.en.md](docs/kernel-rust.en.md) |
 | Live e instalador guiado | [docs/live-e-instalador.md](docs/live-e-instalador.md) | [docs/live-and-installer.en.md](docs/live-and-installer.en.md) |
 | Probar sin tocar el disco (semáforo) | [docs/probar-sin-tocar-disco.md](docs/probar-sin-tocar-disco.md) | [docs/try-without-touching-disk.en.md](docs/try-without-touching-disk.en.md) |
+| Tarjeta USB imprimible | [docs/tarjeta-usb.md](docs/tarjeta-usb.md) | [docs/usb-card.en.md](docs/usb-card.en.md) |
+| Kernel Rust: compuerta etapa 4 | [docs/kernel-rust-etapa4.md](docs/kernel-rust-etapa4.md) | [docs/kernel-rust-stage4.en.md](docs/kernel-rust-stage4.en.md) |
 | Interconexiones del ecosistema | [docs/interconexiones-ecosistema.md](docs/interconexiones-ecosistema.md) | [docs/ecosystem-interconnections.en.md](docs/ecosystem-interconnections.en.md) |
 | Filosofía | [docs/filosofia.md](docs/filosofia.md) | [docs/filosofia.en.md](docs/filosofia.en.md) |
 | Licencias y monetización | [docs/licencias-monetizacion.md](docs/licencias-monetizacion.md) | [docs/licensing-monetization.en.md](docs/licensing-monetization.en.md) |

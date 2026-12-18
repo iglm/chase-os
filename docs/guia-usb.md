@@ -60,6 +60,12 @@ Necesitas una USB de 2 GB o más; 8 GB o más si guardarás documentos.
      salvo que fijes `CHASEDATA_UUID=<uuid>` (míralo con `blkid`).
    - Simple: carpeta `ChaseUSB/` en la partición de arranque, con
      subcarpetas `config/` y `cerebro/` si quieres prepararlas antes.
+     La carpeta tiene el mismo trato que la partición: solo se adopta
+     en un medio removible/USB con UUID conocido y manifiesto que
+     nombre ese UUID, y **nunca se crea en un disco interno** ni en el
+     primer medio escribible que aparezca. Si hay varios medios
+     removibles y ninguno verificado, ChaseOS cae a sesión RAM
+     declarada en vez de adivinar.
 5. Arranca el computador desde la USB (menú de arranque UEFI/BIOS).
    Si el PC dice «Secure Boot Violation», no desactives nada todavía:
    esta capa armada a mano no va firmada, y para esos equipos existe
@@ -113,6 +119,36 @@ siempre el SHA-256 publicado en la release.
 - **Corte de luz:** si se va la energía escribiendo en la USB, la
   persistencia puede quedar a medias. Apaga desde el menú cuando
   puedas y conserva el respaldo cifrado.
+
+## Cifrado opcional con LUKS, cierre sucio y sincronización
+
+- **Primera pantalla:** al arrancar, ChaseOS declara en pantalla si la
+  persistencia va cifrada, sin cifrar o en RAM. Sin cifrar, quien tenga
+  la USB lee cerebro y claves: trátala como llave.
+- **LUKS opcional:** la ISO trae `cryptsetup` fijado por SHA-256
+  (`scripts/base-packages.txt`). Si preparas la partición `CHASEDATA`
+  como LUKS en otro Linux (formatearla borra su contenido: respaldo
+  primero y frase que no pierdas, porque sin frase no hay acceso),
+  ChaseOS pide la frase en la consola al arrancar, abre el volumen y
+  verifica el UUID interno con el mismo manifiesto. Nada se formatea
+  ni se cifra solo, y sin consola para la frase cae a RAM declarada.
+  Dentro del volumen crea un sistema de archivos (ext4 recomendado) y
+  deja que el primer arranque adopte y escriba el manifiesto.
+- **Cierre sucio:** marcadores y manifiesto se escriben atómicos con
+  sync de archivo y directorio; al arrancar se verifica la
+  persistencia, se declara si la sesión anterior no cerró limpio y se
+  conserva una copia de la última versión buena de `config/` +
+  `cerebro/` con huellas SHA-256 (`.ultima-buena/`), que nunca se pisa
+  con un estado sin verificar. Al salir Chase se hace sync y se marca
+  el cierre limpio. Aun así, apaga desde el menú cuando puedas.
+- **Sincronización al reconectar:** ChaseOS no inventa un servidor. Si
+  dejas un ejecutable propio en `config/chase-sync-hook` dentro de la
+  persistencia (el que sube lo encolado offline a tu destino), el
+  enganche `chase-sync-reconectar` lo corre al volver la red
+  (`/etc/network/if-up.d/chase-sync`), al arrancar con red y a mano,
+  con candado, límite de tiempo, registro en `config/chase-sync.log` y
+  sync al terminar. Sin hook declarado no corre nada solo; el hook
+  debe ser idempotente para que reintentar no duplique.
 
 ## Límites honestos
 

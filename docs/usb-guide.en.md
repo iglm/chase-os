@@ -59,6 +59,12 @@ documents. **Preparing it erases its contents.** Back up first.
      `CHASEDATA_UUID=<uuid>` (see it with `blkid`).
    - Simple: a `ChaseUSB/` folder on the boot partition, with
      `config/` and `cerebro/` subfolders if you want to prepare them.
+     The folder gets the same treatment as the partition: it is only
+     adopted on removable/USB media with a known UUID and a manifest
+     naming that UUID, and it is **never created on an internal disk**
+     or on the first writable medium that shows up. With several
+     removable media and none verified, ChaseOS falls back to a
+     declared RAM session instead of guessing.
 5. Boot the computer from USB (UEFI/BIOS boot menu). If the PC says
    "Secure Boot Violation", do not disable anything yet: this
    hand-assembled layer is unsigned, and for those machines there is
@@ -112,6 +118,38 @@ the SHA-256 published in the release.
 - **Power cuts:** if power dies while writing to the stick,
   persistence can be left half-written. Shut down from the menu when
   you can and keep the encrypted backup.
+
+## Optional LUKS encryption, dirty shutdown and sync
+
+- **First screen:** at boot, ChaseOS declares on screen whether
+  persistence is encrypted, unencrypted or in RAM. Unencrypted,
+  whoever holds the stick reads brain and keys: treat it as a key.
+- **Optional LUKS:** the ISO ships `cryptsetup` pinned by SHA-256
+  (`scripts/base-packages.txt`). If you prepare the `CHASEDATA`
+  partition as LUKS on another Linux (formatting it erases its
+  contents: back up first, and do not lose the passphrase, because
+  without it there is no access), ChaseOS asks for the passphrase on
+  the console at boot, opens the volume and verifies the inner UUID
+  with the same manifest. Nothing is formatted or encrypted by itself,
+  and without a console for the passphrase it falls back to declared
+  RAM. Inside the volume create a filesystem (ext4 recommended) and
+  let the first boot adopt it and write the manifest.
+- **Dirty shutdown:** markers and manifest are written atomically with
+  file and directory sync; at boot persistence is verified, an
+  unclean previous session is declared, and a last-known-good copy of
+  `config/` + `cerebro/` with SHA-256 hashes (`.ultima-buena/`) is
+  kept, never overwritten by an unverified state. When Chase exits,
+  sync runs and the clean shutdown is marked. Still, shut down from
+  the menu when you can.
+- **Sync on reconnect:** ChaseOS invents no server. If you leave your
+  own executable at `config/chase-sync-hook` inside persistence (the
+  one that uploads offline-queued work to your destination), the
+  `chase-sync-reconectar` hook runs it when the network returns
+  (`/etc/network/if-up.d/chase-sync`), at boot with network, and
+  manually, with a lock, a time limit, a log at
+  `config/chase-sync.log` and sync at the end. Without a declared hook
+  nothing runs by itself; the hook must be idempotent so retries do
+  not duplicate.
 
 ## Honest limits
 

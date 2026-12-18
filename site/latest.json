@@ -1,0 +1,36 @@
+{
+  "generado_desde": "manifiesto.env",
+  "generador": "scripts/generar-latest.sh",
+  "version": "0.43.0",
+  "chase_version": "0.43.0",
+  "chaseos_iso_version": "0.43.0",
+  "alpine_version": "3.25.1",
+  "estado": "vigente",
+  "manifiesto_fecha": "2026-12-17",
+  "manifiesto_caduca": "2026-12-24",
+  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.43.0",
+  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.43.0",
+  "iso": {
+    "desktop": {
+      "archivo": "chaseos-0.43.0-x86_64.iso",
+      "url": "https://github.com/iglm/chase-os/releases/download/v0.43.0/chaseos-0.43.0-x86_64.iso",
+      "sha256": "7b5000ab1af1bec7860548f8d61ee95c944ebd3bf3ec00c727a944989ecabe2d",
+      "bytes": 447741952,
+      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.43.0/chaseos-0.43.0-x86_64.iso.sha256"
+    },
+    "terminal": {
+      "archivo": "chaseos-0.43.0-terminal-x86_64.iso",
+      "url": "https://github.com/iglm/chase-os/releases/download/v0.43.0/chaseos-0.43.0-terminal-x86_64.iso",
+      "sha256": "0fed037fce6630f1e28583c0c494b5882b0906f335225baacfe512bb24165526",
+      "bytes": 402653184,
+      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.43.0/chaseos-0.43.0-terminal-x86_64.iso.sha256"
+    },
+    "secureboot_asset": false,
+    "secureboot_nota": "La variante -secureboot se construye en local con scripts/build-iso.sh --secure-boot; no viene como asset en esta release."
+  },
+  "apk": {
+    "version": "0.22.7",
+    "url": "https://github.com/iglm/chase/releases/download/v0.22.7/Chase.apk",
+    "nota": "APK fijado a la ultima version publicada; la release vigente de Chase no trae APK (keystore estable ausente), por eso nunca se enlaza releases/latest/download/Chase.apk."
+  }
+}
