@@ -6,8 +6,8 @@ Author: Lucas Mateo Tabares Franco · MIT License · 2026-12-16
 
 > **This is vision, not status:** what follows is Lucas's idea and
 > where the project is heading. Today's measured status —ISO with
-> Chase v0.45.0 preloaded (published ISO current and matching
-> manifiesto.env 2026-12-17) tested in QEMU, Secure Boot for live boot
+> Chase v0.46.0 preloaded (published ISO current and matching
+> manifiesto.env 2026-12-18) tested in QEMU, Secure Boot for live boot
 > only with no `-secureboot` asset in the release, real hardware
 > per model pending and the Rust kernel at
 > laboratory stage 3— is in [iso-booteable.en.md](iso-booteable.en.md)

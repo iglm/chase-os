@@ -6,8 +6,8 @@ Autor: Lucas Mateo Tabares Franco · Licencia MIT · 2026-12-16
 
 > **Esto es visión, no estado:** lo de abajo es la idea de Lucas y
 > hacia dónde va el proyecto. El estado medido hoy —ISO con Chase
-> v0.45.0 precargado (publicada vigente y coincidente con
-> manifiesto.env 2026-12-17) probada en QEMU, Secure Boot solo en arranque
+> v0.46.0 precargado (publicada vigente y coincidente con
+> manifiesto.env 2026-12-18) probada en QEMU, Secure Boot solo en arranque
 > live y sin asset `-secureboot` en la release,
 > hardware real por modelo pendiente y kernel Rust en etapa 3
 > de laboratorio— está en [iso-booteable.md](iso-booteable.md) y
