@@ -24,7 +24,12 @@ versión de Chase y viaja dentro de la ISO en
   Boot sin asset). La página lee ese archivo; nadie lo edita a mano.
   CI corre `scripts/generar-latest.sh --check` y los tests de
   coherencia: si página o docs nombran otra versión, CI falla el mismo
-  día. Tren de release: tag igual a la versión del manifiesto →
+  día. Tren de release: fijar la versión nueva solo con
+  `scripts/pin-chase.sh <versión>` (sube `CHASE_VERSION`, deja la ISO
+  publicada anterior declarada obsoleta y regenera `site/latest.json`
+  en el mismo paso; el commit del pin lleva `manifiesto.env` y
+  `site/latest.json` juntos, nunca uno solo ni `ISO_PUBLICADA` antes
+  de que la ISO exista) → tag igual a la versión del manifiesto →
   construir ISO → generar `latest.json` con los SHA reales y subirlo
   como asset → actualizar `manifiesto.env` y regenerar
   `site/latest.json` el mismo día. Si algo falla, no se actualiza

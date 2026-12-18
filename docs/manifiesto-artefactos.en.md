@@ -24,11 +24,16 @@ version, and it ships inside the ISO at
   no-Secure-Boot-asset note). The page reads that file; nobody edits it
   by hand. CI runs `scripts/generar-latest.sh --check` plus the
   coherence tests: if the page or docs name another version, CI fails
-  that same day. Release train: tag equal to the manifest version →
-  build ISOs → generate `latest.json` with the real hashes and upload
-  it as an asset → update `manifiesto.env` and regenerate
-  `site/latest.json` the same day. If anything fails, `latest.json`
-  is not updated and the page keeps showing the previous complete
+  that same day. Release train: pin the new version only with
+  `scripts/pin-chase.sh <version>` (it bumps `CHASE_VERSION`, leaves
+  the previously published ISO declared stale and regenerates
+  `site/latest.json` in the same step; the pin commit carries
+  `manifiesto.env` and `site/latest.json` together, never one alone
+  and never `ISO_PUBLICADA` before the ISO exists) → tag equal to the
+  manifest version → build ISOs → generate `latest.json` with the
+  real hashes and upload it as an asset → update `manifiesto.env` and
+  regenerate `site/latest.json` the same day. If anything fails,
+  `latest.json` is not updated and the page keeps showing the previous complete
   version; rollback means pointing it back by regenerating from the
   previous manifest.
 

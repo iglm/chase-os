@@ -303,6 +303,36 @@ printf 'CHASE_VERSION=9.9.9\nALPINE_VERSION=3.25.1\nISO_PUBLICADA_CHASE_VERSION=
 CHASEOS_MANIFIESTO="$TMP/manifiesto-latest.env" sh "$ROOT/scripts/generar-latest.sh" "$TMP/latest.json" >/dev/null
 grep -q '"estado": "obsoleto"' "$TMP/latest.json"
 grep -q '"version": "0.0.1"' "$TMP/latest.json"
+# Pin atomico (reparacion 2026-12-18): fijar Chase nuevo NO rompe CI
+# ni sube ISO_PUBLICADA antes de que la ISO exista. Antes el commit
+# "pin" editaba manifiesto.env sin regenerar latest.json y CI fallaba
+# con correo de error en cada release.
+sh -n "$ROOT/scripts/pin-chase.sh"
+cp "$TMP/manifiesto-latest.env" "$TMP/manifiesto-pin.env"
+sed -i 's/^CHASE_VERSION=.*/CHASE_VERSION=0.0.1/' "$TMP/manifiesto-pin.env"
+CHASEOS_MANIFIESTO="$TMP/manifiesto-pin.env" sh "$ROOT/scripts/generar-latest.sh" "$TMP/latest-pin.json" >/dev/null
+CHASEOS_MANIFIESTO="$TMP/manifiesto-pin.env" CHASEOS_LATEST_SALIDA="$TMP/latest-pin.json" \
+  sh "$ROOT/scripts/pin-chase.sh" 9.9.9 2026-12-19 >/dev/null
+grep -Fxq 'CHASE_VERSION=9.9.9' "$TMP/manifiesto-pin.env"
+grep -Fxq 'ISO_PUBLICADA_CHASE_VERSION=0.0.1' "$TMP/manifiesto-pin.env"
+grep -Fxq 'MANIFIESTO_FECHA=2026-12-19' "$TMP/manifiesto-pin.env"
+grep -Fxq 'MANIFIESTO_CADUCA=2026-12-26' "$TMP/manifiesto-pin.env"
+grep -q '"chase_version": "9.9.9"' "$TMP/latest-pin.json"
+grep -q '"version": "0.0.1"' "$TMP/latest-pin.json"
+grep -q '"estado": "obsoleto"' "$TMP/latest-pin.json"
+CHASEOS_MANIFIESTO="$TMP/manifiesto-pin.env" sh "$ROOT/scripts/generar-latest.sh" --check "$TMP/latest-pin.json" >/dev/null
+# Version invalida: falla y no toca manifiesto ni latest.
+cp "$TMP/manifiesto-pin.env" "$TMP/manifiesto-pin.antes"
+cp "$TMP/latest-pin.json" "$TMP/latest-pin.antes"
+if CHASEOS_MANIFIESTO="$TMP/manifiesto-pin.env" CHASEOS_LATEST_SALIDA="$TMP/latest-pin.json" \
+  sh "$ROOT/scripts/pin-chase.sh" no-es-version >/dev/null 2>&1; then
+  echo "pin-chase acepto una version invalida" >&2; exit 1
+fi
+cmp -s "$TMP/manifiesto-pin.env" "$TMP/manifiesto-pin.antes"
+cmp -s "$TMP/latest-pin.json" "$TMP/latest-pin.antes"
+grep -q 'pin-chase.sh' "$ROOT/docs/manifiesto-artefactos.md"
+grep -q 'pin-chase.sh' "$ROOT/docs/manifiesto-artefactos.en.md"
+echo "pin-chase atomico tests ok"
 # Tarjeta USB e issue etapa4 como docs ES/EN enlazados.
 grep -q 'F12' "$ROOT/docs/tarjeta-usb.md"
 grep -q 'F12' "$ROOT/docs/usb-card.en.md"
