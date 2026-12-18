@@ -42,14 +42,14 @@ APK_VERSION=$(get CHASE_APK_VERSION)
 
 # Todo lo que entra al JSON se valida forma: sin comillas ni escapes
 # que inyectar, la salida es determinista byte a byte.
-semver() { printf '%s' "$1" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; }
+semver() { printf '%s' "$1" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$'; }
 sha256ok() { printf '%s' "$1" | grep -Eq '^[0-9a-f]{64}$'; }
 entero() { printf '%s' "$1" | grep -Eq '^[0-9]+$'; }
 fechaok() { printf '%s' "$1" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; }
 semver "$CHASE_VERSION" || die "CHASE_VERSION invalida en manifiesto: '$CHASE_VERSION'"
 semver "$ISO_VERSION" || die "ISO_PUBLICADA_CHASE_VERSION invalida: '$ISO_VERSION'"
 semver "$APK_VERSION" || die "CHASE_APK_VERSION invalida: '$APK_VERSION'"
-printf '%s' "$ALPINE_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || die "ALPINE_VERSION invalida: '$ALPINE_VERSION'"
+printf '%s' "$ALPINE_VERSION" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' || die "ALPINE_VERSION invalida: '$ALPINE_VERSION'"
 fechaok "$FECHA" || die "MANIFIESTO_FECHA invalida: '$FECHA'"
 fechaok "$CADUCA" || die "MANIFIESTO_CADUCA invalida: '$CADUCA'"
 [ "$CADUCA" \> "$FECHA" ] || die "MANIFIESTO_CADUCA ($CADUCA) no es posterior a MANIFIESTO_FECHA ($FECHA)"

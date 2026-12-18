@@ -246,7 +246,7 @@ echo "semaforo p1 tests ok"
 # (CHANGELOG queda fuera: es historia y conserva versiones viejas.)
 for doc in README.md README.en.md docs/iso-booteable.md \
   docs/iso-booteable.en.md docs/vision.md docs/vision.en.md; do
-  versiones=$(grep -Eo 'chaseos-[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/$doc" | sort -u || true)
+  versiones=$(grep -Eo 'chaseos-[0-9]+\.[0-9]+(\.[0-9]+)?' "$ROOT/$doc" | sort -u || true)
   for v in $versiones; do
     if [ "$v" != "chaseos-$M_ISO" ]; then
       echo "doc desincronizado: $doc nombra $v, manifiesto publica chaseos-$M_ISO" >&2
@@ -261,7 +261,7 @@ if grep -qi 'no publica releases propias\|publishes no releases of its own' \
   echo "README niega la release propia de ISO que si existe" >&2; exit 1
 fi
 for doc in README.md README.en.md docs/vision.md docs/vision.en.md; do
-  versiones=$(grep -Eo "(Chase|ChaseOS) v[0-9]+\.[0-9]+\.[0-9]+" "$ROOT/$doc" | grep -Eo "v[0-9]+\.[0-9]+\.[0-9]+" | sort -u || true)
+  versiones=$(grep -Eo "(Chase|ChaseOS) v[0-9]+\.[0-9]+(\.[0-9]+)?" "$ROOT/$doc" | grep -Eo "v[0-9]+\.[0-9]+(\.[0-9]+)?" | sort -u || true)
   for v in $versiones; do
     if [ "$v" != "v$M_ISO" ]; then
       echo "doc desincronizado: $doc nombra Chase $v, manifiesto publica v$M_ISO" >&2
@@ -290,7 +290,7 @@ M_APK=$(manifiesto_valor CHASE_APK_VERSION)
 grep -q "releases/download/v$M_APK/Chase.apk" "$ROOT/site/index.html"
 grep -q "\"version\": \"$M_APK\"" "$ROOT/site/latest.json"
 for doc in site/index.html docs/tarjeta-usb.md docs/usb-card.en.md; do
-  versiones=$(grep -Eo 'chaseos-[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/$doc" | sort -u || true)
+  versiones=$(grep -Eo 'chaseos-[0-9]+\.[0-9]+(\.[0-9]+)?' "$ROOT/$doc" | sort -u || true)
   for v in $versiones; do
     [ "$v" = "chaseos-$M_ISO" ] || { echo "$doc nombra $v, manifiesto publica chaseos-$M_ISO" >&2; exit 1; }
   done
