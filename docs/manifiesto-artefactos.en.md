@@ -12,9 +12,9 @@ version, and it ships inside the ISO at
   re-verify the Chase version in its `internal/buildinfo` before
   building. `scripts/build-iso.sh --verificar-manifiesto` (read-only)
   declares it with `AVISO OBSOLETO` and exit 3.
-- **Chase pinned for the next ISO:** 0.46.0 exact, synced on
+- **Chase pinned for the next ISO:** 0.47.0 exact, synced on
   2026-12-18 with the Chase repo's `internal/buildinfo`.
-- **ISO published today:** carries Chase 0.46.0, the same pinned
+- **ISO published today:** carries Chase 0.47.0, the same pinned
   version; if they ever differ, the downloadable ISO is declared
   stale until rebuilt and republished, never renamed as new.
 
@@ -34,13 +34,13 @@ version, and it ships inside the ISO at
 
 | Artifact | Origin | Version | SHA-256 | License |
 |---|---|---|---|---|
-| Chase (preloaded binary) | github.com/iglm/chase releases | 0.46.0 exact | against the v0.46.0 release SHA256SUMS.txt before use | MIT |
+| Chase (preloaded binary) | github.com/iglm/chase releases | 0.47.0 exact | against the v0.47.0 release SHA256SUMS.txt before use | MIT |
 | Alpine Linux standard | dl-cdn.alpinelinux.org | 3.25.1 | pinned in scripts/build-iso.sh | GPL-2.0 and per-package licenses |
 | Signed shim | archive.ubuntu.com | Ubuntu 24.04 LTS | against official index | BSD-2-Clause |
 | Signed GRUB | archive.ubuntu.com | Ubuntu 24.04 LTS | against official index | GPL-3.0-or-later |
 | Signed Ubuntu kernel | archive.ubuntu.com | Ubuntu 24.04 LTS | against official index | GPL-2.0 |
 | Qwen2.5 0.5B/1.5B (on-request download) | HuggingFace | per Chase catalog | verified on download | Apache-2.0 |
-| ChaseOS desktop/terminal ISO (+Secure Boot) | scripts/build-iso.sh | published: chaseos-0.46.0-*.iso (desktop and terminal) | .sha256 beside each ISO | MIT (own scripts and rootfs) |
+| ChaseOS desktop/terminal ISO (+Secure Boot) | scripts/build-iso.sh | published: chaseos-0.47.0-*.iso (desktop and terminal) | .sha256 beside each ISO | MIT (own scripts and rootfs) |
 
 Honest Secure Boot: the signed chain covers live boot; disk install
 does not yet install the signed chain and the installer says so.

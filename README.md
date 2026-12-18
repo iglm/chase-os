@@ -55,15 +55,15 @@ dentro del arranque.
 
 > **Honestidad de releases:** este repo (`iglm/chase-os`) **sí publica
 > releases propias de ISO**: la vigente es
-> [ChaseOS v0.46.0](https://github.com/iglm/chase-os/releases/tag/v0.46.0)
+> [ChaseOS v0.47.0](https://github.com/iglm/chase-os/releases/tag/v0.47.0)
 > (escritorio liviano y solo terminal, cada una con su `.sha256`). La
 > capa `chaseusb.apkovl.tar.gz` sigue viajando dentro de cada release
 > de Chase. La variante `-secureboot` se construye en local con
-> `--secure-boot` y **no** viene como asset en la release v0.46.0.
+> `--secure-boot` y **no** viene como asset en la release v0.47.0.
 
 | Qué quieres | Dónde está | Cómo |
 |---|---|---|
-| **ISO booteable con Chase precargado** (escritorio liviano o solo terminal) | [Release ChaseOS v0.46.0](https://github.com/iglm/chase-os/releases/tag/v0.46.0) | Graba la ISO en una USB y arranca; detalle y límites en [docs/iso-booteable.md](docs/iso-booteable.md) |
+| **ISO booteable con Chase precargado** (escritorio liviano o solo terminal) | [Release ChaseOS v0.47.0](https://github.com/iglm/chase-os/releases/tag/v0.47.0) | Graba la ISO en una USB y arranca; detalle y límites en [docs/iso-booteable.md](docs/iso-booteable.md) |
 | **Capa USB mini sistema operativo** (`chaseusb.apkovl.tar.gz`) | [Release más reciente de Chase](https://github.com/iglm/chase/releases/latest) | Descárgala de esa release, verifica su SHA-256 publicado y sigue la [guía USB](docs/guia-usb.md) |
 | **USB portable** (corre dentro de Windows/Linux/macOS ya encendido) | Release de Chase + [guía USB portable](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | Doble clic al lanzador; config y cerebro quedan en la USB |
 | **Preparar la USB arrancable paso a paso** | [docs/guia-usb.md](docs/guia-usb.md) | Alpine standard x86_64 + overlay en la raíz + persistencia `CHASEDATA` |
@@ -173,10 +173,10 @@ del apkovl sin hardware. Preparar la USB y arrancar:
 | Red cableada es la ruta confiable | Wi-Fi depende del chip y no se promete en cualquier portátil |
 | La USB guarda claves en `config/chase.env` | Trátala como llave: respaldo cifrado y rotación si se pierde |
 | Falta prueba en hardware real por equipo | Hay que arrancar una USB concreta y confirmar red, consola y persistencia tras reiniciar; la capa se prueba sin hardware con [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
-| Release propia de ISO en este repo | La ISO v0.46.0 (escritorio y terminal, con `.sha256`) está en las [releases de ChaseOS](https://github.com/iglm/chase-os/releases); el overlay se descarga de las [releases de Chase](https://github.com/iglm/chase/releases/latest) |
+| Release propia de ISO en este repo | La ISO v0.47.0 (escritorio y terminal, con `.sha256`) está en las [releases de ChaseOS](https://github.com/iglm/chase-os/releases); el overlay se descarga de las [releases de Chase](https://github.com/iglm/chase/releases/latest) |
 | Kernel Rust en etapa 3 | Ya salió de boot services: asignador, pantalla GOP y teclado PS/2 propios, verificada en QEMU tecleando tras la salida; aún no corre al agente ni promete fechas |
-| ISO publicada con Chase v0.46.0 precargado ✅ vigente | Coincide con `manifiesto.env` (2026-12-18, caduca 2026-12-25): `CHASE_VERSION` e `ISO_PUBLICADA_CHASE_VERSION` van en 0.46.0; construida y publicada por CI, aún sin prueba en hardware real |
-| Secure Boot solo en arranque live y sin asset publicado | La variante `-secureboot` se construye en local con `--secure-boot` (probada en QEMU/OVMF) y no viene en la release v0.46.0; la instalación a disco aún no instala la cadena firmada |
+| ISO publicada con Chase v0.47.0 precargado ✅ vigente | Coincide con `manifiesto.env` (2026-12-18, caduca 2026-12-25): `CHASE_VERSION` e `ISO_PUBLICADA_CHASE_VERSION` van en 0.47.0; construida y publicada por CI, aún sin prueba en hardware real |
+| Secure Boot solo en arranque live y sin asset publicado | La variante `-secureboot` se construye en local con `--secure-boot` (probada en QEMU/OVMF) y no viene en la release v0.47.0; la instalación a disco aún no instala la cadena firmada |
 | Persistencia sin cifrar | `CHASEDATA` guarda claves en claro: quien tenga la USB puede leerlas; trátala como llave y respalda cifrado |
 | Escritura junto a Windows bloqueada | El instalador detecta y planea; escribir en arranque dual espera prueba en hardware real con respaldo |
 

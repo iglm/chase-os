@@ -12,9 +12,9 @@ versión de Chase y viaja dentro de la ISO en
   hay que re-verificar la versión de Chase en su `internal/buildinfo`
   antes de construir. `scripts/build-iso.sh --verificar-manifiesto`
   (solo lectura) lo declara con `AVISO OBSOLETO` y salida 3.
-- **Chase fijado para la próxima ISO:** 0.46.0 exacto, sincronizado
+- **Chase fijado para la próxima ISO:** 0.47.0 exacto, sincronizado
   el 2026-12-18 con `internal/buildinfo` del repo Chase.
-- **ISO publicada hoy:** trae Chase 0.46.0, la misma versión fijada;
+- **ISO publicada hoy:** trae Chase 0.47.0, la misma versión fijada;
   si algún día difieren, la descargable se declara obsoleta hasta
   reconstruirla y republicarla, sin renombrar una ISO vieja.
 
@@ -34,13 +34,13 @@ versión de Chase y viaja dentro de la ISO en
 
 | Artefacto | Origen | Versión | SHA-256 | Licencia |
 |---|---|---|---|---|
-| Chase (binario precargado) | github.com/iglm/chase releases | 0.46.0 exacto | contra SHA256SUMS.txt de la release v0.46.0 antes de usarlo | MIT |
+| Chase (binario precargado) | github.com/iglm/chase releases | 0.47.0 exacto | contra SHA256SUMS.txt de la release v0.47.0 antes de usarlo | MIT |
 | Alpine Linux standard | dl-cdn.alpinelinux.org | 3.25.1 | fijado en scripts/build-iso.sh | GPL-2.0 y licencias de cada paquete |
 | shim firmado | archive.ubuntu.com | Ubuntu 24.04 LTS | contra índice oficial | BSD-2-Clause |
 | GRUB firmado | archive.ubuntu.com | Ubuntu 24.04 LTS | contra índice oficial | GPL-3.0-or-later |
 | Kernel Ubuntu firmado | archive.ubuntu.com | Ubuntu 24.04 LTS | contra índice oficial | GPL-2.0 |
 | Qwen2.5 0.5B/1.5B (descarga a petición) | HuggingFace | según catálogo Chase | verificado al descargar | Apache-2.0 |
-| ISO ChaseOS escritorio/terminal (+Secure Boot) | scripts/build-iso.sh | publicada: chaseos-0.46.0-*.iso (escritorio y terminal) | .sha256 junto a cada ISO | MIT (scripts y rootfs propios) |
+| ISO ChaseOS escritorio/terminal (+Secure Boot) | scripts/build-iso.sh | publicada: chaseos-0.47.0-*.iso (escritorio y terminal) | .sha256 junto a cada ISO | MIT (scripts y rootfs propios) |
 
 Secure Boot honesto: la cadena firmada cubre el arranque en vivo;
 la instalación a disco todavía no instala la cadena firmada y el
