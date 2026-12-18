@@ -5,8 +5,8 @@
 Author: Lucas Mateo Tabares Franco · MIT License · 2026-12-16
 
 > ✅ **Published ISO current (2026-12-18):** the files below carry
-> Chase v0.49.0 and match `manifiesto.env` (expires 2026-12-25), in
-> the [ChaseOS v0.49.0 release](https://github.com/iglm/chase-os/releases/tag/v0.49.0).
+> Chase v0.50.0 and match `manifiesto.env` (expires 2026-12-25), in
+> the [ChaseOS v0.50.0 release](https://github.com/iglm/chase-os/releases/tag/v0.50.0).
 > Built and published by CI; real-hardware testing is still pending.
 > The `-secureboot` variant is built locally with `--secure-boot` and
 > is not an asset of this release.
@@ -21,14 +21,14 @@ single ready-to-write file, with no hand-assembled USB.
 
 | File | What it is |
 |---|---|
-| `chaseos-0.49.0-x86_64.iso` | **Lightweight desktop edition** (recommended, 448,790,528 bytes): boots live into a light graphical desktop with Chase visible; the boot menu also offers terminal-only |
-| `chaseos-0.49.0-terminal-x86_64.iso` | **Terminal-only edition** (405,798,912 bytes): same base without the desktop, for very old or low-RAM PCs |
+| `chaseos-0.50.0-x86_64.iso` | **Lightweight desktop edition** (recommended, 448,790,528 bytes): boots live into a light graphical desktop with Chase visible; the boot menu also offers terminal-only |
+| `chaseos-0.50.0-terminal-x86_64.iso` | **Terminal-only edition** (405,798,912 bytes): same base without the desktop, for very old or low-RAM PCs |
 | `*.iso.sha256` | SHA-256 fingerprint of each ISO to verify the download arrived intact |
 
 Both boot via UEFI and BIOS (64-bit Intel/AMD PCs), Alpine Linux
-3.25.1 diskless base + Chase v0.49.0. If your PC shows "Secure Boot
+3.25.1 diskless base + Chase v0.50.0. If your PC shows "Secure Boot
 Violation" with the regular ISO, build the `-secureboot` variant
-locally (section 6; it is not part of the v0.49.0 release): it carries
+locally (section 6; it is not part of the v0.50.0 release): it carries
 the standard signed Linux chain (Microsoft-signed shim, Canonical-
 signed GRUB and kernel) and boots with Secure Boot enabled, without
 disabling anything or registering keys by hand. The system you see is
@@ -44,9 +44,9 @@ whole stick**: back up anything on it first.
 Before writing, check the file is exactly the published one:
 
 - **Windows (PowerShell):**
-  `Get-FileHash .\chaseos-0.49.0-x86_64.iso -Algorithm SHA256`
-- **Linux:** `sha256sum -c chaseos-0.49.0-x86_64.iso.sha256`
-- **macOS:** `shasum -a 256 chaseos-0.49.0-x86_64.iso`
+  `Get-FileHash .\chaseos-0.50.0-x86_64.iso -Algorithm SHA256`
+- **Linux:** `sha256sum -c chaseos-0.50.0-x86_64.iso.sha256`
+- **macOS:** `shasum -a 256 chaseos-0.50.0-x86_64.iso`
 
 The result must match the `.sha256` published next to the ISO,
 character for character. If it does not match, do not write it:
@@ -60,7 +60,7 @@ download again.
    [balenaEtcher](https://etcher.balena.io).
 2. Pick the right USB stick — double-check the letter and size,
    because it gets fully erased.
-3. Select `chaseos-0.49.0-x86_64.iso`. If Rufus asks for a mode,
+3. Select `chaseos-0.50.0-x86_64.iso`. If Rufus asks for a mode,
    choose **DD mode** (disk image): that is the tested mode for this
    hybrid ISO. In balenaEtcher there is nothing to choose.
 4. Write it and wait for it to finish and verify.
@@ -70,7 +70,7 @@ download again.
 With `dd` (replace `/dev/sdX` with your stick, check it with `lsblk`):
 
 ```sh
-sudo dd if=chaseos-0.49.0-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=chaseos-0.50.0-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Or with [Ventoy](https://www.ventoy.net): install Ventoy on the stick
@@ -83,7 +83,7 @@ files on the same stick.
 Use balenaEtcher as on Windows, or from a terminal: `diskutil list` to
 identify the stick (for example `/dev/disk4`),
 `diskutil unmountDisk /dev/disk4`, then
-`sudo dd if=chaseos-0.49.0-x86_64.iso of=/dev/rdisk4 bs=4m`.
+`sudo dd if=chaseos-0.50.0-x86_64.iso of=/dev/rdisk4 bs=4m`.
 
 ## 3. Boot from USB and try it live
 
@@ -178,7 +178,7 @@ explains, and declares that limit instead of promising the untested.
 - **Secure Boot:** the regular ISO is unsigned (Alpine publishes no
   signed shim/GRUB/kernel) and a PC with Secure Boot enabled rejects
   it with "Secure Boot Violation". For those machines, build the
-  `-secureboot` variant locally (not an asset of the v0.49.0
+  `-secureboot` variant locally (not an asset of the v0.50.0
   release): Ubuntu 24.04 LTS signed chain
   (shim-signed 1.58+15.8-0ubuntu1 signed by Microsoft UEFI CA 2011,
   grub-efi-amd64-signed 1.202.5+2.12-1ubuntu7.3 and kernel
@@ -209,11 +209,11 @@ scripts/build-iso.sh                       # lightweight desktop edition
 scripts/build-iso.sh --edition terminal    # terminal-only edition
 scripts/build-iso.sh --secure-boot         # desktop with Secure Boot
 scripts/build-iso.sh --edition terminal --secure-boot
-scripts/build-iso.sh --test-qemu chaseos-0.49.0-x86_64.iso
-scripts/build-iso.sh --test-qemu-secureboot chaseos-0.49.0-secureboot-x86_64.iso
+scripts/build-iso.sh --test-qemu chaseos-0.50.0-x86_64.iso
+scripts/build-iso.sh --test-qemu-secureboot chaseos-0.50.0-secureboot-x86_64.iso
 ```
 
-The script reads Alpine 3.25.1 and Chase v0.49.0 from
+The script reads Alpine 3.25.1 and Chase v0.50.0 from
 `manifiesto.env` (single source with date and expiry), pins them by
 version and SHA-256, and rebuilds the apkovl from `rootfs/` (including
 `chase-install`) with the verified Chase binary from the release; the
