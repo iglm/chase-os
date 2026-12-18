@@ -37,8 +37,8 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 
 VERSION=${1:-}
 [ -n "$VERSION" ] || die "uso: scripts/pin-chase.sh <version> [fecha] [caduca]"
-printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
-  || die "version invalida: '$VERSION' (esperado X.Y.Z)"
+printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' \
+  || die "version invalida: '$VERSION' (esperado X.Y o X.Y.Z)"
 FECHA=${2:-$(date +%F)}
 printf '%s' "$FECHA" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' \
   || die "fecha invalida: '$FECHA' (esperado AAAA-MM-DD)"

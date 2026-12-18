@@ -77,8 +77,8 @@ M_CHASE=$(manifiesto_valor CHASE_VERSION)
 M_ISO=$(manifiesto_valor ISO_PUBLICADA_CHASE_VERSION)
 M_FECHA=$(manifiesto_valor MANIFIESTO_FECHA)
 M_CADUCA=$(manifiesto_valor MANIFIESTO_CADUCA)
-printf '%s\n' "$M_CHASE" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
-printf '%s\n' "$M_ISO" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+printf '%s\n' "$M_CHASE" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
+printf '%s\n' "$M_ISO" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
 printf '%s\n' "$M_FECHA" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 printf '%s\n' "$M_CADUCA" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 [ "$M_CADUCA" \> "$M_FECHA" ]
