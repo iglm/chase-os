@@ -54,15 +54,15 @@ operating-system logic inside the agent or agent logic inside boot.
 
 > **Release honesty:** this repo (`iglm/chase-os`) **does publish its
 > own ISO releases**: the current one is
-> [ChaseOS v0.06](https://github.com/iglm/chase-os/releases/tag/v0.06)
+> [ChaseOS v0.22](https://github.com/iglm/chase-os/releases/tag/v0.22)
 > (lightweight desktop and terminal-only, each with its `.sha256`).
 > The `chaseusb.apkovl.tar.gz` layer still ships inside every Chase
 > release. The `-secureboot` variant is built locally with
-> `--secure-boot` and is **not** an asset of the v0.04 release.
+> `--secure-boot` and is **not** an asset of the v0.22 release.
 
 | What you want | Where it lives | How |
 |---|---|---|
-| **Bootable ISO with Chase preloaded** (lightweight desktop or terminal-only) | [ChaseOS v0.06 release](https://github.com/iglm/chase-os/releases/tag/v0.06) | Write the ISO to a USB stick and boot; detail and limits in [docs/iso-booteable.en.md](docs/iso-booteable.en.md) |
+| **Bootable ISO with Chase preloaded** (lightweight desktop or terminal-only) | [ChaseOS v0.22 release](https://github.com/iglm/chase-os/releases/tag/v0.22) | Write the ISO to a USB stick and boot; detail and limits in [docs/iso-booteable.en.md](docs/iso-booteable.en.md) |
 | **USB mini-OS layer** (`chaseusb.apkovl.tar.gz`) | [Latest Chase release](https://github.com/iglm/chase/releases/latest) | Download it from that release, verify its published SHA-256 and follow the [USB guide](docs/usb-guide.en.md) |
 | **Portable USB** (runs inside an already-booted Windows/Linux/macOS) | Chase release + [portable USB guide](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | Double-click the launcher; config and brain stay on the USB stick |
 | **Prepare the bootable USB step by step** | [docs/usb-guide.en.md](docs/usb-guide.en.md) | Alpine standard x86_64 + overlay at the root + `CHASEDATA` persistence |
@@ -172,10 +172,10 @@ contents without hardware. USB preparation and boot:
 | Wired networking is the reliable path | Wi-Fi depends on the chip and is not promised on every laptop |
 | The USB stick holds keys in `config/chase.env` | Treat it as a key: encrypted backup and rotation if lost |
 | Real-hardware proof per machine still pending | Boot a concrete USB stick and confirm networking, console and persistence after reboot; the layer is tested without hardware by [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
-| Own ISO release in this repo | The v0.04 ISO (desktop and terminal, with `.sha256`) lives in the [ChaseOS releases](https://github.com/iglm/chase-os/releases); the overlay is downloaded from [Chase releases](https://github.com/iglm/chase/releases/latest) |
+| Own ISO release in this repo | The v0.22 ISO (desktop and terminal, with `.sha256`) lives in the [ChaseOS releases](https://github.com/iglm/chase-os/releases); the overlay is downloaded from [Chase releases](https://github.com/iglm/chase/releases/latest) |
 | Rust kernel at stage 3 | Already exited boot services: own allocator, GOP screen and PS/2 keyboard, verified in QEMU typing after the exit; does not run the agent yet and promises no dates |
-| Published ISO with Chase v0.06 preloaded ✅ current | It matches `manifiesto.env` (2026-12-18, expires 2026-12-25): `CHASE_VERSION` and `ISO_PUBLICADA_CHASE_VERSION` are both 0.04; built and published by CI, not yet tested on real hardware |
-| Secure Boot for live boot only, no published asset | The `-secureboot` variant is built locally with `--secure-boot` (tested in QEMU/OVMF) and is not part of the v0.04 release; disk installation does not install the signed chain yet |
+| Published ISO with Chase v0.22 preloaded ✅ current | It matches `manifiesto.env` (2026-12-19, expires 2026-12-26): `CHASE_VERSION` and `ISO_PUBLICADA_CHASE_VERSION` are both 0.22; built and published by CI, not yet tested on real hardware |
+| Secure Boot for live boot only, no published asset | The `-secureboot` variant is built locally with `--secure-boot` (tested in QEMU/OVMF) and is not part of the v0.22 release; disk installation does not install the signed chain yet |
 | Unencrypted persistence | `CHASEDATA` stores keys in plain text: whoever holds the stick can read them; treat it as a key and back up encrypted |
 | Dual-boot writing locked | The installer detects and plans; writing alongside Windows awaits real-hardware testing with a backup |
 
