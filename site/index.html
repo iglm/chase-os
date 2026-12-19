@@ -171,7 +171,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <div class="grid">
 <div class="card"><h3>🪟 Windows · PowerShell</h3><p><code>irm https://raw.githubusercontent.com/iglm/chase/main/scripts/install.ps1 | iex</code></p><p>Luego <code>chase setup</code> una vez y después solo <code>chase</code>.</p></div>
 <div class="card"><h3>🐧 Linux · 🍎 macOS · 📱 Termux</h3><p><code>curl -fsSL https://raw.githubusercontent.com/iglm/chase/main/scripts/install.sh | sh</code></p><p>OpenRouter listo en el setup: solo pegas tu clave, o eliges modelo local y no pagas API.</p></div>
-<div class="card"><h3>🤖 Android</h3><p><a data-latest-apk href="https://github.com/iglm/chase/releases/download/v0.22.7/Chase.apk">⬇️ Descargar Chase.apk (v0.22.7)</a></p><p><strong>Estado honesto:</strong> la versión actual de Chase no trae APK nuevo porque falta un keystore Android estable para firmarlo; el último APK publicado es el de la v0.22.7, ya viejo frente a la versión actual. En Android, la vía al día hoy es el binario de Termux de la tabla de abajo.</p></div>
+<div class="card"><h3>🤖 Android</h3><p><a data-latest-apk href="https://github.com/iglm/chase/releases/download/v0.22/Chase.apk">⬇️ Descargar Chase.apk (v0.22)</a></p><p><strong>Estado honesto:</strong> el APK de la v0.22 está publicado y firmado con la clave estable de Chase; si venías de una APK vieja, desinstálala primero porque la firma cambió. En Android también sigue el binario de Termux de la tabla de abajo.</p></div>
 </div>
 <p class="note"><strong>¿Ya tienes Chase?</strong> No descargues nada: escribe <code>/update</code> dentro del chat. Sube solo a la última versión, con checksum verificado e informe de mejoras.</p>
 
@@ -179,7 +179,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <table>
 <tr><th>Tu equipo</th><th>Descargar</th><th>Qué haces</th></tr>
 <tr><td>🪟 Windows 10/11</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-windows-amd64.zip">chase-windows-amd64.zip</a></td><td>Descomprime y ejecuta <code>chase.exe setup</code></td></tr>
-<tr><td>🤖 Android</td><td><a data-latest-apk href="https://github.com/iglm/chase/releases/download/v0.22.7/Chase.apk">Chase.apk (v0.22.7, último APK publicado)</a></td><td>La versión actual no trae APK nuevo (falta keystore Android estable); este APK es de una versión vieja. Al día en Android: el binario de Termux de esta tabla</td></tr>
+<tr><td>🤖 Android</td><td><a data-latest-apk href="https://github.com/iglm/chase/releases/download/v0.22/Chase.apk">Chase.apk (v0.22, firmado con la clave estable)</a></td><td>APK de la versión vigente, firmado con la clave estable; si venías de una APK vieja, desinstálala primero. Al día en Android también: el binario de Termux de esta tabla</td></tr>
 <tr><td>🐧 Linux PC/servidor</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-linux-amd64.tar.gz">chase-linux-amd64.tar.gz</a> · <a href="https://github.com/iglm/chase/releases/latest/download/chase-linux-amd64.deb">.deb</a></td><td>Descomprime o instala el .deb y <code>chase setup</code></td></tr>
 <tr><td>🍎 macOS Apple Silicon</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-macos-arm64.tar.gz">chase-macos-arm64.tar.gz</a></td><td>Descomprime y <code>./chase setup</code></td></tr>
 <tr><td>🍎 macOS Intel</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-macos-amd64.tar.gz">chase-macos-amd64.tar.gz</a></td><td>Descomprime y <code>./chase setup</code></td></tr>
