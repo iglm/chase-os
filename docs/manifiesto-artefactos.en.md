@@ -45,7 +45,7 @@ version, and it ships inside the ISO at
 | Signed GRUB | archive.ubuntu.com | Ubuntu 24.04 LTS | against official index | GPL-3.0-or-later |
 | Signed Ubuntu kernel | archive.ubuntu.com | Ubuntu 24.04 LTS | against official index | GPL-2.0 |
 | Qwen2.5 0.5B/1.5B (on-request download) | HuggingFace | per Chase catalog | verified on download | Apache-2.0 |
-| ChaseOS desktop/terminal ISO (+Secure Boot) | scripts/build-iso.sh | published: chaseos-0.05-*.iso (desktop and terminal) | .sha256 beside each ISO | MIT (own scripts and rootfs) |
+| ChaseOS desktop/terminal ISO (+Secure Boot) | scripts/build-iso.sh | published: chaseos-0.06-*.iso (desktop and terminal) | .sha256 beside each ISO | MIT (own scripts and rootfs) |
 
 Honest Secure Boot: the signed chain covers live boot; disk install
 does not yet install the signed chain and the installer says so.
