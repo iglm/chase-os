@@ -45,7 +45,7 @@ versión de Chase y viaja dentro de la ISO en
 | GRUB firmado | archive.ubuntu.com | Ubuntu 24.04 LTS | contra índice oficial | GPL-3.0-or-later |
 | Kernel Ubuntu firmado | archive.ubuntu.com | Ubuntu 24.04 LTS | contra índice oficial | GPL-2.0 |
 | Qwen2.5 0.5B/1.5B (descarga a petición) | HuggingFace | según catálogo Chase | verificado al descargar | Apache-2.0 |
-| ISO ChaseOS escritorio/terminal (+Secure Boot) | scripts/build-iso.sh | publicada: chaseos-0.04-*.iso (escritorio y terminal) | .sha256 junto a cada ISO | MIT (scripts y rootfs propios) |
+| ISO ChaseOS escritorio/terminal (+Secure Boot) | scripts/build-iso.sh | publicada: chaseos-0.05-*.iso (escritorio y terminal) | .sha256 junto a cada ISO | MIT (scripts y rootfs propios) |
 
 Secure Boot honesto: la cadena firmada cubre el arranque en vivo;
 la instalación a disco todavía no instala la cadena firmada y el
