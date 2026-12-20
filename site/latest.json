@@ -1,36 +1,36 @@
 {
   "generado_desde": "manifiesto.env",
   "generador": "scripts/generar-latest.sh",
-  "version": "0.22",
+  "version": "0.28",
   "chase_version": "0.28",
-  "chaseos_iso_version": "0.22",
+  "chaseos_iso_version": "0.28",
   "alpine_version": "3.25.1",
-  "estado": "obsoleto",
+  "estado": "vigente",
   "manifiesto_fecha": "2026-12-20",
   "manifiesto_caduca": "2026-12-27",
   "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.28",
-  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.22",
+  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.28",
   "iso": {
     "desktop": {
-      "archivo": "chaseos-0.22-x86_64.iso",
-      "url": "https://github.com/iglm/chase-os/releases/download/v0.22/chaseos-0.22-x86_64.iso",
-      "sha256": "dbf154e46998cb860923a1772120eb4b0d0fad80fbea5776e6d89e7f72d7abb5",
-      "bytes": 448790528,
-      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.22/chaseos-0.22-x86_64.iso.sha256"
+      "archivo": "chaseos-0.28-x86_64.iso",
+      "url": "https://github.com/iglm/chase-os/releases/download/v0.28/chaseos-0.28-x86_64.iso",
+      "sha256": "e9fd8e22ba4d5a807577bb134185208444b664b853e826d58a4f6ff245f9fccc",
+      "bytes": 449839104,
+      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.28/chaseos-0.28-x86_64.iso.sha256"
     },
     "terminal": {
-      "archivo": "chaseos-0.22-terminal-x86_64.iso",
-      "url": "https://github.com/iglm/chase-os/releases/download/v0.22/chaseos-0.22-terminal-x86_64.iso",
-      "sha256": "aa360e55083d38712b9011dc4df61030ac304982b9cc298be0e492cfd47b6fdb",
+      "archivo": "chaseos-0.28-terminal-x86_64.iso",
+      "url": "https://github.com/iglm/chase-os/releases/download/v0.28/chaseos-0.28-terminal-x86_64.iso",
+      "sha256": "de3300e959ba82b12a860d7cd4e1273e0ac3e10f583bc211c0b4074c8011d342",
       "bytes": 406847488,
-      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.22/chaseos-0.22-terminal-x86_64.iso.sha256"
+      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.28/chaseos-0.28-terminal-x86_64.iso.sha256"
     },
     "secureboot_asset": false,
     "secureboot_nota": "La variante -secureboot se construye en local con scripts/build-iso.sh --secure-boot; no viene como asset en esta release."
   },
   "apk": {
-    "version": "0.22",
-    "url": "https://github.com/iglm/chase/releases/download/v0.22/Chase.apk",
+    "version": "0.28",
+    "url": "https://github.com/iglm/chase/releases/download/v0.28/Chase.apk",
     "nota": "APK fijado a la ultima version publicada; la release vigente de Chase no trae APK (keystore estable ausente), por eso nunca se enlaza releases/latest/download/Chase.apk."
   }
 }
