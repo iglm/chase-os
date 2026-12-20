@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.29 — 2026-12-20
+
+- ISO ChaseOS 0.29 publicada (desktop y terminal, con `.sha256` y
+  `latest.json`) con Chase 0.29 precargado (ciencia de datos local
+  que reclama tambien sin modelo); `manifiesto.env`,
+  `site/latest.json`, pagina y docs sincronizados a 0.29 el mismo
+  dia. Sin prueba en hardware real.
+
 ## 0.28 — 2026-12-20
 
 - ISO ChaseOS 0.28 publicada (desktop y terminal, con `.sha256` y

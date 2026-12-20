@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.29 — 2026-12-20
+
+- ChaseOS 0.29 ISO published (desktop and terminal, with `.sha256`
+  and `latest.json`) with Chase 0.29 preloaded (local data science
+  that also claims with no model); `manifiesto.env`,
+  `site/latest.json`, page and docs synced to 0.29 the same day.
+  Not tested on real hardware.
+
 ## 0.28 — 2026-12-20
 
 - ChaseOS 0.28 ISO published (desktop and terminal, with `.sha256`

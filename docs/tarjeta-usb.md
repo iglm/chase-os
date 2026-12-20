@@ -3,7 +3,7 @@
 [Español](tarjeta-usb.md) · [English](usb-card.en.md)
 
 > Versión honesta al 2026-12-18: la ISO publicada vigente es
-> **ChaseOS v0.28** con Chase v0.28 precargado (escritorio liviano
+> **ChaseOS v0.29** con Chase v0.29 precargado (escritorio liviano
 > recomendado y solo terminal, cada una con su `.sha256`, en las
 > releases de `iglm/chase-os`). La variante `-secureboot` no viene como
 > archivo en esa release: se construye en local. La prueba en hardware
@@ -12,9 +12,9 @@
 ## Para quien prepara la USB
 
 1. **Una sola edición recomendada:** escritorio liviano
-   (`chaseos-0.28-x86_64.iso`). No le des a elegir entre varias ISO a
+   (`chaseos-0.29-x86_64.iso`). No le des a elegir entre varias ISO a
    quien no sabe qué es Secure Boot; solo terminal
-   (`chaseos-0.28-terminal-x86_64.iso`) es para PCs muy viejos o con
+   (`chaseos-0.29-terminal-x86_64.iso`) es para PCs muy viejos o con
    poca RAM.
 2. **Grabar borra la USB, no el disco, si eliges bien:** desconecta las
    demás USB, confirma tamaño y nombre en voz alta y verifica el
