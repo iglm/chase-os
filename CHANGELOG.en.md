@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39 — 2026-12-21
+
+- ChaseOS 0.39 ISO published (desktop and terminal, with `.sha256` and `latest.json`) with Chase 0.39 preloaded; manifest, `site/latest.json`, page and docs synced to 0.39 the same day.
+
 ## 0.38 — 2026-12-21
 
 - ChaseOS 0.38 ISO published (desktop and terminal, with `.sha256` and `latest.json`) with Chase 0.38 preloaded; manifest, `site/latest.json`, page and docs synced to 0.38 the same day.
