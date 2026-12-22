@@ -1,0 +1,58 @@
+# Paquetes adicionales Alpine v3.25 x86_64 solo para el ESCRITORIO ChaseOS.
+# repo archivo.apk sha256  (cierre completo resuelto contra los indices
+# oficiales v3.25 main+community el 2026-12-22, descontando lo ya presente en
+# base-packages.txt, desktop-packages.txt y base-extra-packages.txt, y
+# verificado descargando cada .apk: tamano = campo S y sha256 real).
+# Grupos: drivers Xorg de VM (qxl, vmware; los xf86-video-intel/amdgpu/
+# nouveau/ati quedan fuera porque arrastran mesa+llvm, unos 83 MB, y el
+# driver modesetting ya viene en xorg-server), firmware grafico (i915,
+# amdgpu, radeon, xe), aplicaciones (mupdf, pcmanfm, feh, mousepad),
+# audio ALSA (alsa-utils; mpv fuera por su cierre de 133 MB), fuente Noto
+# y bluetooth (bluez). Sin repetidos contra las demas listas.
+main alsa-lib-1.2.16.1-r0.apk ab350a0544927eefb087ae7f13a08a5ae4ea5cd00e086de19bb5dc1a4fb33f1b
+main alsa-ucm-conf-1.2.16.1-r1.apk 6f78fe149a263f112b882917a3c64059018b27401be441e3f094d3c7a4936c30
+main alsa-utils-1.2.16-r0.apk c9d78b47d69cbdde67770e18f04576aa65d8345eee5b7f0e64a8238cdb1705d4
+main bluez-5.88-r0.apk ae30dbe7b5f2877705a0c6a4a376eb20204fa4b861f52bd4d60081d756c7d35e
+main bluez-openrc-5.88-r0.apk 02977111c517b1f7577a6466b2458b2a43f00c531f38cde279da213343e10597
+community desktop-file-utils-0.28-r0.apk 9143785868f407a4123addf8f7ed515c784a46460a9a8744d1bdb41fc39d9564
+main dialog-1.3.20260721-r0.apk 3e2e196eccf61402e0dbb97cc462ecb949c330ec896594afbf533984e9a39d13
+community enchant2-libs-2.8.15-r0.apk 6ca8d0e046539d15ff45ef5fb274c4563bbcd85dbcfaf231395950df2c267514
+community feh-3.13.1-r1.apk cb2fc837eb77cfbed3b64d82dd4c8977153d184897a106c465b22cd4816b7774
+main fftw-single-libs-3.3.11-r0.apk 5e73c36fbc4e2e6fba4288101f0ba898712aa4455a89015bf73463b6f664242a
+community font-noto-2026.12.01-r0.apk 54d098bbfcb51246e9a29e90ee62f89a97e0403c5f8d5d76311c7b2fe5f7a093
+community font-noto-common-2026.12.01-r0.apk d7adfb2896a528707e2b0d4dab40f8db7f4d54db79f9f8ae0cbfd7286f28b395
+community font-noto-math-2026.12.01-r0.apk eaa520e75591523b4b8ea25bb83093a3a13db54deadfa0d99d122e6da4c5065a
+community font-noto-symbols-2026.12.01-r0.apk c9579c8cf7db79c1fa5ca4028959779e18edb66c498906970a180f4c10b7103e
+community gspell-1.14.6-r0.apk b3f9ee2607349ceecfb567724b802102191cae2cdf3cc6fc36ad4e5e1f740f06
+community gtksourceview4-4.8.4-r4.apk c707e77a90730898527454a15e75c0604d5434694eca1a87fea83436921958a6
+community gumbo-parser-0.14.1-r1.apk 9afcc67871ab14f32c2d798e4b2c0033b536cd836fab5d3fa6bcb5467ed2550b
+main icu-data-en-78.3-r0.apk db3cbff862a15f1d4c8f6beb63d59cded3fe2c3c17e8533caaff8a94dd6c9ca8
+main icu-libs-78.3-r0.apk dc44561d30ae4a3b67c4b474f41479917a635b065729efe519a3027fafdd4fb0
+main iso-codes-4.20.1-r0.apk b88b248de763b0ae96841f3e0ad1540f6927999b57c5781056decfec05577e85
+main jbig2dec-0.20-r0.apk e8ec77689821cd462c6ea6d92f7068707611b5e909055066bab3433db48264b9
+community libexif-0.6.26-r0.apk 07f1c8060a7ee91ac14be795871857ece93e1affea6847519e624f3331a66c13
+community libfm-1.4.0-r1.apk 9f34ba034e080d07d29c985028c78166f5d2a65140b1019bca26d2d09c3e2d96
+community libfm-extra-1.3.2-r1.apk bd5f441cb790b93d29e31118f0923e45dc994bb753eefb4cddb713543cc0dfe9
+main libformw-6.6_p20261114-r0.apk ff91c2cbc2e699631e7cfba52e6330fbbb5d9b8a000fc072653e58aaf1f7340b
+community libgtop-2.41.3-r1.apk 43efe2de302ce6c52353d0e3db7a99b1bae38e5dab7d76bf1078892f49bcb422
+main libmenuw-6.6_p20261114-r0.apk 0aa5a7375daa500f00d8bf27c2cd33c13cba6183a7e2dedecd3c70ae480a24df
+main libpanelw-6.6_p20261114-r0.apk da2afccec5890bf43a38973209ce60bc029d9aabdf06c91b651e7eb87652c7b0
+community libxfce4ui-4.20.1-r1.apk 282a262b54c08ad75425931297026e9a71e899cef075b89f10b38a59f946b2d4
+community libxfce4util-4.20.1-r0.apk 57eb2cc1aea182bd8fc922796c91aea2d89da16f0afd869e1fdd746a24adb0ba
+main linux-firmware-amdgpu-20261124-r0.apk 0e0909abed03bd992cd4eb87328296036d2500b84ddad927f4071ea2912989ae
+main linux-firmware-i915-20261124-r0.apk a1201bdcef620526cd8b34201a728f1d46b26e6db180e2c25dab1b5a7d357191
+main linux-firmware-lontium-20261124-r0.apk 86627244ce821e0c9950c1a34550efc457b105edce4fdf34a25490aa3a3cbc01
+main linux-firmware-radeon-20261124-r0.apk 04f1fd7c435e5103237abc603f3c4106b269e8eebdf0281492abb7d0fcd57317
+main linux-firmware-ti-20261124-r0.apk 4d4e2a670529dbcce585104f3d6f50ec3634d6af3ec1fe2efc1668399d842f82
+main linux-firmware-xe-20261124-r0.apk dd5daa95e9235b894202afecc11c994a1a1469b4ea0278bf912c3fde488f481c
+community menu-cache-1.1.0-r1.apk 541aead09ece694317498643fdfefb847c5deb8c8b77f0ca492f3fd91a8409e8
+community mousepad-0.7.0-r0.apk cf598db06632b66b4961389881c09ca7703272dde16615d9ed471cd5a1d8077e
+community mujs-libs-1.3.9-r0.apk e2f5c5b0f866c493c1779d15bbe04252df55a3b726673dd529c510ddfb3019ca
+community mupdf-1.28.5-r1.apk 6cd52280595ac73936e3c4ac7751aee56be824b4c1d21bb421d204ea8f07dcd9
+community mupdf-libs-1.28.5-r1.apk a24f7cf29c066e11c270315cae3c9c749c9a705c123afb4a010e39bdd0dd550c
+community mupdf-x11-1.28.5-r1.apk 8539598b516bb7533553032e09cc86b6f94e7b4bcff193f86f256ab99ce81d86
+main openjpeg-2.5.4-r2.apk 4e2874e7fa578ab9ad58038c1894df2a6e0df540adad81a92f085c526e70074d
+community pcmanfm-1.4.0-r0.apk a2fb204294c98bb91baf89f9cf72625b4774314b35f50dfa2fa34cfc5c58866c
+community xf86-video-qxl-0.1.6-r3.apk d812e3af59430a5bb789ff6040ab23c25ef476baa8c1be3bac2ee637a154ca89
+community xf86-video-vmware-13.4.0-r4.apk 3fe5772a98df089488cef02ba502fd8c9ef368d311fb8fd016afbf2abebc19e1
+community xfconf-4.20.0-r2.apk ebe243316734c47bb739c390954b465a6b1ffc8422e55ef56d8f24fbc1bdb66e

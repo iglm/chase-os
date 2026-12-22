@@ -21,6 +21,10 @@ jobs:
           if [ "${{ inputs.tag }}" != "v$pin" ]; then
             echo "ERROR: tag ${{ inputs.tag }} != v$pin de manifiesto.env" >&2; exit 1
           fi
+      - name: Go (chaseos-diag se compila dentro de la ISO)
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
       - name: Herramientas ISO
         run: sudo apt-get update && sudo apt-get install -y xorriso isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools squashfs-tools
       - name: Construir ISO desktop y terminal
@@ -41,9 +45,16 @@ jobs:
           CHASEOS_ISO_TERMINAL_SHA256=$(awk '{print $1}' "$term.sha256") \
           CHASEOS_ISO_TERMINAL_BYTES=$(stat -c %s "$term") \
             sh scripts/generar-latest.sh out/latest.json
+      - name: Humo QEMU de la ISO construida (antes de publicar)
+        run: |
+          sudo apt-get install -y qemu-system-x86 ovmf
+          desk=$(ls out/chaseos-*-x86_64.iso | grep -v terminal)
+          term=$(ls out/chaseos-*-terminal-x86_64.iso)
+          sh scripts/build-iso.sh --test-qemu "$desk"
+          sh scripts/build-iso.sh --test-qemu "$term"
       - name: Publicar en release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --title "ChaseOS ${{ inputs.tag }}" --notes "ChaseOS Alpine Live: ISO desktop y terminal x86_64 con SHA-256 adjuntos. No probado en hardware real todavia."
+          gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --title "ChaseOS ${{ inputs.tag }}" --notes "ChaseOS Alpine Live: ISO desktop y terminal x86_64 con SHA-256 adjuntos, wifi y firmware de portatiles, diagnostico chaseos-diag en Go y Rustyard CLI verificada. No probado en hardware real todavia: la primera prueba es la compuerta. Arranca en vivo desde USB sin tocar el disco; instalar junto a Windows sigue bloqueado hasta esa prueba."
           gh release upload "${{ inputs.tag }}" out/*.iso out/*.iso.sha256 out/latest.json --clobber

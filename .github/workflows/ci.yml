@@ -9,7 +9,8 @@ jobs:
         run: |
           sh -n scripts/build-overlay.sh scripts/generar-latest.sh scripts/pin-chase.sh tests/test-usb-os.sh
           sh -n scripts/build-kernel-rust.sh scripts/test-kernel-rust-qemu.sh
-          sh -n rootfs/usr/local/bin/chase-usb-init rootfs/usr/local/bin/chase-usb-console rootfs/usr/local/bin/chase-install rootfs/usr/local/bin/chase-sync-reconectar rootfs/etc/local.d/chase-usb.start rootfs/etc/network/if-up.d/chase-sync
+          sh -n rootfs/usr/local/bin/chase-usb-init rootfs/usr/local/bin/chase-usb-console rootfs/usr/local/bin/chase-install rootfs/usr/local/bin/chase-sync-reconectar rootfs/usr/local/bin/chase-wifi rootfs/usr/local/bin/chase-bienvenida rootfs/usr/local/bin/chase-asistente rootfs/usr/local/bin/chase-semaforo rootfs/etc/local.d/chase-usb.start rootfs/etc/init.d/chaseos-campo rootfs/etc/network/if-up.d/chase-sync
+          sh -n scripts/build-iso.sh
       - name: Coherencia latest.json / manifiesto / pagina / docs
         # latest.json se genera desde manifiesto.env; si difiere del
         # guardado, o pagina/docs nombran otra version (tests), CI
@@ -17,6 +18,22 @@ jobs:
         run: sh scripts/generar-latest.sh --check
       - name: USB OS simulation tests
         run: sh tests/test-usb-os.sh
+      - name: Go (chaseos-diag)
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: chaseos-diag vet + test -race
+        working-directory: tools/chaseos-diag
+        run: |
+          go vet ./...
+          go test -race ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /tmp/chaseos-diag .
+      - name: chaseos-toon vet + test -race
+        working-directory: tools/chaseos-toon
+        run: |
+          go vet ./...
+          go test -race ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /tmp/chaseos-toon .
   kernel-rust:
     runs-on: ubuntu-latest
     steps:

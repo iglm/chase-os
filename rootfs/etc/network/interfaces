@@ -1,5 +1,4 @@
+# ChaseOS: un solo dueno DHCP, dhcpcd (cable y wifi). La red cableada
+# entra sola; el wifi se asocia con chase-wifi y dhcpcd pide direccion.
 auto lo
 iface lo inet loopback
-
-auto eth0
-iface eth0 inet dhcp

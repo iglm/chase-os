@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- ChaseOS live: menu del escritorio (clic derecho).
+     Pocos botones utiles: Chase, wifi, diagnostico y apagado limpio;
+     lo demas vive en la terminal y en palabras normales con Chase.
      Autor: Lucas Mateo Tabares Franco - MIT -->
 <openbox_menu xmlns="http://openbox.org/3.4/menu">
   <menu id="root-menu" label="ChaseOS">
@@ -13,6 +15,32 @@
         <command>netsurf http://127.0.0.1:8765/</command>
       </action>
     </item>
+    <item label="Conectar wifi">
+      <action name="Execute">
+        <command>xterm -title "Conectar wifi" -e /usr/local/bin/chase-wifi</command>
+      </action>
+    </item>
+    <item label="Diagnostico del equipo">
+      <action name="Execute">
+        <command>xterm -title "Diagnostico ChaseOS" -geometry 100x40 -e sh -c "/usr/local/bin/chaseos-diag; echo; echo Enter para cerrar; read x"</command>
+      </action>
+    </item>
+    <item label="Que probar hoy (bienvenida)">
+      <action name="Execute">
+        <command>xterm -title "ChaseOS bienvenida" -geometry 100x40 -e sh -c "/usr/local/bin/chase-bienvenida; echo; echo Enter para cerrar; read x"</command>
+      </action>
+    </item>
+    <item label="Archivos">
+      <action name="Execute">
+        <command>pcmanfm</command>
+      </action>
+    </item>
+    <item label="Rustyard (apps Rust, buscar)">
+      <action name="Execute">
+        <command>xterm -title Rustyard -e sh -c "rustyard --help; echo; echo Prueba: rustyard search grep; exec sh"</command>
+      </action>
+    </item>
+    <separator/>
     <item label="Instalar ChaseOS">
       <action name="Execute">
         <command>xterm -title "Instalar ChaseOS" -e /usr/local/bin/chase-install</command>
@@ -26,6 +54,16 @@
     <separator/>
     <item label="Salir del escritorio (a la consola Chase)">
       <action name="Exit"/>
+    </item>
+    <item label="Reiniciar">
+      <action name="Execute">
+        <command>reboot</command>
+      </action>
+    </item>
+    <item label="Apagar">
+      <action name="Execute">
+        <command>poweroff</command>
+      </action>
     </item>
   </menu>
 </openbox_menu>

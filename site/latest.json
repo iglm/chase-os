@@ -2,13 +2,13 @@
   "generado_desde": "manifiesto.env",
   "generador": "scripts/generar-latest.sh",
   "version": "0.39",
-  "chase_version": "0.39",
+  "chase_version": "0.49",
   "chaseos_iso_version": "0.39",
   "alpine_version": "3.25.1",
-  "estado": "vigente",
-  "manifiesto_fecha": "2026-12-21",
-  "manifiesto_caduca": "2026-12-28",
-  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.39",
+  "estado": "obsoleto",
+  "manifiesto_fecha": "2026-12-22",
+  "manifiesto_caduca": "2026-12-29",
+  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.49",
   "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.39",
   "iso": {
     "desktop": {
@@ -29,8 +29,8 @@
     "secureboot_nota": "La variante -secureboot se construye en local con scripts/build-iso.sh --secure-boot; no viene como asset en esta release."
   },
   "apk": {
-    "version": "0.39",
-    "url": "https://github.com/iglm/chase/releases/download/v0.39/Chase.apk",
-    "nota": "APK fijado a la ultima version publicada; la release vigente de Chase no trae APK (keystore estable ausente), por eso nunca se enlaza releases/latest/download/Chase.apk."
+    "version": "0.49",
+    "url": "https://github.com/iglm/chase/releases/download/v0.49/Chase.apk",
+    "nota": "APK fijado a la version publicada de Chase en manifiesto.env; nunca se enlaza releases/latest/download/Chase.apk sin version."
   }
 }

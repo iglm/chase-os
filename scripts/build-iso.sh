@@ -52,7 +52,9 @@
 # contra SHA256SUMS.txt de la misma release), CHASE_BIN_LOCAL (binario
 # local ya verificado por ti, exige CHASE_BIN_SHA256), CHASEOS_ROOTFS,
 # WORK_DIR, KEEP_WORK=1.
-# Requisitos: xorriso, curl o wget, tar, gzip, sha256sum.
+# Requisitos: xorriso, curl o wget, tar, gzip, sha256sum y Go
+# (compila tools/chaseos-diag, diagnostico propio en Go con
+# goroutines; sin Go se declara y no se construye a medias).
 set -eu
 
 # Manifiesto de versiones (../manifiesto.env): fuente unica con fecha
@@ -68,6 +70,8 @@ MANIFIESTO_ALPINE=$(manifiesto_get ALPINE_VERSION)
 ISO_PUBLICADA=$(manifiesto_get ISO_PUBLICADA_CHASE_VERSION)
 MANIFIESTO_FECHA=$(manifiesto_get MANIFIESTO_FECHA)
 MANIFIESTO_CADUCA=$(manifiesto_get MANIFIESTO_CADUCA)
+RUSTYARD_VERSION=$(manifiesto_get RUSTYARD_VERSION)
+RUSTYARD_CLI_SHA256=$(manifiesto_get RUSTYARD_CLI_SHA256)
 # Chase fijado EXACTO para esta ISO: el del manifiesto, sincronizado
 # con internal/buildinfo de Chase. La ISO
 # precarga solo el tarball oficial de esa release verificado contra
@@ -254,6 +258,16 @@ ROOTFS=$(find_dir "${CHASEOS_ROOTFS:-}" "$SCRIPT_DIR/../rootfs" "$SCRIPT_DIR/roo
 [ -n "$ROOTFS" ] && [ -f "$ROOTFS/usr/local/bin/chase-install" ] \
   || die "no encontre rootfs/ de chase-os con chase-install; define CHASEOS_ROOTFS"
 ROOTFS=$(CDPATH= cd -- "$ROOTFS" && pwd)
+# Diagnostico propio en Go (tools/chaseos-diag): se compila aqui,
+# estatico, y viaja en ambas ediciones. Sin Go no hay ISO a medias.
+DIAG_SRC=$(find_dir "${CHASEOS_DIAG_SRC:-}" "$SCRIPT_DIR/../tools/chaseos-diag" ./tools/chaseos-diag)
+if [ -n "${CHASEOS_DIAG_BIN:-}" ]; then
+  [ -f "$CHASEOS_DIAG_BIN" ] || die "no existe CHASEOS_DIAG_BIN: $CHASEOS_DIAG_BIN"
+elif [ -n "$DIAG_SRC" ] && [ -f "$DIAG_SRC/go.mod" ]; then
+  need_cmd go
+else
+  die "no encontre tools/chaseos-diag; define CHASEOS_DIAG_SRC o CHASEOS_DIAG_BIN"
+fi
 
 WORK_DIR=${WORK_DIR:-$(mktemp -d)}
 mkdir -p "$WORK_DIR/dl" "$WORK_DIR/tree" "$WORK_DIR/overlay" "$WORK_DIR/apkovl-src" "$WORK_DIR/pkgs"
@@ -309,11 +323,16 @@ add_service() { # runlevel servicio
   ln -sf "/etc/init.d/$2" "$WORK_DIR/overlay/etc/runlevels/$1/$2"
 }
 for s in devfs dmesg hwdrivers modloop; do add_service sysinit "$s"; done
-for s in modules sysctl hostname bootmisc syslog; do add_service boot "$s"; done
+for s in modules sysctl hostname bootmisc syslog chaseos-campo; do add_service boot "$s"; done
 for s in mount-ro killprocs savecache; do add_service shutdown "$s"; done
+# Red real en portatiles: dhcpcd pide direccion en cable y wifi
+# (el wifi se asocia con chase-wifi; dhcpcd solo no inventa redes).
+add_service default dhcpcd
+add_service default local
 if [ "$EDITION" = desktop ]; then
   for s in udev udev-trigger udev-settle; do add_service sysinit "$s"; done
   add_service default dbus
+  add_service default bluetooth
 else
   add_service sysinit mdev
 fi
@@ -369,6 +388,73 @@ instalar_paquetes() { # lista etiqueta
 # opcional (la frase la pide la consola al arrancar; nada se formatea
 # ni se cifra solo).
 instalar_paquetes "${BASE_PACKAGES:-$SCRIPT_DIR/base-packages.txt}" "Base LUKS opcional"
+# Paquetes extra de campo (wifi/firmware, rescate, red, editor,
+# alternativas Rust): fijados igual, repo archivo sha256.
+if [ -f "$SCRIPT_DIR/base-extra-packages.txt" ]; then
+  instalar_paquetes "$SCRIPT_DIR/base-extra-packages.txt" "Base de campo"
+fi
+# Poda de firmware que no es wifi de portatil (unos 62 MB): routers,
+# sensores y embebidos fuera; iwlwifi completo se queda porque el
+# kernel pide un rango de API por dispositivo.
+for poda in \
+  lib/firmware/mediatek/mt7996 \
+  lib/firmware/intel/vsc lib/firmware/intel/ish \
+  lib/firmware/intel/vpu lib/firmware/intel/avs \
+  lib/firmware/intel/qat \
+  lib/firmware/ath11k/IPQ8074 lib/firmware/ath11k/IPQ6018 \
+  lib/firmware/ath11k/IPQ5018 lib/firmware/ath11k/QCN9074 \
+  lib/firmware/ath10k/WCN3990 \
+  lib/firmware/cypress \
+  lib/firmware/dell lib/firmware/hp lib/firmware/lenovo; do
+  rm -rf "$WORK_DIR/overlay/$poda"
+done
+rm -rf "$WORK_DIR/overlay"/lib/firmware/intel/ipu* 2>/dev/null || true
+
+# chaseos-diag: herramienta propia en Go, goroutines con contexto
+# y cota, binario estatico sin dependencias. Se compila de la
+# fuente del repo; nunca se descarga un binario sin hash.
+if [ -n "${CHASEOS_DIAG_BIN:-}" ]; then
+  install -m 0755 "$CHASEOS_DIAG_BIN" "$WORK_DIR/overlay/usr/local/bin/chaseos-diag"
+else
+  log "Compilando chaseos-diag (Go, estatico)"
+  (cd "$DIAG_SRC" && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -trimpath -ldflags='-s -w' -o "$WORK_DIR/chaseos-diag" .) \
+    || die "no pude compilar chaseos-diag; revisa Go y tools/chaseos-diag"
+  install -m 0755 "$WORK_DIR/chaseos-diag" "$WORK_DIR/overlay/usr/local/bin/chaseos-diag"
+fi
+
+# chaseos-toon: codificador TOON en Go (ahorro de tokens al pasar
+# tablas al modelo), compilado de tools/chaseos-toon igual que diag.
+TOON_SRC=$(find_dir "${CHASEOS_TOON_SRC:-}" "$SCRIPT_DIR/../tools/chaseos-toon" ./tools/chaseos-toon)
+if [ -n "$TOON_SRC" ] && [ -f "$TOON_SRC/go.mod" ]; then
+  log "Compilando chaseos-toon (Go, estatico)"
+  (cd "$TOON_SRC" && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -trimpath -ldflags='-s -w' -o "$WORK_DIR/chaseos-toon" .) \
+    || die "no pude compilar chaseos-toon; revisa Go y tools/chaseos-toon"
+  install -m 0755 "$WORK_DIR/chaseos-toon" "$WORK_DIR/overlay/usr/local/bin/chaseos-toon"
+else
+  die "no encontre tools/chaseos-toon; define CHASEOS_TOON_SRC"
+fi
+
+# Rustyard CLI estatica (tienda/gestor de apps Rust, MIT): fijada
+# por version y SHA-256 en manifiesto.env, verificada antes de
+# entrar. Nada se instala solo al arrancar: buscar es libre,
+# instalar pide confirmacion del dueno (rustyard install <app>).
+if [ -n "$RUSTYARD_VERSION" ] && [ -n "$RUSTYARD_CLI_SHA256" ]; then
+  RY_TARBALL="rustyard-cli-v${RUSTYARD_VERSION}-x86_64-unknown-linux-static.tar.gz"
+  [ -f "$WORK_DIR/dl/$RY_TARBALL" ] || download \
+    "https://github.com/rustyardorg/rustyard/releases/download/v${RUSTYARD_VERSION}/$RY_TARBALL" \
+    "$WORK_DIR/dl/$RY_TARBALL"
+  verify_sha256 "$WORK_DIR/dl/$RY_TARBALL" "$RUSTYARD_CLI_SHA256"
+  log "SHA-256 OK: Rustyard CLI v$RUSTYARD_VERSION (estatica, Alpine incluida)"
+  mkdir -p "$WORK_DIR/rustyard-bin"
+  tar -xzf "$WORK_DIR/dl/$RY_TARBALL" -C "$WORK_DIR/rustyard-bin"
+  ry_bin=$(find "$WORK_DIR/rustyard-bin" -type f -name rustyard | head -n 1)
+  [ -n "$ry_bin" ] || die "el tarball verificado de Rustyard no trae el binario rustyard"
+  install -m 0755 "$ry_bin" "$WORK_DIR/overlay/usr/local/bin/rustyard"
+else
+  log "AVISO: manifiesto sin RUSTYARD_VERSION/SHA256; la ISO va sin Rustyard, declarado"
+fi
 
 if [ "$EDITION" = desktop ]; then
   ROOTFS_DESKTOP=$(find_dir "${CHASEOS_ROOTFS_DESKTOP:-}" \
@@ -376,6 +462,9 @@ if [ "$EDITION" = desktop ]; then
   [ -n "$ROOTFS_DESKTOP" ] && [ -d "$ROOTFS_DESKTOP" ] \
     || die "no encontre rootfs-desktop/; define CHASEOS_ROOTFS_DESKTOP"
   instalar_paquetes "${DESKTOP_PACKAGES:-$SCRIPT_DIR/desktop-packages.txt}" "Escritorio liviano"
+  if [ -f "$SCRIPT_DIR/desktop-extra-packages.txt" ]; then
+    instalar_paquetes "$SCRIPT_DIR/desktop-extra-packages.txt" "Escritorio de campo"
+  fi
   cp -a "$ROOTFS_DESKTOP/." "$WORK_DIR/overlay/"
   # Xorg sin GL (mesa/llvm excluidos a proposito): modesetting con
   # aceleracion desactivada; fbdev/vesa quedan como respaldo.
@@ -483,9 +572,18 @@ instalar (junto a Windows o todo el disco) ejecuta: chase-install
 Persistencia en particion CHASEDATA o carpeta ChaseUSB/; sin ella la
 sesion es temporal en RAM.
 
-Licencias: ChaseOS MIT. Alpine y sus paquetes conservan sus licencias
-(kernel Linux y BusyBox GPL-2.0, musl MIT, Xorg/Openbox y demas por
-paquete); codigo fuente en https://alpinelinux.org. Distribuir esta
+Herramientas de campo: chase-wifi (wifi, clave solo en RAM),
+chaseos-diag (diagnostico en espanol, exportable a la USB),
+chase-bienvenida (que probar y en que orden) y rustyard (buscar
+apps Rust; instalar solo con tu confirmacion, nunca solo).
+Licencias: ChaseOS, chaseos-diag y chaseos-toon MIT; Rustyard MIT;
+TOON (formato) MIT. Paquetes Alpine por paquete: kernel Linux y
+BusyBox GPL-2.0, musl MIT, wpa_supplicant BSD, mupdf
+AGPL-3.0-or-later, eza EUPL-1.2, helix MPL-2.0, ripgrep MIT OR
+Unlicense, fd MIT OR Apache-2.0, firmware de wifi/graficos con
+terminos de redistribucion de cada fabricante segun Alpine.
+Codigo fuente correspondiente: https://alpinelinux.org (paquetes
+y fuentes) y https://github.com/iglm/chase-os. Distribuir esta
 ISO exige cumplir esas licencias (avisos y oferta de fuente).
 EOF
 

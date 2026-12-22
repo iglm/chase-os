@@ -99,7 +99,7 @@ emitir() {
   "apk": {
     "version": "$APK_VERSION",
     "url": "https://github.com/iglm/chase/releases/download/v$APK_VERSION/Chase.apk",
-    "nota": "APK fijado a la ultima version publicada; la release vigente de Chase no trae APK (keystore estable ausente), por eso nunca se enlaza releases/latest/download/Chase.apk."
+    "nota": "APK fijado a la version publicada de Chase en manifiesto.env; nunca se enlaza releases/latest/download/Chase.apk sin version."
   }
 }
 EOF

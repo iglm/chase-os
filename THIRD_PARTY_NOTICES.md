@@ -34,3 +34,41 @@ Corresponding source: https://archive.ubuntu.com/ubuntu/ (source
 packages shim, grub2-signed/grub2-unsigned, linux-hwe-7.0) and
 https://kernel.org. The live userspace remains Alpine Linux diskless
 plus Chase (MIT); only the EFI loader, kernel and modules change.
+
+Preloaded in the ChaseOS ISO (2026-12-22 improvement):
+- Rustyard CLI static binary — MIT, rustyardorg/rustyard (fork
+  iglm/rustyard). Pinned by version and SHA-256 in manifiesto.env,
+  downloaded from the upstream release at build time and verified
+  before extraction. Searching is free; installing apps with it
+  happens only on the owner's confirmation, each app under its
+  own license.
+- Alpine field packages (wifi/network/graphics firmware and
+  drivers, wpa_supplicant, iw, dhcpcd, diagnostics, editors,
+  viewers, fonts, Rust alternatives such as ripgrep/eza/helix
+  when included): each keeps its own license, listed in
+  scripts/base-extra-packages.txt and
+  scripts/desktop-extra-packages.txt with SHA-256 pins.
+  Main licenses, named: Linux kernel and BusyBox GPL-2.0, musl
+  MIT, wpa_supplicant BSD-3-Clause, dhcpcd BSD-2-Clause, iw
+  ISC, pciutils/usbutils GPL-2.0-or-later, smartmontools
+  GPL-2.0-or-later, e2fsprogs GPL-2.0, dosfstools GPL-3.0,
+  exfatprogs GPL-2.0, ntfs-3g GPL-2.0, parted GPL-3.0-or-later,
+  gptfdisk GPL-2.0, iproute2 GPL-2.0, iputils BSD, curl
+  curl (MIT-like), openssh-client BSD, bind-tools MPL-2.0,
+  nano GPL-3.0-or-later, less GPL-3.0-or-later OR BSD-2-Clause,
+  tmux ISC, htop GPL-2.0-or-later, file BSD-2-Clause, jq MIT,
+  zip/unzip Info-ZIP, kbd GPL-2.0-or-later, musl-locales MIT,
+  ripgrep MIT OR Unlicense, eza EUPL-1.2, fd MIT OR Apache-2.0,
+  helix MPL-2.0, dust Apache-2.0, sd MIT, mupdf
+  AGPL-3.0-or-later, pcmanfm GPL-2.0-or-later, feh MIT,
+  mousepad GPL-2.0-or-later, alsa-utils GPL-2.0-or-later,
+  font-noto OFL-1.1, bluez GPL-2.0-or-later. Wi-Fi/graphics
+  firmware blobs are `custom`: redistributable under each
+  vendor's terms as packaged by Alpine, not open source.
+  Corresponding source for GPL/AGPL components:
+  https://alpinelinux.org (source packages for every pinned
+  .apk) and each upstream project; distributing this ISO
+  requires honoring those licenses.
+- chaseos-diag and chaseos-toon: own code, MIT. TOON format
+  (Token-Oriented Object Notation, toon-format/toon) is MIT;
+  the implementation here is original Go, standard library only.

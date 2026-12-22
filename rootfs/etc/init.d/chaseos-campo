@@ -1,0 +1,36 @@
+#!/sbin/openrc-run
+# ChaseOS campo: usuarios de sistema y base de red ANTES de default
+# (dhcpcd/bluetooth/dbus arrancan en default; local.d correria tarde).
+# Autor: Lucas Mateo Tabares Franco - MIT
+description="ChaseOS: usuarios de campo, wifi base y teclado es"
+
+depend() {
+	need localmount
+	before dhcpcd bluetooth dbus
+}
+
+start() {
+	ebegin "ChaseOS campo"
+	add_sysuser() {
+		grep -q "^$1:" /etc/group 2>/dev/null || echo "$1:x:$2:" >> /etc/group
+		grep -q "^$1:" /etc/passwd 2>/dev/null || \
+			echo "$1:x:$2:$2:$1:/var/empty:/sbin/nologin" >> /etc/passwd
+	}
+	add_sysuser dhcpcd 101
+	add_sysuser wpa_supplicant 102
+	add_sysuser messagebus 103
+	mkdir -p /var/empty /etc/wpa_supplicant /run/chaseos
+	chmod 700 /run/chaseos 2>/dev/null
+	if [ ! -f /etc/wpa_supplicant/wpa_supplicant.conf ]; then
+		printf 'ctrl_interface=/run/wpa_supplicant\nctrl_interface_group=0\nupdate_config=0\n' \
+			> /etc/wpa_supplicant/wpa_supplicant.conf
+		chmod 600 /etc/wpa_supplicant/wpa_supplicant.conf
+	fi
+	if [ -x /sbin/ip ] && [ -L /bin/ip ]; then rm -f /bin/ip; fi
+	ip link set lo up 2>/dev/null || ifconfig lo up 2>/dev/null || true
+	if command -v rfkill >/dev/null 2>&1; then rfkill unblock wifi 2>/dev/null || true; fi
+	if command -v loadkeys >/dev/null 2>&1; then
+		loadkeys es 2>/dev/null || loadkeys latam 2>/dev/null || true
+	fi
+	eend 0
+}

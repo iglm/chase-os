@@ -1,0 +1,159 @@
+# Paquetes adicionales Alpine v3.25 x86_64 para la BASE ChaseOS (ambas ediciones).
+# repo archivo.apk sha256  (cierre completo de dependencias resuelto contra los
+# indices oficiales v3.25 main+community el 2026-12-22 y verificado descargando
+# cada .apk de dl-cdn.alpinelinux.org: tamano = campo S del indice y sha256 real
+# del archivo descargado; ver INFORME-paquetes.md en esta misma carpeta).
+# Grupos: wifi/red (wpa_supplicant, iw, wireless-regdb, dhcpcd, ethtool),
+# firmware wifi/bluetooth/ethernet (intel, mediatek, ath10k, ath11k, brcm,
+# realtek y afines), diagnostico/rescate (pciutils, usbutils, lsblk y demas
+# util-linux, smartmontools, e2fsprogs, dosfstools, exfatprogs, ntfs-3g,
+# parted, gptfdisk), red (iproute2, iputils, curl, ca-certificates, ssh,
+# bind-tools), terminal (nano, less, tmux, htop, file, jq, zip/unzip),
+# espanol/teclado (kbd, kbd-bkeymaps, font-terminus, musl-locales) y Rust
+# de campo (ripgrep, eza, fd, helix, dust, sd).
+# Supuesto: musl, busybox y busybox-binsh ya son la base Alpine y no se repiten.
+# 25 paquetes coinciden con desktop-packages.txt (misma version, salvo
+# eudev-libs r1 contra r0): son necesarios en la edicion terminal, que no lleva
+# escritorio; extraerlos dos veces en la edicion desktop es inocuo.
+# OJO firmware: 244 MB en .apk; el informe cuantifica una poda en el build de
+# unos 62 MB sin perder Wi-Fi de portatil (mt7996, IPQ, WCN3990, cypress e
+# Intel no-wifi/bluetooth).
+main bind-libs-9.20.30-r1.apk f722901ec12627465904684d5fd0d33e3015eb575b745e9c659825f6ebdcbf2a
+main bind-tools-9.20.30-r1.apk 38d6d5d1a5dce985a44c557a9dc7ae6849b3b613e8ad5db949da4d821c17d5ed
+main blkid-2.42.4-r3.apk 0adf6efc69b207da87160664428a4f203648d418145957231e70be423c1ae27f
+main brotli-libs-1.2.1-r0.apk c67ba30081a2718359e979d9985e5c2cc361eab02ec050d8a24e74ead74e44e4
+main c-ares-1.34.9-r0.apk 704193543b3545becd01384efb4f0fea7daf6ee4a636d4120f27e4f904bd9a51
+main ca-certificates-20261020-r0.apk 5702c1776910ecdb12917c0d5f77427714ee52e7cea10a1c9471ba334958ad03
+main ca-certificates-bundle-20261020-r0.apk 71e9b0df65600594dd5d68b623990ac5fee3612d586baefbe77bdd71e9f91248
+main curl-8.24.0-r0.apk dc66b6240d4878c049f0fd0a3badca726d7da20ada1d7d775dec253675c4a345
+main dbus-libs-1.16.6-r0.apk 41fa189a17d46879003cdebc02ac881c9c86ad95a89f2ab25d587783eb677304
+main dhcpcd-10.5.2-r1.apk 28d2e8d7391ecbce6799a5daeaf02aa1b59bde9be463e1fd4cca88b87d49196c
+main dhcpcd-openrc-10.5.2-r1.apk e0bfe18c2de1dafe1110f225c69d56ea28b3b8e560e6dc6235e8a32959cd9659
+main dmesg-2.42.4-r3.apk 87c684bc59fc9aaf810032375494d2f38eeed1145786d0b40f2be266f3890502
+main dosfstools-4.2-r2.apk 3df1b58ba05d7b903eca27b2320f7fe279ad57e0089bc090301f297ecb5ae6bf
+community dust-1.2.7-r0.apk 41684400e957f51fab092f7a161d4fff895320f835aeab65a7b600e459fdb10c
+main e2fsprogs-1.47.4-r0.apk 36aee186fa374692a3450e36da5aad3c89730a26bed9c12721514ba76c07b8d9
+main e2fsprogs-libs-1.47.4-r0.apk fcb06a8568fda76828ce397e9b521cb30161adb9d9aebb93fd32784caaf810d5
+main ethtool-7.2-r0.apk 8ece4392b9b5e76156a2adf671a3123ea0079d29f197628aa91273dd65c523f2
+main eudev-libs-3.2.15-r1.apk 0c00c71e64aaa40e23729a650313c534ba1e429def925016489302b1d49af055
+community exfatprogs-1.4.5-r0.apk c2de40ebbcb303fe9d93e11a2e567a21212e906905670c7d6f674460757ce071
+community eza-0.23.5-r0.apk 8cfb346771c3f5cc6c78ac45374b76dc22af68a4ba9f61051b8aeef2c19440ce
+community fd-10.5.1-r0.apk 6cc7e694aac74295a08de6813055a13000a327fee86d8e464fe80186f8dbca72
+main file-5.48-r0.apk e6a970a657e0f766b0004e78a77a1b24ebb2ab04834570f88646edff96c4c807
+main findmnt-2.42.4-r3.apk a36a6d1fd23e82ccdc255bf77fe557b7846d7185d28a07d926539e2fe9a236db
+main font-terminus-4.49.1-r4.apk 122e76ac1f099998b1e29736db0f7e03cd2eb4c2e341681f24fcdca0d63ebdc6
+main fstrm-0.6.1-r4.apk 1b83743da39857ef0c8ff4c6ebd4e1be578cc460050fa0a4250b879f988a6ccf
+main gptfdisk-1.0.10-r1.apk 547c88756ef7024bd3666fdbb76bd35b40623e286ab27dadbdea4f48796028c2
+community helix-25.07.1-r3.apk 4ac0c2e226bec3125ff26ed4af445e688dd10c1b5aaccdbf77c4c5d70bcceb53
+main htop-3.5.3-r0.apk ce24ac198c72e15fe5ff5f6a6d04fae27ec0d3e928b85defb997b1066894cb89
+main hwdata-pci-0.413-r0.apk 700b12e557cd85cf27d1862c6029913feca550be448fcb31215f32c84ccc14d0
+main hwdata-usb-0.413-r0.apk 86342e5fd5c558f286643d3690f88ab3c5e40633653efc8549d0bd22b0f163f6
+main iproute2-7.3.0-r0.apk b96fd4b30ec6f2e6c31bf6c17e1b1740e28e57fd28f3810892ff6e93d04693c9
+main iproute2-minimal-7.3.0-r0.apk d6d3f4dfd84c1ca646454561d2bf45a08bb51203c5073cee780d931ab1fb7d0f
+main iproute2-ss-7.3.0-r0.apk a5d58e0638aff6816b378ee6bc97a9cf9cefa30c667a73c8c160226816917e2c
+main iproute2-tc-7.3.0-r0.apk 5fae78423c18a29f455d93ce4fdf7f5f4c1a47657bb5ec2db541c9c1181bec73
+main iputils-20250605-r2.apk 3bb7076d0a48602ba419999d229529142e8dc8fde883ac45ec9877a445659e16
+main iputils-arping-20250605-r2.apk b3a8591918aa44321c67b7bbf5b6fd00c0cd117426e8fa0bfa1a020e10cac120
+main iputils-clockdiff-20250605-r2.apk 03f4eebdeea62ca61a85b4bced3584b3e587aa380fffa0c8f38b02c7dc63ec30
+main iputils-ping-20250605-r2.apk 1afbea82315af43c5bb06e4a0b8d06f30b67199bde693a59cecd3d628b028f9a
+main iputils-tracepath-20250605-r2.apk 2ee59134c788dba54af71b8687011169234d8efd58caca4e68aa2e883a3be8d2
+main iw-6.17-r0.apk 53ce0c9a6585e9fafb1df59ba4bf933d8b8f6e7663d9b2e87172f295cf9d3d0a
+main jemalloc-5.3.0-r6.apk 1f981c63f5b5568d27064ca14fe78e90eafb476cff73713c795f8ca06281a994
+main jq-1.8.2-r0.apk 0b71bf2a038f7dbba917cd6d67d4e979b8ed03f59587c3eb0664298a5317cb64
+main kbd-2.10.0-r0.apk 822feefe29248df4fd68c31a1f35c38792e3ef702eaf67eb47f433bf55bec419
+main kbd-bkeymaps-2.10.0-r0.apk b6e7fe575cc8728fbcde95ce3f3ecf38201da31b3e0da4c34c41580d3cc1197e
+main kbd-misc-2.10.0-r0.apk d0a799da58617ad6b5fdbeaeff5794611e0d5a4b0aef558cbf9ee20a350f9685
+main keyutils-libs-1.6.3-r4.apk 2903e61638a85c603ede1a9941b3b4b9a8f378e8fcc6209a0ec6459e72eeab6c
+main krb5-conf-1.0-r2.apk 26fb32bfc93e7bb335a8048b1b42fadd16eccff985434140c2fc505111ff2975
+main krb5-libs-1.22.5-r0.apk 983c76541fd9f466a2c37685e3b0c6214c5646284cfbfcb66a02e149ea87875b
+main less-710-r0.apk 208c3636630f201ebad4e3c9aa16fa6f11bbd316dc8ad07c88a35226616759dd
+main libcap2-2.78-r1.apk 8631839ce731173f4071578c685abfe175d71045a2aa48b359905b5f08e63192
+main libcom_err-1.47.4-r0.apk cabba48c794d9cf74f74b6d2455c3337ccda190aa328e3ddc51f3c920b72a1cf
+main libcurl-8.24.0-r0.apk 9d5fac45f2cf4828a57a82f92abd01af839316e1060d1e1ed3178648100f4281
+main libedit-20260512.3.1-r0.apk cd33045f0cfe152db2a32ca01e3ebba5416110586b5da48feb743b58558cc417
+main libelf-0.195-r0.apk 3a4d6cc35d04d7bc671c0d95aff95d128849a2928fd437eff0d149a1ecaafe66
+main libevent-2.1.13-r0.apk f7318c096784be4f8ceffee8e223fa74119a5261143dc591c95bd4eaed8d4d0c
+main libfdisk-2.42.4-r3.apk 7255533d062bc91cf24dab24557a46d976e1a9a1cf084ee44c2da2461e94dd3c
+main libgcc-15.2.0-r9.apk fa47fc50c5b1e8d99a4419203b64042d8c022e2d51d53c3770e3931a0ee68c16
+community libgit2-1.9.7-r1.apk 9f92b14b7c0bba137ea5c11400537fd5ccef0cd9899faf24b621567153d7a9ef
+main libidn2-2.3.8-r0.apk a94195a91e5b8fabdd36d15512c105ac57e4ed4e5f17fe9df9a640ab9912d119
+main libintl-1.0-r0.apk 815a91dcb0ddedd4825485da4d155fb9f3b627ad7ce4cc22b1e7c70d0d769e8c
+main libmagic-5.48-r0.apk 314efce49ce84bb2252acae71d558321a323a241ed1c60977aade312fde0e475
+main libmnl-1.0.5-r2.apk 75437d7d5a421b754655691bc63825fbe963d65e872cc83793d136737b516988
+main libmount-2.42.4-r3.apk a00a33f48275be8fc56011524c9ea0451be7de8d146d908a1d94dd7068ca2d23
+main libncursesw-6.6_p20261114-r0.apk 8b587a65d09ecbd5d83ad02bec88eaacf7c7420539bf4a8597b42c541216dceb
+main libnl3-3.12.0-r0.apk 542557a58cd907f1a8d7ce86db0310d9c57735d69d718d721a24773e7e201522
+main libpsl-0.21.5-r3.apk de8ff95a0a92d8820ec6fc35c8d4f70ed5e3bbedb6d7d2454d77f79d5bb778e3
+main libsmartcols-2.42.4-r3.apk e5a7c506437741b3040c0bd136b0f8d72fcdc329f70cf982ca20aef9a9f4c5c5
+main libssh2-1.11.1-r4.apk 32a42b4982ba21fef531ed9cc53d5cd1c06078435f7fa118f1ad1f63345c12e1
+main libssl3-3.5.10-r0.apk 6a470f7a398d115425f2e0393408f5e13e6eba2eebb11091f488e51c91e5d5da
+main libstdc++-15.2.0-r9.apk f4929ec367086be137ccf13149faae1675e3a6d5affaa9ed3bb21d8202c3f37f
+main libunistring-1.4.2-r0.apk 395e8f8778d969718746266339546d9333afec1129993b732f3bacb7ab5254e7
+main libusb-1.0.30-r0.apk 9fb49fe1f1030cf3d6cc7b42a6ffcffacc122475ea5d4512041c11291486be9d
+main libuv-1.52.1-r0.apk 087f2b89e42a305cb126e87c41c26a5525ab6d2b82d1f6d6318116ec3edcd23d
+main libverto-0.3.2-r2.apk 72c6e50bc1885648ae2b3a750454765e7d8e2716d315b10098b8d6beba402e39
+main libxml2-2.13.9-r5.apk 2d12b169bf6ad8f21c3c380feaffd2e9fdec76dbe1bb4afb392e832e0342a25c
+main libxtables-1.8.13-r0.apk 428f8c473b9318ca26de2c659129bc637051c6ecd0ea44018558ac8917cb906c
+main linux-firmware-amd-ucode-20261124-r0.apk ed39731f017ff8bb31472f8571f4dcfe064cbd69f021f8ff2ff2e1d0f77e05fc
+main linux-firmware-ath10k-20261124-r0.apk 3fe908802d8a547a2de9ce2d307d3fe8331e51bd371f552408ba4315710720e0
+main linux-firmware-ath11k-20261124-r0.apk 82f0ea795fc2740f7322602e4acbb6fe9e80d032da8642333280f7ec22b125ea
+main linux-firmware-ath6k-20261124-r0.apk 53fa73216e2c0d170930ab37fbfff5cca96ca0ac148e8aa9bda30722a7f6abf1
+main linux-firmware-ath9k_htc-20261124-r0.apk d8463aae2e8b6fa63eff90f02bb09ecc63db84f5e49424dbe33ddfb7bb9889b6
+main linux-firmware-brcm-20261124-r0.apk 72806f7a706aa14065789ce8072f56f07eb219e48a1bb7c92ccc689f30840018
+main linux-firmware-cypress-20261124-r0.apk eab40d121513353cbb81daecf1d897d12644288171789fec6ab88ad28c8a00ae
+main linux-firmware-dell-20261124-r0.apk 3566c0ee9bcf64293e686075fe561e3a197cbac2e675c69d5dfa0f9c41288ea1
+main linux-firmware-hp-20261124-r0.apk e97de2af0de676919b798f6536d10074d9a5c425a7eef7a00402a5265471456d
+main linux-firmware-intel-20261124-r0.apk 9c468cfebef2b9b8a905889ea9adc0cd8d48082cd05976a508cecf2fc2e9e788
+main linux-firmware-lenovo-20261124-r0.apk f37b53df090839b73e1b8d5bbf0f6403862c0ee28423786391e827303586181d
+main linux-firmware-mediatek-20261124-r0.apk 908099a1f3dc0b3b09999e004d11e5cab616ceae2ff3d7320e756a6d3e55a29b
+main linux-firmware-qca-20261124-r0.apk 9a67a7f5836f60bc40eabbc3da438c8adbf960e03f21164f225902b57a4ddd8e
+main linux-firmware-realtek-20261124-r0.apk a3071dcfc6d30142a0cdb4b5edd0794428d5ac9f9e79dd85fab02e20fc3b08fb
+main linux-firmware-rtl_bt-20261124-r0.apk c2b3e2aac648b082442cff7329e6cabf253c3160b6fec815b299a2db7447a861
+main linux-firmware-rtl_nic-20261124-r0.apk afe91561f560827980c43e27d10815019fcbe18ea1402e2c055ba8568cc05e98
+main linux-firmware-rtlwifi-20261124-r0.apk cf186edfb92bb695a8bd43ab0a746604d6dd35c049cbcbe06a7bf7cbac43a4ce
+main linux-firmware-rtw88-20261124-r0.apk 538cb5085d8d87704897e68a4bc664c346c1c954ad31c2b55eb03cbfbb4a34a4
+main linux-firmware-rtw89-20261124-r0.apk 85cf9c156810e499cfaa18b7f71c1320210091d84d0ae223afd3e00f567c4e96
+main linux-firmware-synaptics-20261124-r0.apk 6e67440217148e7dbd6b3657e8c73b5009c435e4e04a44465737218ca8642102
+main llhttp-9.4.4-r0.apk f4ef3515682bd3e8016025a396906d8713a31b6a7e15cb406440200a318e358e
+main lsblk-2.42.4-r3.apk f11dbb70e1b0b985c28f153698a00b7e8e66c48180579670555814e2303be40b
+main lsof-4.99.7-r0.apk 77c0a78bdd8d1a5e09d77a27ad7e6cf541635e3007c86c8edaaff814178ca7dc
+main musl-fts-1.2.7-r7.apk 9c8991d21920307140327b4c78ef07f8517f5b92c371021843476c417d985191
+main musl-locales-0.1.0-r1.apk e821b618f1597a9701609c1bd321ec42cf988bb698e9c1b0b922bcbec1fd3375
+main musl-locales-lang-0.1.0-r1.apk ad970613854010384666a9035530d7c487b75fd5af59eaeb8d7b47c565d5a56b
+main nano-9.4-r0.apk 09e1b1c95edc3a7d960601ff8e734da4f23e3d76cc6d4875527f30448017740e
+main ncurses-terminfo-base-6.6_p20261114-r0.apk 6649525d0ab6e6e0654b7a91b06295e72b97e79cd9b875280680f6fc6a687f4b
+main nghttp2-libs-1.71.0-r0.apk 3e542df1d06b72257c820bf02651de589fe05403bcf2420319ffe2afcd032810
+main ntfs-3g-2026.11.23-r0.apk 601d1874de48d047930ab18dd020694336ef74b74b50c27134916bf029b69553
+main ntfs-3g-libs-2026.11.23-r0.apk 443b4326874f8a44179e7233572a627e0258d6c34700866cc17375572cff406d
+main ntfs-3g-progs-2026.11.23-r0.apk 7a18a70d594567d64e199851067e020817a93a928f6228cde6af2950dc86d3f2
+main oniguruma-6.9.10-r0.apk 3efa411c733aea150b53f8217c4d5202e36dbce97d28ceba07cf7c2b7e84bdcc
+main openssh-client-common-10.6_p2-r0.apk 82d66f008e5317c0bfdeb9ea53444e479cd07e7a84b9dac3c681dda95b8bfe92
+main openssh-client-default-10.6_p2-r0.apk 63034e35c3486502b58c7355b5e4fbac11ea55e91a81758233ed9abf8666c295
+main openssh-keygen-10.6_p2-r0.apk d77d31c07f031b604a2f5eb608f9dd4b9570b10ed0c3f5850b2e2f0176876edf
+main parted-3.8-r0.apk 327a5580034fc88c84b6653153e3a96d5c162e91ea8e4d2a48ea5da49b9d35d6
+main pciutils-3.15.0-r0.apk b24497344c8797ce782a9f34cc0e852745c139f22480355c8d08d4d13e55e537
+main pciutils-libs-3.15.0-r0.apk cb3f11d7065ef2f2100b3886b9b9bec2b6cb32e3509fcc0727c8a5bac146f89e
+main pcre2-10.49-r0.apk 84902f21a0c62429d59e06e5a1f572619eee7da3770c07070bdb66dea395b85c
+main pcsc-lite-libs-2.5.2-r0.apk a87e7e7db13d8327f90ede1a4607b10a843636c3e2eb9f12ac0dc97e9be2431c
+main protobuf-c-1.5.2-r4.apk 7b77acfe1df20d448d3dabf2c93b96152e50f1516a3b012cdde7b56ab59847b4
+main readline-8.3.3-r1.apk 066658219a8e18f88abefff0dd71d44fabf30b65acb5ed28de03d56edc1d117a
+community ripgrep-16.0.0-r0.apk 3c918bb4a278c6aac55f7a08a6f9b70c59c7d34bcc1d42005e0a422a9bf689c5
+community sd-1.1.0-r0.apk 7429c5e43e81f38fa4fe87429db53b0428f0af64bcbd931f231c678bb7a5dcde
+main setarch-2.42.4-r3.apk 60b586db352bfa084ed71bf01bc25a37c68e23796318dd3437c0769fd3432beb
+main sfdisk-2.42.4-r3.apk 73457f7b01089a0b30046441326610224177baeb7c9978f95ce58cacb3217267
+main skalibs-libs-2.16.0.0-r0.apk b4b6f7995ace8e7601651a35a3619255122e4809cfc52d6eef89630b28b6491c
+main smartmontools-7.5-r0.apk ea1edfbf17fd8629a5183724f604d97013c2108b57aea39377823f384f3b16d2
+main tmux-3.8a-r0.apk 76b8723f2d9fcc8a96c9b3766f7b8f2593f00c3fe9d5d56a601055c0e571ea92
+main unzip-6.0-r16.apk 4b12bb973242ed353e3d64f84db5c0ffced8ddaa3bdcc077192d9a3982004e7d
+main usbutils-020-r0.apk 1253e1d3ee9345bd36710c64dab82f6a29eecd220356d88122817a8ae6fe7c75
+main userspace-rcu-0.15.3-r0.apk 181bc455d7b78b58ec566a01e1fcd689b573ca355345d9c776d39ec037df2916
+main util-linux-misc-2.42.4-r3.apk 31ecafb1e72ce8dec849c8825578c93bac72716e95852a68484b5b497f05a5d4
+main utmps-libs-0.1.3.4-r1.apk 84a4cf01527cc6101ab9a20fb22f4667d7b0f25e00d93b139a5713cf04cac94d
+main wipefs-2.42.4-r3.apk d5d901d3477e7dfce3fac53379438574389e2a30b99b3b3d28d3080b1c848c1d
+main wireless-regdb-2025.10.07-r0.apk 597b1587a0d4ffe828aef442aa53a8cb429f798077dffa77dd064ba71fc132e1
+main wpa_supplicant-2.12.2-r0.apk 956b8cfcef39faa40a0615fa77711456d3e60d703e0d8469f2467799f8dbb5e4
+main wpa_supplicant-openrc-2.12.2-r0.apk 2e75ce3b0f1c3555e90b9cd52b62e0a0f73721daf77a9acb8044844112e8df2d
+main xz-libs-5.8.5-r0.apk b83186e63e847012ac95f2edd34e61ccf8a6e117079902d576df775846884d5b
+main zip-3.0-r13.apk 43ffb158dfdd0cc75239e9a458daa577af861332bcaae221a0db16fc65a42e1b
+main zlib-1.4-r0.apk c81f2e580754a6bebb9b3a17034082d35cfa275723d5a27c47e8bfdfab18aca7
+main zstd-libs-1.6.0-r1.apk caf4a298cda1f30b9c538dc51cd6871993f4595d2e05c95d611dab305a713b7b
