@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.52 — 2026-12-22
+
+- ISO ChaseOS 0.52 publicada (desktop 744.488.960 bytes, SHA-256
+  `fab0512a14def5e443d612eb7ae76ae3709d972001cc316a05de2f549f9c0d2f`;
+  terminal 638.582.784 bytes, SHA-256
+  `8f0363373d81e3e0d2936d9b3f8eb98986ac8353d8d550837dd37c2d00725058`)
+  con Chase 0.52 precargado, incluido su modulo Go de archivos
+  `chase archivos`/`chase files` con enumeracion paginada, vista previa
+  acotada, ZIP/tar de solo lectura, copia con plan/recibo, cuarentena,
+  renombrado con vista previa y busqueda por nombre. Manifiesto,
+  `site/latest.json`, pagina y docs sincronizados a 0.52; humo QEMU
+  UEFI y BIOS de ambas ISO antes de publicar. Sin AppImage glibc de
+  RustyFiles en la ISO Alpine. Sin prueba en hardware real todavia.
+
 ## 0.49 — 2026-12-22
 
 - ISO ChaseOS 0.49 publicada (desktop 744.488.960 bytes y terminal

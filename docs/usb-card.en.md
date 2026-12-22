@@ -3,7 +3,7 @@
 [Español](tarjeta-usb.md) · [English](usb-card.en.md)
 
 > Honest version as of 2026-12-18: the current published ISO is
-> **ChaseOS v0.49** with Chase v0.49 preloaded (lightweight desktop
+> **ChaseOS v0.52** with Chase v0.52 preloaded (lightweight desktop
 > recommended, plus terminal-only, each with its `.sha256`, in the
 > `iglm/chase-os` releases). The `-secureboot` variant is not a file in
 > that release: it is built locally. Real-hardware testing per model is
@@ -12,9 +12,9 @@
 ## For whoever prepares the stick
 
 1. **One recommended edition:** lightweight desktop
-   (`chaseos-0.49-x86_64.iso`). Do not make someone who does not know
+   (`chaseos-0.52-x86_64.iso`). Do not make someone who does not know
    what Secure Boot is choose between several ISOs; terminal-only
-   (`chaseos-0.49-terminal-x86_64.iso`) is for very old or low-RAM PCs.
+   (`chaseos-0.52-terminal-x86_64.iso`) is for very old or low-RAM PCs.
 2. **Writing erases the stick, not the disk, if you pick right:**
    unplug other sticks, confirm size and name out loud, and verify the
    SHA-256 yourself before writing.
