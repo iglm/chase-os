@@ -15,9 +15,8 @@ the USB the machine is exactly as before.
 
 - **Lightweight desktop** (recommended): the `x86_64` ISO
   without "terminal" in its name, from the release handed
-  to you today with its direct link and SHA-256. Note:
-  `releases/latest` may still show the previous ISO without
-  Wi-Fi until this one is published.
+  to you today with its direct link and SHA-256:
+  https://github.com/iglm/chase-os/releases/tag/v0.49
 - **Terminal only**: for low-RAM machines.
 - **Honest RAM**: the whole system lives in RAM. Desktop:
   4 GB recommended. Terminal: 2 GB minimum.

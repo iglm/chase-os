@@ -15,9 +15,8 @@ USB el equipo vuelve a ser el de siempre.
 
 - **Escritorio liviano** (la recomendada): la ISO `x86_64` sin
   «terminal» en el nombre, de la release que te entreguemos
-  hoy con su enlace directo y SHA-256. Ojo: `releases/latest`
-  puede seguir mostrando la ISO anterior sin wifi hasta que
-  publiquemos esta; baja la del enlace entregado, no otra.
+  hoy con su enlace directo y SHA-256:
+  https://github.com/iglm/chase-os/releases/tag/v0.49
 - **Solo terminal**: para equipos con poca RAM.
 - **RAM honesta**: todo el sistema vive en RAM. Escritorio:
   4 GB recomendados. Terminal: 2 GB mínimo. Con menos, la

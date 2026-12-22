@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.49 — 2026-12-22
+
+- ChaseOS 0.49 ISO published (desktop 744,488,960 bytes and
+  terminal 638,582,784 bytes, with `.sha256` and `latest.json`)
+  with Chase 0.49 preloaded; manifest, `site/latest.json`, page
+  and docs synced to 0.49 the same day. Field improvement: real
+  Wi-Fi (wpa_supplicant, iw, dhcpcd, laptop firmware),
+  diagnostics/rescue/network/editor packages and Rust
+  alternatives (ripgrep, eza, fd, helix, dust, sd), desktop with
+  mupdf/pcmanfm/feh/mousepad, ALSA, Noto and Bluetooth, own Go
+  tools chaseos-diag (goroutines) and chaseos-toon, Rustyard CLI
+  preloaded and SHA-256 verified, chase-wifi and
+  chase-bienvenida, real-hardware test guide ES/EN and QEMU smoke
+  of both ISOs before publishing. Not yet tested on real
+  hardware: the first test is the gate; installing beside
+  Windows stays blocked until it passes.
+
 ## 0.39 — 2026-12-21
 
 - ChaseOS 0.39 ISO published (desktop and terminal, with `.sha256` and `latest.json`) with Chase 0.39 preloaded; manifest, `site/latest.json`, page and docs synced to 0.39 the same day.
