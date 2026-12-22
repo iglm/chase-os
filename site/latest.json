@@ -14,14 +14,14 @@
     "desktop": {
       "archivo": "chaseos-0.52-x86_64.iso",
       "url": "https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso",
-      "sha256": "fab0512a14def5e443d612eb7ae76ae3709d972001cc316a05de2f549f9c0d2f",
+      "sha256": "0e8727cf384256c8fab37b3dedb1c0c81a14bb5d5e4740c5f1c1da9a850ea140",
       "bytes": 744488960,
       "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256"
     },
     "terminal": {
       "archivo": "chaseos-0.52-terminal-x86_64.iso",
       "url": "https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso",
-      "sha256": "8f0363373d81e3e0d2936d9b3f8eb98986ac8353d8d550837dd37c2d00725058",
+      "sha256": "bb675c44d3e6146ac8bd2c3c6ff89b51500ecda181677b424dc78ec1f04227ea",
       "bytes": 638582784,
       "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256"
     },

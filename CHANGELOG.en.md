@@ -3,9 +3,9 @@
 ## 0.52 — 2026-12-22
 
 - ChaseOS 0.52 ISO published (desktop 744,488,960 bytes, SHA-256
-  `fab0512a14def5e443d612eb7ae76ae3709d972001cc316a05de2f549f9c0d2f`;
+  `0e8727cf384256c8fab37b3dedb1c0c81a14bb5d5e4740c5f1c1da9a850ea140`;
   terminal 638,582,784 bytes, SHA-256
-  `8f0363373d81e3e0d2936d9b3f8eb98986ac8353d8d550837dd37c2d00725058`)
+  `bb675c44d3e6146ac8bd2c3c6ff89b51500ecda181677b424dc78ec1f04227ea`)
   with Chase 0.52 preloaded, including its Go file module
   `chase archivos`/`chase files` with paged listing, bounded preview,
   read-only ZIP/tar, copy plan/receipt, quarantine, rename preview
