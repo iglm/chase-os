@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.53 — 2026-12-23
+## 0.54 — 2026-12-23
 
 - Sin bucle de reinicio: si Chase termina sin configurar, la consola
   espera tu decision en un menu amable; primer arranque con asistente
@@ -13,7 +13,7 @@
   `e95930780ac2d921131c168f22503b7441e01877db1bf2637f7bdaa417dbb082`;
   terminal 638.582.784 bytes SHA-256
   `5b2623dadbff43c05acdb75ce6799b8315572404ba78f2ce94c9a10512ea8ab6`.
-  Chase 0.53 precargado. QEMU UEFI/BIOS en verde antes de publicar;
+  Chase 0.54 precargado. QEMU UEFI/BIOS en verde antes de publicar;
   captura del escritorio como artefacto de la corrida. Prueba de
   Lucas en VirtualBox 64-bit y hardware real: pendientes de confirmar.
 
