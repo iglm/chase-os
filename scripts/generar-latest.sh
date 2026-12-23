@@ -39,6 +39,24 @@ DESK_BYTES=${CHASEOS_ISO_DESKTOP_BYTES:-$(get ISO_DESKTOP_BYTES)}
 TERM_SHA=${CHASEOS_ISO_TERMINAL_SHA256:-$(get ISO_TERMINAL_SHA256)}
 TERM_BYTES=${CHASEOS_ISO_TERMINAL_BYTES:-$(get ISO_TERMINAL_BYTES)}
 APK_VERSION=$(get CHASE_APK_VERSION)
+# Identidad exacta de la release ISO (M-386): tag y archivo reales, para
+# releases como v0.54-debian cuyo archivo no es chaseos-<version>-x86_64.iso.
+# Sin estos campos se conserva el comportamiento historico Alpine.
+ISO_TAG=$(get ISO_TAG)
+DESK_ARCHIVO=$(get ISO_DESKTOP_ARCHIVO)
+TERM_ARCHIVO=$(get ISO_TERMINAL_ARCHIVO)
+ISO_SISTEMA=$(get ISO_SISTEMA)
+[ -n "$ISO_SISTEMA" ] || ISO_SISTEMA=$(get BASE_SISTEMA)
+[ -n "$ISO_TAG" ] || ISO_TAG="v$ISO_VERSION"
+[ -n "$DESK_ARCHIVO" ] || DESK_ARCHIVO="chaseos-${ISO_VERSION}-x86_64.iso"
+[ -n "$TERM_ARCHIVO" ] || TERM_ARCHIVO="chaseos-${ISO_VERSION}-terminal-x86_64.iso"
+[ -n "$ISO_SISTEMA" ] || ISO_SISTEMA="Alpine"
+printf '%s' "$ISO_TAG" | grep -Eq '^v[0-9A-Za-z][0-9A-Za-z._-]*$' || die "ISO_TAG invalido en manifiesto: '$ISO_TAG'"
+printf '%s' "$DESK_ARCHIVO" | grep -Eq '^[0-9A-Za-z][0-9A-Za-z._-]*\.iso$' || die "ISO_DESKTOP_ARCHIVO invalido: '$DESK_ARCHIVO'"
+printf '%s' "$ISO_SISTEMA" | grep -Eq '^[0-9A-Za-z][0-9A-Za-z._-]*$' || die "ISO_SISTEMA invalido: '$ISO_SISTEMA'"
+if [ "$TERM_ARCHIVO" != "ninguno" ]; then
+  printf '%s' "$TERM_ARCHIVO" | grep -Eq '^[0-9A-Za-z][0-9A-Za-z._-]*\.iso$' || die "ISO_TERMINAL_ARCHIVO invalido: '$TERM_ARCHIVO'"
+fi
 
 # Todo lo que entra al JSON se valida forma: sin comillas ni escapes
 # que inyectar, la salida es determinista byte a byte.
@@ -54,15 +72,24 @@ fechaok "$FECHA" || die "MANIFIESTO_FECHA invalida: '$FECHA'"
 fechaok "$CADUCA" || die "MANIFIESTO_CADUCA invalida: '$CADUCA'"
 [ "$CADUCA" \> "$FECHA" ] || die "MANIFIESTO_CADUCA ($CADUCA) no es posterior a MANIFIESTO_FECHA ($FECHA)"
 sha256ok "$DESK_SHA" || die "ISO_DESKTOP_SHA256 invalido o ausente en manifiesto"
-sha256ok "$TERM_SHA" || die "ISO_TERMINAL_SHA256 invalido o ausente en manifiesto"
 entero "$DESK_BYTES" || die "ISO_DESKTOP_BYTES invalido o ausente en manifiesto"
-entero "$TERM_BYTES" || die "ISO_TERMINAL_BYTES invalido o ausente en manifiesto"
+if [ "$TERM_ARCHIVO" != "ninguno" ]; then
+  sha256ok "$TERM_SHA" || die "ISO_TERMINAL_SHA256 invalido o ausente en manifiesto"
+  entero "$TERM_BYTES" || die "ISO_TERMINAL_BYTES invalido o ausente en manifiesto"
+fi
 
 # Estado honesto: vigente solo si la ISO publicada trae el Chase fijado.
 if [ "$ISO_VERSION" = "$CHASE_VERSION" ]; then ESTADO=vigente; else ESTADO=obsoleto; fi
-DESK_FILE="chaseos-${ISO_VERSION}-x86_64.iso"
-TERM_FILE="chaseos-${ISO_VERSION}-terminal-x86_64.iso"
-ISO_BASE="https://github.com/iglm/chase-os/releases/download/v${ISO_VERSION}"
+DESK_FILE="$DESK_ARCHIVO"
+TERM_FILE="$TERM_ARCHIVO"
+ISO_BASE="https://github.com/iglm/chase-os/releases/download/${ISO_TAG}"
+# Bloque terminal: objeto si la release trae esa ISO, null declarado si
+# la release vigente (Debian) no la trae. Nunca se inventa un enlace.
+if [ "$TERM_ARCHIVO" = "ninguno" ]; then
+  TERM_JSON="null"
+else
+  TERM_JSON=$(printf '{\n      "archivo": "%s",\n      "url": "%s/%s",\n      "sha256": "%s",\n      "bytes": %s,\n      "sha256_url": "%s/%s.sha256"\n    }' "$TERM_FILE" "$ISO_BASE" "$TERM_FILE" "$TERM_SHA" "$TERM_BYTES" "$ISO_BASE" "$TERM_FILE")
+fi
 
 emitir() {
   cat <<EOF
@@ -77,7 +104,10 @@ emitir() {
   "manifiesto_fecha": "$FECHA",
   "manifiesto_caduca": "$CADUCA",
   "chase_release_url": "https://github.com/iglm/chase/releases/tag/v$CHASE_VERSION",
-  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v$ISO_VERSION",
+  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/$ISO_TAG",
+  "chaseos_tag": "$ISO_TAG",
+  "chase_agente_version": "$APK_VERSION",
+  "iso_sistema": "$ISO_SISTEMA",
   "iso": {
     "desktop": {
       "archivo": "$DESK_FILE",
@@ -86,15 +116,9 @@ emitir() {
       "bytes": $DESK_BYTES,
       "sha256_url": "$ISO_BASE/$DESK_FILE.sha256"
     },
-    "terminal": {
-      "archivo": "$TERM_FILE",
-      "url": "$ISO_BASE/$TERM_FILE",
-      "sha256": "$TERM_SHA",
-      "bytes": $TERM_BYTES,
-      "sha256_url": "$ISO_BASE/$TERM_FILE.sha256"
-    },
+    "terminal": $TERM_JSON,
     "secureboot_asset": false,
-    "secureboot_nota": "La variante -secureboot se construye en local con scripts/build-iso.sh --secure-boot; no viene como asset en esta release."
+    "secureboot_nota": "La ISO normal no va firmada; si el PC exige Secure Boot, la guia de la vitrina (Rufus, HP Esc+F10 y Esc+F9) explica desactivarlo. No viene asset firmado en esta release."
   },
   "apk": {
     "version": "$APK_VERSION",

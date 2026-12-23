@@ -2,35 +2,32 @@
   "generado_desde": "manifiesto.env",
   "generador": "scripts/generar-latest.sh",
   "version": "0.54",
-  "chase_version": "0.54",
+  "chase_version": "0.56",
   "chaseos_iso_version": "0.54",
   "alpine_version": "3.25.1",
-  "estado": "vigente",
+  "estado": "obsoleto",
   "manifiesto_fecha": "2026-12-23",
   "manifiesto_caduca": "2026-12-30",
-  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.54",
-  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.54",
+  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.56",
+  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.54-debian",
+  "chaseos_tag": "v0.54-debian",
+  "chase_agente_version": "0.56",
+  "iso_sistema": "debian-trixie",
   "iso": {
     "desktop": {
-      "archivo": "chaseos-0.54-x86_64.iso",
-      "url": "https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-x86_64.iso",
-      "sha256": "e95930780ac2d921131c168f22503b7441e01877db1bf2637f7bdaa417dbb082",
-      "bytes": 744488960,
-      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-x86_64.iso.sha256"
+      "archivo": "chaseos-0.54-debian-x86_64.iso",
+      "url": "https://github.com/iglm/chase-os/releases/download/v0.54-debian/chaseos-0.54-debian-x86_64.iso",
+      "sha256": "55615c38f0cc03ff87cae7eba9c6f270d6c02948e2bba0ce8e19c2b76a66e05f",
+      "bytes": 1914703872,
+      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.54-debian/chaseos-0.54-debian-x86_64.iso.sha256"
     },
-    "terminal": {
-      "archivo": "chaseos-0.54-terminal-x86_64.iso",
-      "url": "https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-terminal-x86_64.iso",
-      "sha256": "5b2623dadbff43c05acdb75ce6799b8315572404ba78f2ce94c9a10512ea8ab6",
-      "bytes": 638582784,
-      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-terminal-x86_64.iso.sha256"
-    },
+    "terminal": null,
     "secureboot_asset": false,
-    "secureboot_nota": "La variante -secureboot se construye en local con scripts/build-iso.sh --secure-boot; no viene como asset en esta release."
+    "secureboot_nota": "La ISO normal no va firmada; si el PC exige Secure Boot, la guia de la vitrina (Rufus, HP Esc+F10 y Esc+F9) explica desactivarlo. No viene asset firmado en esta release."
   },
   "apk": {
-    "version": "0.54",
-    "url": "https://github.com/iglm/chase/releases/download/v0.54/Chase.apk",
+    "version": "0.56",
+    "url": "https://github.com/iglm/chase/releases/download/v0.56/Chase.apk",
     "nota": "APK fijado a la version publicada de Chase en manifiesto.env; nunca se enlaza releases/latest/download/Chase.apk sin version."
   }
 }

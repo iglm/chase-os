@@ -282,12 +282,18 @@ sh -n "$ROOT/scripts/generar-latest.sh"
 sh "$ROOT/scripts/generar-latest.sh" --check >/dev/null
 grep -q "\"version\": \"$M_ISO\"" "$ROOT/site/latest.json"
 grep -q "\"chase_version\": \"$M_CHASE\"" "$ROOT/site/latest.json"
-grep -q 'chaseos-'"$M_ISO"'-x86_64.iso' "$ROOT/site/latest.json"
+grep -Eq 'chaseos-'"$M_ISO"'(-debian)?-x86_64\.iso' "$ROOT/site/latest.json"
 grep -q 'secureboot_asset": false' "$ROOT/site/latest.json"
 # La pagina lee latest.json y su respaldo estatico dice lo mismo que
 # el manifiesto; ningun enlace al APK de latest (404) ni ISO vieja.
 grep -q "fetch('latest.json')" "$ROOT/site/index.html"
 grep -q 'data-latest-iso-desktop' "$ROOT/site/index.html"
+# Anti-desfase M-386: la pagina consulta la API de GitHub y avisa si hay
+# release mas nueva que la estatica, recableando enlaces a assets reales.
+grep -q 'api.github.com/repos/iglm/chase/releases/latest' "$ROOT/site/index.html"
+grep -q 'api.github.com/repos/iglm/chase-os/releases' "$ROOT/site/index.html"
+grep -q 'data-chase-asset' "$ROOT/site/index.html"
+grep -q 'aviso-desfase' "$ROOT/site/index.html"
 if grep -q 'releases/latest/download/Chase.apk' "$ROOT/site/index.html"; then
   echo "pagina enlaza el APK de latest que da 404" >&2; exit 1; fi
 M_APK=$(manifiesto_valor CHASE_APK_VERSION)
