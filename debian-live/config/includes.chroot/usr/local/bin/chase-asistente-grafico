@@ -1,0 +1,28 @@
+#!/bin/sh
+# Asistente grafico de primer arranque ChaseOS, como en la app:
+# ventanas y botones, sin terminal. WiFi primero, API despues.
+# Autor: Lucas Mateo Tabares Franco - MIT
+export LANG=es_CO.UTF-8
+CFG="$HOME/.config/chase"; mkdir -p "$CFG"
+# 1) Internet primero
+if ! ping -c1 -W3 1.1.1.1 >/dev/null 2>&1; then
+  if zenity --question --title="ChaseOS" --text="Hola, soy Chase.\n\nPrimero conectemos a internet para que puedas navegar y configurar tu modelo.\n\n¿Conectar al WiFi ahora?" --ok-label="Sí, conectar" --cancel-label="Ahora no" 2>/dev/null; then
+    RED=$(nmcli -t -f SSID dev wifi list 2>/dev/null | awk 'length($0)>0 && !seen[$0]++' | zenity --list --title="Elige tu red WiFi" --column="Red" --height=360 2>/dev/null)
+    if [ -n "$RED" ]; then
+      CLAVE=$(zenity --password --title="Clave de $RED" --text="Escribe la clave de tu red WiFi:" 2>/dev/null)
+      nmcli dev wifi connect "$RED" password "$CLAVE" >/dev/null 2>&1 &&         zenity --info --title="ChaseOS" --text="¡Conectado a $RED! Ya tienes internet." 2>/dev/null ||         zenity --error --title="ChaseOS" --text="No pude conectar. Revisa la clave o usa el icono de red arriba a la derecha." 2>/dev/null
+    fi
+  fi
+fi
+# 2) Modelo, como en la app
+OP=$(zenity --list --radiolist --title="Configura Chase" --text="¿Cómo quieres que piense Chase?" --column="" --column="Opción" --column="Qué significa"  TRUE "Modelo local" "Gratis en tu equipo, sin internet después"  FALSE "API en la nube" "Con tu clave de 7api, OpenRouter u otra"  FALSE "Solo herramientas" "Sin modelo, 0 tokens"  FALSE "Salir por ahora" "Puedes volver cuando quieras" --height=320 --width=560 2>/dev/null)
+case "$OP" in
+  "Modelo local") zenity --info --title="Chase" --text="Se preparará el modelo local. Necesitas internet la primera vez para descargarlo." 2>/dev/null; chase modelo-local ;;
+  "API en la nube")
+    DATOS=$(zenity --forms --title="Tu API" --text="Pega tu clave. Se guarda solo en tu equipo, con permisos privados." --add-entry="Proveedor (7api, openrouter...)" --add-password="Clave API" --separator="|" 2>/dev/null)
+    if [ -n "$DATOS" ]; then
+      umask 077; printf 'CHASE_LANG=es\nCHASE_PROVEEDOR=%s\nCHASE_API_KEY=%s\n' "$(echo "$DATOS"|cut -d'|' -f1)" "$(echo "$DATOS"|cut -d'|' -f2)" > "$CFG/chase.env"; chmod 600 "$CFG/chase.env"
+      zenity --info --title="Chase" --text="¡Listo! Chase quedó configurado." 2>/dev/null
+    fi ;;
+  "Solo herramientas") umask 077; printf 'CHASE_LANG=es\nCHASE_SOLO_LOCAL=1\n' > "$CFG/chase.env"; chmod 600 "$CFG/chase.env"; zenity --info --title="Chase" --text="Listo: herramientas locales activas, 0 tokens." 2>/dev/null ;;
+esac
