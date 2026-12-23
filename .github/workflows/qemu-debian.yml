@@ -9,7 +9,7 @@ jobs:
       - run: curl -fsSL -o chaseos.iso https://github.com/iglm/chase-os/releases/download/v0.54-debian/chaseos-0.54-debian-x86_64.iso && ls -lh chaseos.iso
       - run: |
           CODE=$(dpkg -L ovmf | grep -E 'OVMF_CODE(_4M)?\.fd$' | head -1); echo "CODE=$CODE"
-          timeout 180 qemu-system-x86_64 -m 4096 -cdrom chaseos.iso -bios "$CODE" -display none -monitor unix:/tmp/mon,server,nowait &
-          sleep 140; echo "screendump /tmp/pantalla.ppm" | socat - UNIX-CONNECT:/tmp/mon; sleep 3; ls -lh /tmp/pantalla.ppm
+          timeout 180 qemu-system-x86_64 -m 4096 -cdrom chaseos.iso -bios "$CODE" -display none -monitor unix:/tmp/mon,server,nowait >qemu.log 2>&1 & echo $! > /tmp/qemu.pid; sleep 2; cat qemu.log; ps -p $(cat /tmp/qemu.pid) || true
+          sleep 138; cat qemu.log; echo "screendump /tmp/pantalla.ppm" | socat - UNIX-CONNECT:/tmp/mon; sleep 3; ls -lh /tmp/pantalla.ppm
       - uses: actions/upload-artifact@v4
         with: {name: pantalla-qemu, path: /tmp/pantalla.ppm}
