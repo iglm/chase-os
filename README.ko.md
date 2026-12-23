@@ -10,7 +10,7 @@
 
 [쇼케이스](https://chase.lucasmateo.cloud) · [Chase, 에이전트](https://github.com/iglm/chase)
 
-[![Chase 릴리스](https://img.shields.io/badge/Chase-release%20m%C3%A1s%20reciente-2ea44f)](https://github.com/iglm/chase/releases/tag/v0.53)
+[![Chase 릴리스](https://img.shields.io/badge/Chase-release%20m%C3%A1s%20reciente-2ea44f)](https://github.com/iglm/chase/releases/tag/v0.54)
 [![MIT 라이선스](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 [![쇼케이스](https://img.shields.io/badge/vitrina-chase.lucasmateo.cloud-orange)](https://chase.lucasmateo.cloud)
 
@@ -45,7 +45,7 @@
 
 | 원하는 것 | 어디에 있는가 | 어떻게 |
 |---|---|---|
-| **USB 미니 운영체제 층** (`chaseusb.apkovl.tar.gz`) | [Chase 최신 릴리스](https://github.com/iglm/chase/releases/tag/v0.53) | 그 릴리스에서 내려받고 공개된 SHA-256을 검증한 뒤 [USB 안내](docs/guia-usb.md)를 따르라 |
+| **USB 미니 운영체제 층** (`chaseusb.apkovl.tar.gz`) | [Chase 최신 릴리스](https://github.com/iglm/chase/releases/tag/v0.54) | 그 릴리스에서 내려받고 공개된 SHA-256을 검증한 뒤 [USB 안내](docs/guia-usb.md)를 따르라 |
 | **휴대용 USB** (이미 켜진 Windows/Linux/macOS 안에서 실행) | Chase 릴리스 + [휴대용 USB 안내](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | 런처를 두 번 클릭; 설정과 뇌는 USB에 남음 |
 | **부팅 가능 USB를 단계별로 준비** | [docs/guia-usb.md](docs/guia-usb.md) | Alpine standard x86_64 + 루트 overlay + `CHASEDATA` 지속성 |
 | **라이브로 시험하거나 Windows 옆에 설치** | [docs/live-e-instalador.md](docs/live-e-instalador.md) | `chase-install`이 감지하고 계획을 보여줌; Windows를 스스로 줄이는 일은 결코 없음 |
@@ -57,42 +57,42 @@
 1. 2 GB 이상 USB (문서를 저장한다면 8 GB). **준비하면 내용이 지워진다**: 먼저 백업.
 2. Alpine Linux 공식 사이트에서 **standard x86_64** 이미지를 내려받고 체크섬을 검증하라.
 3. FAT32 파티션에 Alpine 부팅 매체를 만들라 (`setup-bootable`이 공식 길).
-4. [Chase 릴리스](https://github.com/iglm/chase/releases/tag/v0.53)의 `chaseusb.apkovl.tar.gz`를 부팅 파티션 루트에 복사하라. 이름이 중요하다: hostname은 `chaseusb`.
+4. [Chase 릴리스](https://github.com/iglm/chase/releases/tag/v0.54)의 `chaseusb.apkovl.tar.gz`를 부팅 파티션 루트에 복사하라. 이름이 중요하다: hostname은 `chaseusb`.
 5. 지속성을 만들라: 정확히 `CHASEDATA`라고 라벨 붙인 두 번째 파티션(권장) 또는 부팅 파티션의 `ChaseUSB/` 폴더.
 6. USB에서 부팅하라 (UEFI/BIOS 메뉴). 처음에는 Chase가 콘솔에서 `setup`을 열고 설정을 USB에 저장한다. 키를 채팅이나 저장소에 붙여넣지 마라.
 
-## 📊 ChaseOS v0.53 및 Chase v0.53: 실제 버전, ISO 및 설치 파일
+## 📊 ChaseOS v0.54 및 Chase v0.54: 실제 버전, ISO 및 설치 파일
 
-Data verified against the real releases on 2026-12-23: [ChaseOS v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) (2026-12-22) is the bootable ISO with Chase v0.53 preloaded on Alpine Linux 3.25.1; [Chase v0.53](https://github.com/iglm/chase/releases/tag/v0.53) (2026-12-22) is the newest standalone agent. They are different versions and are not mixed.
+Data verified against the real releases on 2026-12-23: [ChaseOS v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) (2026-12-22) is the bootable ISO with Chase v0.54 preloaded on Alpine Linux 3.25.1; [Chase v0.54](https://github.com/iglm/chase/releases/tag/v0.54) (2026-12-22) is the newest standalone agent. They are different versions and are not mixed.
 
 ### Current versions compared
 
 | Piece | Version and date | What it is | Where |
 |---|---|---|---|
-| **ChaseOS** | v0.53 · 2026-12-23 | Bootable Alpine diskless operating system with Chase v0.53 preloaded | [release v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) |
-| **Chase** | v0.53 · 2026-12-23 | The lightweight personal agent (single Go binary) for your everyday system | [release v0.53](https://github.com/iglm/chase/releases/tag/v0.53) |
+| **ChaseOS** | v0.54 · 2026-12-23 | Bootable Alpine diskless operating system with Chase v0.54 preloaded | [release v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) |
+| **Chase** | v0.54 · 2026-12-23 | The lightweight personal agent (single Go binary) for your everyday system | [release v0.54](https://github.com/iglm/chase/releases/tag/v0.54) |
 
-### ChaseOS v0.53 ISOs (real sizes)
+### ChaseOS v0.54 ISOs (real sizes)
 
 | Edition | 파일(직접 다운로드) | 실제 크기 |
 |---|---|---|
-| Lightweight desktop (recommended) | [chaseos-0.53-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-x86_64.iso) | 744 488 960 B |
-| SHA-256 of the desktop ISO | [chaseos-0.53-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-x86_64.iso.sha256) | 90 B |
-| Terminal only (old PCs or little RAM) | [chaseos-0.53-terminal-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-terminal-x86_64.iso) | 638 582 784 B |
-| SHA-256 of the terminal ISO | [chaseos-0.53-terminal-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-terminal-x86_64.iso.sha256) | 99 B |
-| Machine-readable release manifest | [latest.json](https://github.com/iglm/chase-os/releases/download/v0.53/latest.json) | 1 698 B |
+| Lightweight desktop (recommended) | [chaseos-0.54-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-x86_64.iso) | 744 488 960 B |
+| SHA-256 of the desktop ISO | [chaseos-0.54-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-x86_64.iso.sha256) | 90 B |
+| Terminal only (old PCs or little RAM) | [chaseos-0.54-terminal-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-terminal-x86_64.iso) | 638 582 784 B |
+| SHA-256 of the terminal ISO | [chaseos-0.54-terminal-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-terminal-x86_64.iso.sha256) | 99 B |
+| Machine-readable release manifest | [latest.json](https://github.com/iglm/chase-os/releases/download/v0.54/latest.json) | 1 698 B |
 
 #### ⬇️ 어떤 파일을 다운로드할까요? VirtualBox는 Other Linux (64-bit)만
 
 **Recommended download (only this one if in doubt): the desktop ISO
-[`chaseos-0.53-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-x86_64.iso)
+[`chaseos-0.54-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-x86_64.iso)
 (744,488,960 B).** The `terminal` ISO (638,582,784 B) is secondary,
 console-only, for very old PCs or very little RAM (from 1 GB, versus
 2 GB minimum / 4 GB recommended for desktop). The `.sha256` files and
 `latest.json` are verification/metadata only and boot nothing.
 Visual guide: [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud/#descargar-chaseos).
 
-**VirtualBox:** New → name `ChaseOS v0.53`, **Type: Linux**,
+**VirtualBox:** New → name `ChaseOS v0.54`, **Type: Linux**,
 **Version: Other Linux (64-bit)** — **never 32-bit** (ChaseOS is
 x86_64); RAM 4096 MB recommended (2048 MB desktop minimum, 1024 MB
 terminal); dynamic VDI disk 16 GB (live mode installs nothing);
@@ -114,9 +114,9 @@ guide: [showcase](https://chase.lucasmateo.cloud/#virtualbox).
 
 | What you want | Where | How |
 |---|---|---|
-| ISO booteable ChaseOS v0.53 | [release v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) | USB → live · [docs/iso-booteable.md](docs/iso-booteable.md) |
-| `chaseusb.apkovl.tar.gz` | [Chase v0.53](https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz) · 9 278 324 B | Alpine + overlay + `CHASEDATA` · [docs/guia-usb.md](docs/guia-usb.md) |
-| USB portable Windows/Linux/macOS | [Chase v0.53](https://github.com/iglm/chase/releases/download/v0.53/chase-usb-portable.zip) · 44 970 590 B | [docs/usb-portable.md](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) |
+| ISO booteable ChaseOS v0.54 | [release v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) | USB → live · [docs/iso-booteable.md](docs/iso-booteable.md) |
+| `chaseusb.apkovl.tar.gz` | [Chase v0.54](https://github.com/iglm/chase/releases/download/v0.54/chaseusb.apkovl.tar.gz) · 9 278 324 B | Alpine + overlay + `CHASEDATA` · [docs/guia-usb.md](docs/guia-usb.md) |
+| USB portable Windows/Linux/macOS | [Chase v0.54](https://github.com/iglm/chase/releases/download/v0.54/chase-usb-portable.zip) · 44 970 590 B | [docs/usb-portable.md](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) |
 | `chase-install` | [docs/live-e-instalador.md](docs/live-e-instalador.md) | live → junto a Windows / todo el disco; nunca encoge Windows |
 | `chase-semaforo` 🟢🟡🔴 | [rootfs/usr/local/bin/chase-semaforo](rootfs/usr/local/bin/chase-semaforo) | 🟢 live · 🟡 junto a Windows · 🔴 todavía no |
 | Vitrina / Showcase | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud/) | [site/](site/) |
@@ -126,11 +126,11 @@ guide: [showcase](https://chase.lucasmateo.cloud/#virtualbox).
 
 ```mermaid
 flowchart TD
-    USB["USB · ISO ChaseOS v0.53 o Alpine + chaseusb.apkovl.tar.gz"] --> ALP["Alpine Linux 3.25.1 diskless en RAM"]
+    USB["USB · ISO ChaseOS v0.54 o Alpine + chaseusb.apkovl.tar.gz"] --> ALP["Alpine Linux 3.25.1 diskless en RAM"]
     ALP --> DATA{"¿CHASEDATA verificada?"}
     DATA -->|"sí / yes"| PERS["Persistencia CHASEDATA / ChaseUSB"]
     DATA -->|"no"| RAM["Sesión RAM declarada"]
-    PERS --> CH["Chase v0.53 en consola / escritorio"]
+    PERS --> CH["Chase v0.54 en consola / escritorio"]
     RAM --> CH
     CH --> SEM["chase-semaforo 🟢🟡🔴 solo lectura"]
     SEM --> INST["chase-install: live · junto a Windows · todo el disco"]
@@ -212,7 +212,7 @@ sh tests/test-usb-os.sh
 | 유선 네트워크가 믿을 만한 길 | Wi-Fi는 칩에 달렸고 어떤 노트북에서도 약속하지 않음 |
 | USB는 키를 `config/chase.env`에 저장 | 열쇠처럼 다루라: 암호화 백업, 잃으면 교체 |
 | 장비별 실제 하드웨어 시험이 부족 | 구체적 USB를 부팅하고 재시작 뒤 네트워크, 콘솔, 지속성을 확인해야 함; 층은 [`tests/test-usb-os.sh`](tests/test-usb-os.sh)로 하드웨어 없이 시험됨 |
-| 이 저장소에 자체 릴리스 없음 | overlay는 [Chase 릴리스](https://github.com/iglm/chase/releases/tag/v0.53)에서 내려받음 |
+| 이 저장소에 자체 릴리스 없음 | overlay는 [Chase 릴리스](https://github.com/iglm/chase/releases/tag/v0.54)에서 내려받음 |
 | Rust 커널 3단계 | 이미 boot services를 나왔음: 자체 할당자, GOP 화면, PS/2 키보드, 나온 뒤 타이핑으로 QEMU 검증; 아직 에이전트를 돌리지 않고 날짜도 약속하지 않음 |
 
 ---
@@ -263,7 +263,7 @@ ChaseOS가 쓸모 있다면 Lucas Mateo Tabares Franco의 작업을 후원할 �
 
 **ChaseOS** · 저자: **Lucas Mateo Tabares Franco** · 라이선스 [MIT](LICENSE)
 
-[쇼케이스](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chase 릴리스](https://github.com/iglm/chase/releases/tag/v0.53)
+[쇼케이스](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chase 릴리스](https://github.com/iglm/chase/releases/tag/v0.54)
 
 *Chase는 확실히 AI를 쓴다, 극도로 효율적으로: 로컬 도구 먼저, 모델은 필요할 때만.*
 
@@ -311,10 +311,10 @@ flowchart LR
 
 | 형태/플랫폼 | 어디에 있는지 | 솔직한 메모 |
 |---|---|---|
-| ISO escritorio liviano v0.53 | [Release v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
-| ISO solo terminal v0.53 | [Release v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
+| ISO escritorio liviano v0.54 | [Release v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
+| ISO solo terminal v0.54 | [Release v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
 | Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | 이 README 위쪽 섹션에 단계별 설명이 있습니다. |
 | Kernel Rust experimental | [kernel-rust/](kernel-rust/) | 이 README 위쪽 섹션에 단계별 설명이 있습니다. |
-| v0.53 · v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
+| v0.54 · v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
 
 저자: **Lucas Mateo Tabares Franco** · 라이선스 MIT · 저장소: [`iglm/chase-os`](https://github.com/iglm/chase-os)
