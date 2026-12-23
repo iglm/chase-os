@@ -7,8 +7,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf socat
       - run: curl -fsSL -o chaseos.iso https://github.com/iglm/chase-os/releases/download/v0.54-debian/chaseos-0.54-debian-x86_64.iso && ls -lh chaseos.iso && sha256sum chaseos.iso
       - run: |
-          ls /usr/share/OVMF/
-          timeout 180 qemu-system-x86_64 -m 4096 -cdrom chaseos.iso -bios /usr/share/OVMF/OVMF_CODE_4M.fd -display none -monitor unix:/tmp/mon,server,nowait &
+          find /usr/share -iname '*OVMF*' 2>/dev/null | head
+          timeout 180 qemu-system-x86_64 -m 4096 -cdrom chaseos.iso -bios $(find /usr/share -iname 'OVMF_CODE*.fd' | head -1) -display none -monitor unix:/tmp/mon,server,nowait &
           sleep 140; echo "screendump /tmp/pantalla.ppm" | socat - UNIX-CONNECT:/tmp/mon; sleep 3; ls -lh /tmp/pantalla.ppm
       - uses: actions/upload-artifact@v4
         with: {name: pantalla-qemu, path: /tmp/pantalla.ppm}
