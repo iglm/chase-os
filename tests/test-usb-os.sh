@@ -260,11 +260,15 @@ if grep -qi 'no publica releases propias\|publishes no releases of its own' \
   "$ROOT/README.md" "$ROOT/README.en.md"; then
   echo "README niega la release propia de ISO que si existe" >&2; exit 1
 fi
+# ChaseOS vX debe ser la ISO publicada; Chase vX suelto puede ir por
+# delante (p. ej. Chase v0.53 con ISO ChaseOS v0.52 que trae Chase
+# v0.52 precargado): son versiones distintas y no se mezclan, pero
+# nombrar el agente nuevo no desincroniza la ISO.
 for doc in README.md README.en.md docs/vision.md docs/vision.en.md; do
-  versiones=$(grep -Eo "(Chase|ChaseOS) v[0-9]+\.[0-9]+(\.[0-9]+)?" "$ROOT/$doc" | grep -Eo "v[0-9]+\.[0-9]+(\.[0-9]+)?" | sort -u || true)
+  versiones=$(grep -Eo "ChaseOS v[0-9]+\.[0-9]+(\.[0-9]+)?" "$ROOT/$doc" | grep -Eo "v[0-9]+\.[0-9]+(\.[0-9]+)?" | sort -u || true)
   for v in $versiones; do
     if [ "$v" != "v$M_ISO" ]; then
-      echo "doc desincronizado: $doc nombra Chase $v, manifiesto publica v$M_ISO" >&2
+      echo "doc desincronizado: $doc nombra ChaseOS $v, manifiesto publica v$M_ISO" >&2
       exit 1
     fi
   done
