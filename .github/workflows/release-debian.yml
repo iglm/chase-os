@@ -39,6 +39,7 @@ jobs:
           echo "Pin Chase ${{ inputs.chase_version }} coherente en manifiesto y hook."
       - name: Construir la ISO Debian live
         run: |
+          set -o pipefail
           cd debian-live
           lb config 2>&1 | tee ../lb.log
           lb build 2>&1 | tee -a ../lb.log
@@ -48,6 +49,9 @@ jobs:
           sha256sum "$ISO" > "$ISO.sha256"
           cat "$ISO.sha256"
           stat -c "ISO_BYTES=%s" "$ISO"
+      - name: Mostrar el final del registro si la construccion fallo
+        if: failure()
+        run: tail -n 120 lb.log || true
       - name: Verificar el contenido de la ISO (Chase, Go, espanol, asistente)
         run: |
           ISO="debian-live/chaseos-${{ inputs.version }}-debian-x86_64.iso"
