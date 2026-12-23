@@ -29,8 +29,8 @@
     "secureboot_nota": "La variante -secureboot se construye en local con scripts/build-iso.sh --secure-boot; no viene como asset en esta release."
   },
   "apk": {
-    "version": "0.52",
-    "url": "https://github.com/iglm/chase/releases/download/v0.52/Chase.apk",
+    "version": "0.53",
+    "url": "https://github.com/iglm/chase/releases/download/v0.53/Chase.apk",
     "nota": "APK fijado a la version publicada de Chase en manifiesto.env; nunca se enlaza releases/latest/download/Chase.apk sin version."
   }
 }

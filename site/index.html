@@ -40,7 +40,8 @@ figure{margin:1.2rem 0}figcaption{color:var(--muted);font-size:.94rem;margin-top
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin-top:1rem}
 .card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
 .card p{color:var(--muted)}.card p:last-child{margin-bottom:0}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:1rem}
+.tabla-wrap{overflow-x:auto;border-radius:var(--radius)}
+table{width:100%;min-width:640px;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:1rem}
 th,td{text-align:left;padding:.8rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--lime)}tr:last-child td{border-bottom:0}
 code{font-family:var(--mono);background:#081106;border:1px solid var(--line);border-radius:8px;padding:.1rem .45rem;word-break:break-all;font-size:.93em}
@@ -60,7 +61,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 </style>
 </head>
 <body>
-<header><nav><b>🐶 Chase</b><a href="#que-es">Qué es</a><a href="#como-trabaja">Cómo trabaja</a><a href="#instalar">Instalar</a><a href="#chaseos">ChaseOS</a><a href="#videos">Videos</a><a href="#faq">Preguntas</a><a href="#apoyar">Apoyar</a><span class="sp"></span><a href="https://github.com/iglm/chase">GitHub</a></nav></header>
+<header><nav><b>🐶 Chase</b><a href="#que-es">Qué es</a><a href="#como-trabaja">Cómo trabaja</a><a href="#instalar">Instalar</a><a href="#chaseos">ChaseOS</a><a href="#videos">Videos</a><a href="#faq">Preguntas</a><a href="#apoyar">Apoyar</a><span class="sp"></span><a href="https://lucasmateo.cloud/">lucasmateo.cloud</a><a href="https://github.com/iglm/chase">GitHub</a></nav></header>
 <main>
 
 <section class="hero">
@@ -69,7 +70,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <h1>Las manos hacen el trabajo.<br>La boca solo explica.</h1>
 <p class="lead">Chase es un agente personal de <strong>un solo binario</strong> que vive en tu computador o tu celular: herramientas locales exactas primero, memoria en Markdown que es tuya, y modelo de IA solo cuando de verdad hace falta. <strong>Sí usa IA, extremadamente eficientemente.</strong> Sin servidor obligatorio, sin aprender comandos: escribes <code>chase</code> y hablas en lenguaje natural.</p>
 <div class="btns">
-<a class="btn primary" href="#instalar">⬇️ Instalar Chase</a>
+<a class="btn primary" href="#instalar">⬇️ Instalar Chase v0.53</a>
 <a class="btn" href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">🎬 30 videos tutoriales</a>
 <a class="btn" href="https://github.com/iglm/chase/releases">Todas las versiones</a>
 </div>
@@ -79,7 +80,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 
 <div class="stats" aria-label="Cifras de Chase">
 <div class="stat"><b>~12 MB</b><span>un solo binario en Go, sin instalador pesado</span></div>
-<div class="stat"><b>4,6–5,2 MB</b><span>lo que pesa la descarga según tu plataforma</span></div>
+<div class="stat"><b>6,5–9,5 MB</b><span>lo que pesa el instalador de Chase v0.53 según tu plataforma</span></div>
 <div class="stat"><b>~33–35 MB</b><span>de RAM en reposo: casi nada</span></div>
 <div class="stat"><b>128 MB</b><span>le bastan como puerta de enlace; con 256 MB va cómodo</span></div>
 <div class="stat"><b>0 tokens</b><span>el trabajo frecuente lo hacen las manos locales</span></div>
@@ -151,7 +152,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <h2>Donde tú estés, ahí está Chase</h2>
 <div class="grid">
 <div class="card"><h3>💬 Telegram y WhatsApp</h3><p>Le hablas desde el celular como a un contacto más; el cerebro sigue viviendo en tu equipo.</p></div>
-<div class="card"><h3>📱 Android y Termux</h3><p>Binario para Termux y APK directo de la versión actual (v0.52), ver la nota honesta en Instalar.</p></div>
+<div class="card"><h3>📱 Android y Termux</h3><p>Binario para Termux y APK directo de Chase v0.53, ver la nota honesta en Instalar.</p></div>
 <div class="card"><h3>💾 USB portable</h3><p>Chase entero —cerebro y configuración incluidos— viajando en una memoria USB, listo para abrir en otro computador.</p></div>
 <div class="card"><h3>🖥️ Terminal y desktop</h3><p>En tu PC de siempre, con chats paralelos y conectores a un botón de distancia.</p></div>
 </div>
@@ -167,38 +168,73 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 </section>
 
 <section id="instalar">
-<h2>Instalar — un solo comando</h2>
+<h2>Instalar Chase v0.53 — un solo comando</h2>
+<p>La versión vigente del agente es <strong>Chase v0.53</strong> (2026-12-22), para Windows, Linux, macOS, Android y Termux. ChaseOS, el sistema operativo booteable, va aparte en su <strong>v0.52</strong> con Chase v0.52 precargado: no son la misma versión y esta página no las mezcla.</p>
 <div class="grid">
 <div class="card"><h3>🪟 Windows · PowerShell</h3><p><code>irm https://raw.githubusercontent.com/iglm/chase/main/scripts/install.ps1 | iex</code></p><p>Luego <code>chase setup</code> una vez y después solo <code>chase</code>.</p></div>
 <div class="card"><h3>🐧 Linux · 🍎 macOS · 📱 Termux</h3><p><code>curl -fsSL https://raw.githubusercontent.com/iglm/chase/main/scripts/install.sh | sh</code></p><p>OpenRouter listo en el setup: solo pegas tu clave, o eliges modelo local y no pagas API.</p></div>
-<div class="card"><h3>🤖 Android</h3><p><a data-latest-apk href="https://github.com/iglm/chase/releases/download/v0.52/Chase.apk">⬇️ Descargar Chase.apk (v0.52)</a></p><p><strong>Estado honesto:</strong> el APK de la v0.52 está publicado y firmado con la clave estable de Chase; si venías de una APK vieja, desinstálala primero porque la firma cambió. En Android también sigue el binario de Termux de la tabla de abajo.</p></div>
+<div class="card"><h3>🤖 Android</h3><p><a data-latest-apk href="https://github.com/iglm/chase/releases/download/v0.53/Chase.apk">⬇️ Descargar Chase.apk (v0.53)</a></p><p><strong>Estado honesto:</strong> el APK de la v0.53 está publicado y firmado con la clave estable de Chase; si venías de una APK vieja, desinstálala primero porque la firma cambió. En Android también sigue el binario de Termux de la tabla de abajo.</p></div>
 </div>
 <p class="note"><strong>¿Ya tienes Chase?</strong> No descargues nada: escribe <code>/update</code> dentro del chat. Sube solo a la última versión, con checksum verificado e informe de mejoras.</p>
 
-<h2>Descarga directa de instaladores</h2>
-<table>
-<tr><th>Tu equipo</th><th>Descargar</th><th>Qué haces</th></tr>
-<tr><td>🪟 Windows 10/11</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-windows-amd64.zip">chase-windows-amd64.zip</a></td><td>Descomprime y ejecuta <code>chase.exe setup</code></td></tr>
-<tr><td>🤖 Android</td><td><a data-latest-apk href="https://github.com/iglm/chase/releases/download/v0.52/Chase.apk">Chase.apk (v0.52, firmado con la clave estable)</a></td><td>APK de la versión vigente, firmado con la clave estable; si venías de una APK vieja, desinstálala primero. Al día en Android también: el binario de Termux de esta tabla</td></tr>
-<tr><td>🐧 Linux PC/servidor</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-linux-amd64.tar.gz">chase-linux-amd64.tar.gz</a> · <a href="https://github.com/iglm/chase/releases/latest/download/chase-linux-amd64.deb">.deb</a></td><td>Descomprime o instala el .deb y <code>chase setup</code></td></tr>
-<tr><td>🍎 macOS Apple Silicon</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-macos-arm64.tar.gz">chase-macos-arm64.tar.gz</a></td><td>Descomprime y <code>./chase setup</code></td></tr>
-<tr><td>🍎 macOS Intel</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-macos-amd64.tar.gz">chase-macos-amd64.tar.gz</a></td><td>Descomprime y <code>./chase setup</code></td></tr>
-<tr><td>📱 Termux</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-termux-android-arm64.tar.gz">chase-termux-android-arm64.tar.gz</a></td><td>Descomprime en Termux y <code>chase setup</code></td></tr>
-<tr><td>💾 USB portable</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chase-usb-portable.zip">chase-usb-portable.zip</a></td><td>Descomprime en la USB y abre el lanzador en Windows, Linux o macOS</td></tr>
-<tr><td>🐶 USB mini sistema operativo</td><td><a href="https://github.com/iglm/chase/releases/latest/download/chaseusb.apkovl.tar.gz">chaseusb.apkovl.tar.gz</a></td><td>ChaseOS sobre Alpine: arranca el PC desde la USB, sin tocar el disco</td></tr>
-<tr><td>💿 ISO booteable — escritorio liviano</td><td><a data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">⬇️ chaseos-0.52-x86_64.iso</a> (744 MB) · <a data-latest-iso-desktop-sha href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256">SHA-256</a></td><td>ISO vigente con Chase v0.52. Grábala en una USB, arranca el PC desde ahí y ChaseOS aparece en vivo con escritorio liviano, sin tocar el disco. UEFI y BIOS. <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">Guía paso a paso</a></td></tr>
-<tr><td>💿 ISO booteable — solo terminal</td><td><a data-latest-iso-terminal href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso">⬇️ chaseos-0.52-terminal-x86_64.iso</a> (638 MB) · <a data-latest-iso-terminal-sha href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256">SHA-256</a></td><td>La misma base v0.52 sin escritorio, para PCs muy viejos o con poca RAM (desde 2 GB)</td></tr>
-<tr><td>💿 ISO Secure Boot</td><td>Sin descarga en la v0.04</td><td>La variante <code>-secureboot</code> no viene como archivo en la release v0.04: se construye en local con <code>--secure-boot</code> según la <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">guía de la ISO</a>. La ISO normal no va firmada y un PC con Secure Boot activado puede rechazarla con «Secure Boot Violation»</td></tr>
-<tr><td>🔐 Verificar</td><td><a href="https://github.com/iglm/chase/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a></td><td>Compara el SHA-256 de tu archivo</td></tr>
-</table>
+<h2>Descarga directa: Chase v0.53, todos los instaladores</h2>
+<p>Release <a href="https://github.com/iglm/chase/releases/tag/v0.53">Chase v0.53</a> (2026-12-22), con sus 21 archivos completos y enlace directo a cada uno, sin recortar ninguna fila. Chase v0.53 es el agente suelto para tu sistema de siempre; ChaseOS v0.52, en la tabla siguiente, es el sistema operativo booteable y trae precargado Chase v0.52: son dos versiones distintas y no se mezclan.</p>
+<div class="tabla-wrap"><table>
+<tr><th>Tu equipo</th><th>Descargar (v0.53)</th><th>Tamaño</th><th>Qué haces</th></tr>
+<tr><td>🪟 Windows 10/11 (64 bits)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-windows-amd64.zip">chase-windows-amd64.zip</a></td><td>9.450.496 bytes (9,5 MB)</td><td>Descomprime y ejecuta <code>chase.exe setup</code></td></tr>
+<tr><td>🤖 Android (APK)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/Chase.apk">Chase.apk</a></td><td>13.235.809 bytes (13,2 MB)</td><td>APK v0.53 firmado con la clave estable; si venías de una APK vieja con otra firma, desinstálala primero</td></tr>
+<tr><td>🤖 Android (huella del APK)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/Chase.apk.sha256">Chase.apk.sha256</a></td><td>76 bytes</td><td>SHA-256 para verificar el APK antes de instalarlo</td></tr>
+<tr><td>📱 Termux en Android (arm64)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-termux-android-arm64.tar.gz">chase-termux-android-arm64.tar.gz</a></td><td>8.883.336 bytes (8,9 MB)</td><td>Descomprime en Termux y ejecuta <code>chase setup</code></td></tr>
+<tr><td>🍎 macOS Apple Silicon (arm64)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-macos-arm64.tar.gz">chase-macos-arm64.tar.gz</a></td><td>8.812.589 bytes (8,8 MB)</td><td>Descomprime y ejecuta <code>./chase setup</code></td></tr>
+<tr><td>🍎 macOS Intel (amd64)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-macos-amd64.tar.gz">chase-macos-amd64.tar.gz</a></td><td>9.373.391 bytes (9,4 MB)</td><td>Descomprime y ejecuta <code>./chase setup</code></td></tr>
+<tr><td>🐧 Linux PC/servidor amd64 (.deb)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-amd64.deb">chase-linux-amd64.deb</a></td><td>7.493.122 bytes (7,5 MB)</td><td>Instala el .deb y ejecuta <code>chase setup</code></td></tr>
+<tr><td>🐧 Linux PC/servidor amd64 (.tar.gz)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-amd64.tar.gz">chase-linux-amd64.tar.gz</a></td><td>9.237.552 bytes (9,2 MB)</td><td>Descomprime y ejecuta <code>./chase setup</code></td></tr>
+<tr><td>🐧 Linux arm64 (.deb)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-arm64.deb">chase-linux-arm64.deb</a></td><td>6.771.290 bytes (6,8 MB)</td><td>Para servidores y placas ARM de 64 bits con Debian/Ubuntu</td></tr>
+<tr><td>🐧 Linux arm64 (.tar.gz)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-arm64.tar.gz">chase-linux-arm64.tar.gz</a></td><td>8.507.243 bytes (8,5 MB)</td><td>Descomprime y ejecuta <code>./chase setup</code></td></tr>
+<tr><td>🐧 Linux armv7 (.deb)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-armv7.deb">chase-linux-armv7.deb</a></td><td>6.506.196 bytes (6,5 MB)</td><td>Para placas ARMv7 con Debian/Ubuntu</td></tr>
+<tr><td>🐧 Linux armv7 (.tar.gz)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-armv7.tar.gz">chase-linux-armv7.tar.gz</a></td><td>8.363.698 bytes (8,4 MB)</td><td>Descomprime y ejecuta <code>./chase setup</code></td></tr>
+<tr><td>🐧 Linux armv6 (.tar.gz)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-armv6.tar.gz">chase-linux-armv6.tar.gz</a></td><td>8.378.747 bytes (8,4 MB)</td><td>Para placas ARMv6 antiguas</td></tr>
+<tr><td>🐧 Linux 386 (.deb)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-386.deb">chase-linux-386.deb</a></td><td>6.642.002 bytes (6,6 MB)</td><td>Para PCs Linux de 32 bits con Debian/Ubuntu</td></tr>
+<tr><td>🐧 Linux 386 (.tar.gz)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-386.tar.gz">chase-linux-386.tar.gz</a></td><td>8.367.314 bytes (8,4 MB)</td><td>Descomprime y ejecuta <code>./chase setup</code></td></tr>
+<tr><td>🐧 Linux ppc64le (.tar.gz)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-ppc64le.tar.gz">chase-linux-ppc64le.tar.gz</a></td><td>8.019.354 bytes (8,0 MB)</td><td>Para servidores IBM POWER (little-endian)</td></tr>
+<tr><td>🐧 Linux riscv64 (.tar.gz)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-riscv64.tar.gz">chase-linux-riscv64.tar.gz</a></td><td>8.233.558 bytes (8,2 MB)</td><td>Para equipos RISC-V de 64 bits</td></tr>
+<tr><td>🐧 Linux s390x (.tar.gz)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-linux-s390x.tar.gz">chase-linux-s390x.tar.gz</a></td><td>8.616.970 bytes (8,6 MB)</td><td>Para mainframes IBM Z</td></tr>
+<tr><td>💾 USB portable (Windows, Linux y macOS)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-usb-portable.zip">chase-usb-portable.zip</a></td><td>44.970.590 bytes (45,0 MB)</td><td>Descomprime en la USB y abre el lanzador de tu sistema; cerebro y configuración viajan en la USB</td></tr>
+<tr><td>🐶 Capa USB mini sistema operativo (Alpine)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz">chaseusb.apkovl.tar.gz</a></td><td>9.278.324 bytes (9,3 MB)</td><td>Capa overlay para Alpine diskless: el PC arranca desde la USB sin tocar el disco interno</td></tr>
+<tr><td>🔐 Verificación de toda la release</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/SHA256SUMS.txt">SHA256SUMS.txt</a></td><td>1.706 bytes</td><td>Compara el SHA-256 de tu archivo antes de ejecutarlo</td></tr>
+</table></div>
+<h2>Descarga directa: ChaseOS v0.52, el sistema operativo booteable</h2>
+<p>Release <a href="https://github.com/iglm/chase-os/releases/tag/v0.52">ChaseOS v0.52</a> (2026-12-22), aparte de Chase v0.53: la ISO trae precargado Chase v0.52 sobre Alpine Linux 3.25.1. Grábala en una USB, arranca el PC desde ahí y ChaseOS aparece en vivo sin tocar el disco interno. Guía completa: <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">grabar, probar e instalar la ISO</a>.</p>
+<div class="tabla-wrap"><table>
+<tr><th>Edición</th><th>Descargar (v0.52)</th><th>Tamaño</th><th>Qué haces</th></tr>
+<tr><td>💿 ISO booteable — escritorio liviano</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">chaseos-0.52-x86_64.iso</a></td><td>744.488.960 bytes (744,5 MB)</td><td>La recomendada: arranca en vivo a un escritorio ligero con Chase visible, sin tocar el disco. UEFI y BIOS, PC Intel/AMD 64 bits</td></tr>
+<tr><td>🔐 Huella de la ISO escritorio</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256">chaseos-0.52-x86_64.iso.sha256</a></td><td>90 bytes</td><td>SHA-256 para verificar la descarga de la ISO de escritorio</td></tr>
+<tr><td>💿 ISO booteable — solo terminal</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso">chaseos-0.52-terminal-x86_64.iso</a></td><td>638.582.784 bytes (638,6 MB)</td><td>La misma base sin escritorio, para PCs muy viejos o con poca RAM</td></tr>
+<tr><td>🔐 Huella de la ISO terminal</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256">chaseos-0.52-terminal-x86_64.iso.sha256</a></td><td>99 bytes</td><td>SHA-256 para verificar la descarga de la ISO terminal</td></tr>
+<tr><td>🧾 Manifiesto de la release</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/latest.json">latest.json</a></td><td>1.697 bytes</td><td>Versiones, tamaños y huellas de la ISO ChaseOS v0.52 en formato máquina</td></tr>
+<tr><td>💿 ISO Secure Boot</td><td>Sin archivo en la release v0.52</td><td>—</td><td>La variante <code>-secureboot</code> no viene como archivo en esta release: se construye en local con <code>scripts/build-iso.sh --secure-boot</code> según la <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">guía de la ISO</a>. La ISO normal no va firmada y un PC con Secure Boot activado puede rechazarla con «Secure Boot Violation»</td></tr>
+</table></div>
+<h2>Chase y ChaseOS completos, pieza por pieza</h2>
+<p>La tabla completa de las dos piezas, sin recortar filas: qué es cada cosa, dónde se descarga o se lee, y qué hace por ti.</p>
+<div class="tabla-wrap"><table>
+<tr><th>Pieza</th><th>Enlace directo</th><th>Qué es y para qué sirve</th></tr>
+<tr><td>💿 ISO booteable ChaseOS v0.52</td><td><a data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">chaseos-0.52-x86_64.iso</a> (744.488.960 bytes (744,5 MB)) · <a href="https://github.com/iglm/chase-os/releases/tag/v0.52">release ChaseOS v0.52</a> · <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">guía de la ISO</a></td><td>El instalador que se enchufa: grabas la ISO en una USB, arrancas el PC desde ahí y ChaseOS vive en modo live con escritorio liviano (o solo terminal), sin tocar el disco interno. Trae Chase v0.52 precargado.</td></tr>
+<tr><td>🐶 Capa USB <code>chaseusb.apkovl.tar.gz</code></td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz">chaseusb.apkovl.tar.gz</a> (9.278.324 bytes (9,3 MB), en la <a href="https://github.com/iglm/chase/releases/tag/v0.53">release Chase v0.53</a>)</td><td>La capa overlay del mini sistema operativo: sobre un Alpine diskless mínimo, el computador arranca desde la USB y Chase aparece en la consola como agente, sin instalar nada en el disco.</td></tr>
+<tr><td>💾 USB portable para Windows, Linux y macOS</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-usb-portable.zip">chase-usb-portable.zip</a> (44.970.590 bytes (45,0 MB)) · <a href="https://github.com/iglm/chase/blob/main/docs/usb-portable.md">guía USB portable</a></td><td>Chase entero —cerebro y configuración incluidos— viajando en una memoria USB: descomprimes en la USB y abres el lanzador en Windows, Linux o macOS ya encendido, sin instalar nada en el computador anfitrión.</td></tr>
+<tr><td>🧭 Guía USB: Alpine + overlay + CHASEDATA</td><td><a href="https://github.com/iglm/chase-os/blob/main/docs/guia-usb.md">docs/guia-usb.md</a></td><td>Cómo armar la USB arrancable a mano: Alpine Linux diskless, la capa <code>chaseusb.apkovl.tar.gz</code> en la raíz de la partición de arranque y la persistencia en la partición etiquetada <code>CHASEDATA</code> (o carpeta <code>ChaseUSB/</code>), donde viven configuración y cerebro fuera de la RAM.</td></tr>
+<tr><td>🛟 Live e instalador <code>chase-install</code>, sin encoger Windows</td><td><a href="https://github.com/iglm/chase-os/blob/main/docs/live-e-instalador.md">docs/live-e-instalador.md</a> · <a href="https://github.com/iglm/chase-os/blob/main/rootfs/usr/local/bin/chase-install">código de chase-install</a></td><td>Desde el modo live, <code>chase-install</code> ofrece probar sin instalar, instalar al ladito de Windows o tomar todo el disco. Nunca encoge la partición de Windows por su cuenta: junto a Windows solo instala en espacio libre sin asignar (mínimo 16 GB) y, si no hay, te guía a reducir el volumen desde el propio Windows.</td></tr>
+<tr><td>🚦 Semáforo <code>chase-semaforo</code> 🟢🟡🔴</td><td><a href="https://github.com/iglm/chase-os/blob/main/rootfs/usr/local/bin/chase-semaforo">código de chase-semaforo</a> · <a href="https://github.com/iglm/chase-os/blob/main/docs/probar-sin-tocar-disco.md">probar sin tocar el disco</a></td><td>Semáforo solo lectura, en lenguaje simple: 🟢 verde, probar en vivo desde la USB sin tocar el disco; 🟡 amarillo, instalar al ladito de Windows si el preflight lo permite, con cuidado; 🔴 rojo, todavía no instalar así. No monta, no escribe, no particiona.</td></tr>
+<tr><td>🌐 Vitrina chase.lucasmateo.cloud</td><td><a href="https://chase.lucasmateo.cloud/">chase.lucasmateo.cloud</a> · fuente en <a href="https://github.com/iglm/chase-os/tree/main/site">iglm/chase-os, carpeta site/</a></td><td>Esta misma página: la vitrina pública de Chase y ChaseOS, un solo <code>index.html</code> estático sin build, servido con nginx detrás de Traefik con TLS. Su fuente vive en la carpeta <code>site/</code> del repo iglm/chase-os.</td></tr>
+<tr><td>🔨 Construir la capa: <code>scripts/build-overlay.sh</code></td><td><a href="https://github.com/iglm/chase-os/blob/main/scripts/build-overlay.sh">scripts/build-overlay.sh</a></td><td>El script que construye <code>chaseusb.apkovl.tar.gz</code> desde un binario Chase Linux x86_64 verificado por SHA-256, con el manifiesto de versiones dentro de la capa. La misma capa que publica cada release de Chase, reproducible desde la fuente.</td></tr>
+</table></div>
 </section>
 
 <section id="chaseos">
 <h2>ChaseOS — el mini sistema operativo agéntico</h2>
 <p class="lead">Una USB que arranca un PC x86_64 y despierta a Chase en la consola, sin tocar el disco interno. Para revivir computadores viejos como máquinas agénticas útiles: el equipo que ya no servía para el sistema de siempre, sirve para tener un agente residente.</p>
 <div class="grid">
-<div class="card"><h3>💾 USB portable</h3><p><a href="https://github.com/iglm/chase/releases/latest/download/chase-usb-portable.zip">⬇️ chase-usb-portable.zip</a></p><p>Descomprime en la USB y abre el lanzador en Windows, Linux o macOS. Cerebro y configuración viajan en la USB.</p></div>
-<div class="card"><h3>🐶 ChaseOS sobre Alpine</h3><p><a href="https://github.com/iglm/chase/releases/latest/download/chaseusb.apkovl.tar.gz">⬇️ chaseusb.apkovl.tar.gz</a></p><p>Alpine Linux diskless mínimo + Chase en consola. Edición liviana solo terminal y modo desktop con la interfaz de <code>chase desktop</code>.</p></div>
+<div class="card"><h3>💾 USB portable</h3><p><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-usb-portable.zip">⬇️ chase-usb-portable.zip (v0.53, 44.970.590 bytes (45,0 MB))</a></p><p>Descomprime en la USB y abre el lanzador en Windows, Linux o macOS. Cerebro y configuración viajan en la USB.</p></div>
+<div class="card"><h3>🐶 ChaseOS sobre Alpine</h3><p><a href="https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz">⬇️ chaseusb.apkovl.tar.gz (v0.53, 9.278.324 bytes (9,3 MB))</a></p><p>Alpine Linux diskless mínimo + Chase en consola. Edición liviana solo terminal y modo desktop con la interfaz de <code>chase desktop</code>.</p></div>
 <div class="card"><h3>🦀 ChaseOS nativo en Rust</h3><p>Núcleo UEFI escrito desde cero, ya en su etapa 3: terminal propio tras <code>ExitBootServices</code>, sin sistema operativo debajo, en apenas <strong>10.240 bytes</strong>. La base propia que madura etapa por etapa.</p><p><a href="https://github.com/iglm/chase-os/blob/main/docs/kernel-rust.md">Hoja de ruta por etapas →</a></p></div>
 </div>
 <div class="note"><strong>💿 ISO booteable de ChaseOS v0.52: publicada y vigente.</strong> <a data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">Descargar chaseos-0.52-x86_64.iso</a> (744 MB, <a data-latest-iso-desktop-sha href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256">SHA-256</a>), con Chase v0.52 precargado, en la <a href="https://github.com/iglm/chase-os/releases/tag/v0.52">release ChaseOS v0.52</a>. Arranca en vivo a un escritorio liviano con Chase visible y también ofrece solo terminal; construida y publicada por CI y probada arrancando en QEMU UEFI y BIOS, todavía no en hardware real. Guía: <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">grabar, probar e instalar</a>.</div>
@@ -253,7 +289,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <details><summary>¿Chase usa IA o no?</summary><p>Sí usa IA, extremadamente eficientemente. Lo frecuente lo resuelven herramientas locales exactas a 0 tokens; el modelo entra solo cuando hace falta razonar, redactar o decidir. Decir «no usa IA» sería mentira, y aquí no se vende humo.</p></details>
 <details><summary>¿Necesita un servidor?</summary><p>No. Chase vive en tu computador, tu celular o tu USB. El servidor es opcional para quien quiera tenerlo siempre encendido, pero nada obligatorio depende de él: sin servidor, Chase sigue completo.</p></details>
 <details><summary>¿Cuánto cuesta?</summary><p>Chase es open source MIT: descargarlo y usarlo no cuesta nada. Si usas modelo local, tampoco pagas API. Si eliges un modelo en la nube vía OpenRouter o una API oficial, pagas solo lo que ese proveedor cobre por tu uso, con tu propia clave y tu propio presupuesto.</p></details>
-<details><summary>¿Qué equipo necesito?</summary><p>Muy poco: la descarga pesa entre 4,6 y 5,2 MB, en reposo usa unos 33–35 MB de RAM, funciona con 128 MB como puerta de enlace y va cómodo con 256 MB. Para el modelo local liviano conviene tener unos 2 GB de RAM disponibles, y 4 GB o más para el modelo local mayor.</p></details>
+<details><summary>¿Qué equipo necesito?</summary><p>Muy poco: el instalador de Chase v0.53 pesa entre 6,5 y 9,5 MB según tu plataforma, en reposo usa unos 33–35 MB de RAM, funciona con 128 MB como puerta de enlace y va cómodo con 256 MB. Para el modelo local liviano conviene tener unos 2 GB de RAM disponibles, y 4 GB o más para el modelo local mayor.</p></details>
 <details><summary>¿Necesito saber comandos o programar?</summary><p>No. Escribes <code>chase</code> una vez para abrirlo y de ahí en adelante hablas en lenguaje natural, como le hablarías a una persona. La instalación es un solo comando y el setup te guía paso a paso.</p></details>
 <details><summary>¿Funciona sin internet?</summary><p>Gran parte sí: las herramientas locales, tu memoria y el modelo local propio trabajan sin conexión. Internet solo hace falta para descargar actualizaciones o si eliges usar un modelo en la nube.</p></details>
 <details><summary>¿Dónde quedan mis datos?</summary><p>En tu equipo. La memoria de Chase es Markdown tuyo, en tus archivos, que puedes leer, respaldar o borrar cuando quieras. Si usas un modelo en la nube, viaja solo el encargo que ese modelo necesita resolver.</p></details>
@@ -272,7 +308,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 </section>
 
 </main>
-<footer>Chase · ChaseOS — Lucas Mateo Tabares Franco · Licencia MIT · <a href="https://lucasmateo.cloud/">lucasmateo.cloud</a> · <a href="https://github.com/iglm/chase">GitHub</a> · <a href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">Tutoriales</a></footer>
+<footer>Chase v0.53 · ChaseOS v0.52 — Lucas Mateo Tabares Franco · Licencia MIT · Página actualizada el 2026-12-23 · <a href="https://lucasmateo.cloud/">lucasmateo.cloud</a> · <a href="https://github.com/iglm/chase">GitHub</a> · <a href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">Tutoriales</a></footer>
 <script>
 // La version publica sale de latest.json (generado desde manifiesto.env
 // por scripts/generar-latest.sh; nadie lo edita a mano). Los enlaces
