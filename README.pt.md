@@ -108,6 +108,8 @@ guide: [showcase](https://chase.lucasmateo.cloud/#virtualbox).
 > **QEMU** (UEFI/OVMF and BIOS); **VirtualBox and real hardware are
 > still pending** until Lucas confirms boot on his machine.
 
+**USB on a real PC?** Simple Rufus guide and what to do about "Secure Boot Violation" (HP: Esc, F10, disable Secure Boot, F9, pick the USB), tested on real hardware 2026-12-23: [docs/install-usb-rufus-secure-boot.en.md](docs/install-usb-rufus-secure-boot.en.md).
+
 ### O que você quer? Onde está? Como se usa?
 
 | What you want | Where | How |
