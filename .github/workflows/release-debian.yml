@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y live-build qemu-system-x86 ovmf xorriso
+      - run: sudo apt-get update && sudo apt-get install -y live-build debian-archive-keyring qemu-system-x86 ovmf xorriso
       - run: cd debian-live && sudo lb config 2>&1 | tee ../lb.log && sudo lb build 2>&1 | tee -a ../lb.log; test -f *.iso || (tail -80 ../lb.log >> $GITHUB_STEP_SUMMARY; exit 1) && ls -lh *.iso && mv *.iso chaseos-0.54-debian-x86_64.iso && sha256sum chaseos-0.54-debian-x86_64.iso > chaseos-0.54-debian-x86_64.iso.sha256 && cat chaseos-0.54-debian-x86_64.iso.sha256
       - name: Arranque QEMU UEFI con captura
         run: |
