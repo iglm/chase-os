@@ -240,3 +240,53 @@ ChaseOS가 쓸모 있다면 Lucas Mateo Tabares Franco의 작업을 후원할 �
 *Chase는 확실히 AI를 쓴다, 극도로 효율적으로: 로컬 도구 먼저, 모델은 필요할 때만.*
 
 </div>
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ 저장소 비주얼 맵
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![Top language](https://img.shields.io/github/languages/top/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/chase-os/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/chase-os/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/releases/latest)
+
+이 맵은 저장소가 오늘 실제로 담고 있는 것만 요약합니다: 트리의 파일 143개, 주 언어 Shell, 라이선스 MIT. 위 배지는 손으로 쓴 숫자가 아니라 GitHub 동적 배지(마지막 커밋, 크기, 언어)이며, 저장소가 바뀌면 배지도 자동으로 바뀝니다.
+
+### 아키텍처와 흐름 한눈에 보기
+
+```mermaid
+flowchart LR
+  U["USB 드라이브 또는 ISO"]
+  B["Alpine 디스크리스 RAM 부팅"]
+  CO["Chase 콘솔 또는 가벼운 데스크톱"]
+  P["CHASEDATA 지속성"]
+  K["실험적 Rust 커널(kernel-rust/)"]
+  D["문서(docs/)"]
+  U --> B
+  B --> CO
+  CO --> P
+  P --> CO
+  K --> B
+  D --> U
+```
+
+| 찾는 것 | 어디에 있는지 | 사용법/들어가는 법 |
+|---|---|---|
+| 문서(docs/) | [`docs/`](docs/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| 실험적 Rust 커널(kernel-rust/) | [`kernel-rust/`](kernel-rust/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| Alpine 디스크리스 RAM 부팅 | [`rootfs-desktop/`](rootfs-desktop/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| Alpine 디스크리스 RAM 부팅 | [`rootfs/`](rootfs/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| 자체 스크립트(scripts/) | [`scripts/`](scripts/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| 저자 프로필 | [`site/`](site/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| 검증과 증거 | [`tests/`](tests/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+| 템플릿과 도구 | [`tools/`](tools/) | 링크된 폴더나 파일을 열고 그 README나 가이드를 따르세요. |
+
+### 실제 형태, 플랫폼, 버전
+
+| 형태/플랫폼 | 어디에 있는지 | 솔직한 메모 |
+|---|---|---|
+| ISO escritorio liviano v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
+| ISO solo terminal v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
+| Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | 이 README 위쪽 섹션에 단계별 설명이 있습니다. |
+| Kernel Rust experimental | [kernel-rust/](kernel-rust/) | 이 README 위쪽 섹션에 단계별 설명이 있습니다. |
+| v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | 링크된 releases 페이지에서 다운로드와 노트를 확인하세요. |
+
+저자: **Lucas Mateo Tabares Franco** · 라이선스 MIT · 저장소: [`iglm/chase-os`](https://github.com/iglm/chase-os)

@@ -240,3 +240,53 @@ sh tests/test-usb-os.sh
 *Chase 确实使用 AI，而且极其高效：本地工具优先，仅在需要时使用模型。*
 
 </div>
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ 仓库可视化地图
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![Top language](https://img.shields.io/github/languages/top/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/chase-os/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/chase-os/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/releases/latest)
+
+这张地图只总结仓库今天真实包含的内容：树中 143 个文件、主要语言 Shell、许可证 MIT。上方徽章是 GitHub 动态徽章（最后提交、大小和语言），不是手写数字；仓库变化时徽章会自动变化。
+
+### 架构与流程一览
+
+```mermaid
+flowchart LR
+  U["U 盘或刻录的 ISO"]
+  B["Alpine 无盘 RAM 启动"]
+  CO["带 Chase 的控制台或轻量桌面"]
+  P["CHASEDATA 持久化"]
+  K["实验性 Rust 内核（kernel-rust/）"]
+  D["文档（docs/）"]
+  U --> B
+  B --> CO
+  CO --> P
+  P --> CO
+  K --> B
+  D --> U
+```
+
+| 你想找什么 | 在哪里 | 如何使用／进入 |
+|---|---|---|
+| 文档（docs/） | [`docs/`](docs/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 实验性 Rust 内核（kernel-rust/） | [`kernel-rust/`](kernel-rust/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| Alpine 无盘 RAM 启动 | [`rootfs-desktop/`](rootfs-desktop/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| Alpine 无盘 RAM 启动 | [`rootfs/`](rootfs/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 本项目脚本（scripts/） | [`scripts/`](scripts/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 作者主页 | [`site/`](site/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 验证与证据 | [`tests/`](tests/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+| 模板与工具 | [`tools/`](tools/) | 打开链接的文件夹或文件，并按其 README 或指南操作。 |
+
+### 真实的形态、平台与版本
+
+| 形态／平台 | 在哪里 | 诚实说明 |
+|---|---|---|
+| ISO escritorio liviano v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | 在链接的 releases 页面下载并查看说明。 |
+| ISO solo terminal v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | 在链接的 releases 页面下载并查看说明。 |
+| Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | 本 README 上方章节有逐步详情。 |
+| Kernel Rust experimental | [kernel-rust/](kernel-rust/) | 本 README 上方章节有逐步详情。 |
+| v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | 在链接的 releases 页面下载并查看说明。 |
+
+作者：**Lucas Mateo Tabares Franco** · 许可证 MIT · 仓库：[`iglm/chase-os`](https://github.com/iglm/chase-os)

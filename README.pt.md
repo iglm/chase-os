@@ -240,3 +240,53 @@ Se o ChaseOS te serve, podes apoiar o trabalho de Lucas Mateo Tabares Franco:
 *O Chase sim usa IA, extremamente eficientemente: ferramentas locais primeiro, modelo só quando faz falta.*
 
 </div>
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ Mapa visual do repositório
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![Top language](https://img.shields.io/github/languages/top/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/chase-os/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/chase-os/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/releases/latest)
+
+Este mapa resume só o que o repositório contém de verdade hoje: 143 arquivos na árvore, linguagem principal Shell e licença MIT. Os selos acima são dinâmicos do GitHub (último commit, tamanho e linguagem), não números escritos à mão; se o repo mudar, o selo muda sozinho.
+
+### Arquitetura e fluxo, num relance
+
+```mermaid
+flowchart LR
+  U["Pen drive ou ISO gravada"]
+  B["Arranque Alpine diskless em RAM"]
+  CO["Console ou desktop leve com Chase"]
+  P["Persistência em CHASEDATA"]
+  K["Kernel Rust experimental (kernel-rust/)"]
+  D["Documentação (docs/)"]
+  U --> B
+  B --> CO
+  CO --> P
+  P --> CO
+  K --> B
+  D --> U
+```
+
+| O que você quer | Onde está | Como usar / entrar |
+|---|---|---|
+| Documentação (docs/) | [`docs/`](docs/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| Kernel Rust experimental (kernel-rust/) | [`kernel-rust/`](kernel-rust/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| Arranque Alpine diskless em RAM | [`rootfs-desktop/`](rootfs-desktop/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| Arranque Alpine diskless em RAM | [`rootfs/`](rootfs/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| Scripts da casa (scripts/) | [`scripts/`](scripts/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| Perfil do autor | [`site/`](site/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| Verificação e evidência | [`tests/`](tests/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+| Modelos e ferramentas | [`tools/`](tools/) | Abra a pasta ou arquivo ligado e siga o seu README ou guia. |
+
+### Formas, plataformas e versões reais
+
+| Forma / plataforma | Onde está | Nota honesta |
+|---|---|---|
+| ISO escritorio liviano v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | Download e notas na página de releases ligada. |
+| ISO solo terminal v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | Download e notas na página de releases ligada. |
+| Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | Detalhe passo a passo nas seções acima deste README. |
+| Kernel Rust experimental | [kernel-rust/](kernel-rust/) | Detalhe passo a passo nas seções acima deste README. |
+| v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | Download e notas na página de releases ligada. |
+
+Autor: **Lucas Mateo Tabares Franco** · Licença MIT · Repositório: [`iglm/chase-os`](https://github.com/iglm/chase-os)

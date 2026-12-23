@@ -240,3 +240,53 @@ sh tests/test-usb-os.sh
 *Chase सचमुच AI का उपयोग करता है, अत्यंत कुशलता से: पहले स्थानीय उपकरण, मॉडल केवल जब ज़रूरत हो।*
 
 </div>
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ रिपॉज़िटरी का दृश्य मानचित्र
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![Top language](https://img.shields.io/github/languages/top/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/chase-os/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/chase-os/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/releases/latest)
+
+यह मानचित्र केवल वही सारांशित करता है जो रिपॉज़िटरी में आज सचमुच है: ट्री में 143 फ़ाइलें, मुख्य भाषा Shell और लाइसेंस MIT। ऊपर के बैज GitHub के गतिशील बैज हैं (अंतिम कमिट, आकार और भाषा), हाथ से लिखे आंकड़े नहीं; रिपॉज़िटरी बदले तो बैज अपने आप बदलता है।
+
+### एक नज़र में आर्किटेक्चर और प्रवाह
+
+```mermaid
+flowchart LR
+  U["USB ड्राइव या ISO"]
+  B["Alpine डिस्कलेस RAM बूट"]
+  CO["Chase वाला कंसोल या हल्का डेस्कटॉप"]
+  P["CHASEDATA में स्थायित्व"]
+  K["प्रयोगात्मक Rust कर्नेल (kernel-rust/)"]
+  D["दस्तावेज़ (docs/)"]
+  U --> B
+  B --> CO
+  CO --> P
+  P --> CO
+  K --> B
+  D --> U
+```
+
+| आप क्या चाहते हैं | कहाँ है | कैसे उपयोग करें / प्रवेश करें |
+|---|---|---|
+| दस्तावेज़ (docs/) | [`docs/`](docs/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| प्रयोगात्मक Rust कर्नेल (kernel-rust/) | [`kernel-rust/`](kernel-rust/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| Alpine डिस्कलेस RAM बूट | [`rootfs-desktop/`](rootfs-desktop/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| Alpine डिस्कलेस RAM बूट | [`rootfs/`](rootfs/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| घरेलू स्क्रिप्ट (scripts/) | [`scripts/`](scripts/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| लेखक प्रोफ़ाइल | [`site/`](site/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| सत्यापन और प्रमाण | [`tests/`](tests/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+| टेम्पलेट और उपकरण | [`tools/`](tools/) | लिंक किया फ़ोल्डर या फ़ाइल खोलें और उसके README या गाइड का पालन करें। |
+
+### वास्तविक रूप, प्लेटफ़ॉर्म और संस्करण
+
+| रूप / प्लेटफ़ॉर्म | कहाँ है | ईमानदार टिप्पणी |
+|---|---|---|
+| ISO escritorio liviano v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | लिंक किए releases पृष्ठ पर डाउनलोड और नोट्स देखें। |
+| ISO solo terminal v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | लिंक किए releases पृष्ठ पर डाउनलोड और नोट्स देखें। |
+| Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | इस README के ऊपर के खंडों में चरण-दर-चरण विवरण है। |
+| Kernel Rust experimental | [kernel-rust/](kernel-rust/) | इस README के ऊपर के खंडों में चरण-दर-चरण विवरण है। |
+| v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | लिंक किए releases पृष्ठ पर डाउनलोड और नोट्स देखें। |
+
+लेखक: **Lucas Mateo Tabares Franco** · लाइसेंस MIT · रिपॉज़िटरी: [`iglm/chase-os`](https://github.com/iglm/chase-os)

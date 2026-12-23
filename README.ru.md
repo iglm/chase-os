@@ -240,3 +240,53 @@ sh tests/test-usb-os.sh
 *Chase действительно использует ИИ, чрезвычайно эффективно: локальные инструменты сначала, модель только когда нужно.*
 
 </div>
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ Визуальная карта репозитория
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![Top language](https://img.shields.io/github/languages/top/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/chase-os/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/chase-os/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/releases/latest)
+
+Эта карта суммирует только то, что репозиторий действительно содержит сегодня: 143 файлов в дереве, основной язык Shell и лицензию MIT. Значки выше — динамические значки GitHub (последний коммит, размер и язык), а не цифры, написанные вручную; если репозиторий изменится, значок изменится сам.
+
+### Архитектура и поток одним взглядом
+
+```mermaid
+flowchart LR
+  U["USB-накопитель или ISO"]
+  B["Загрузка Alpine diskless в RAM"]
+  CO["Консоль или лёгкий рабочий стол с Chase"]
+  P["Сохранение в CHASEDATA"]
+  K["Экспериментальное ядро Rust (kernel-rust/)"]
+  D["Документация (docs/)"]
+  U --> B
+  B --> CO
+  CO --> P
+  P --> CO
+  K --> B
+  D --> U
+```
+
+| Что вы ищете | Где это | Как пользоваться / войти |
+|---|---|---|
+| Документация (docs/) | [`docs/`](docs/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Экспериментальное ядро Rust (kernel-rust/) | [`kernel-rust/`](kernel-rust/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Загрузка Alpine diskless в RAM | [`rootfs-desktop/`](rootfs-desktop/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Загрузка Alpine diskless в RAM | [`rootfs/`](rootfs/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Домашние скрипты (scripts/) | [`scripts/`](scripts/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Профиль автора | [`site/`](site/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Проверка и доказательства | [`tests/`](tests/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+| Шаблоны и инструменты | [`tools/`](tools/) | Откройте связанную папку или файл и следуйте его README или руководству. |
+
+### Реальные формы, платформы и версии
+
+| Форма / платформа | Где это | Честная заметка |
+|---|---|---|
+| ISO escritorio liviano v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | Загрузка и заметки — на связанной странице releases. |
+| ISO solo terminal v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | Загрузка и заметки — на связанной странице releases. |
+| Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | Пошаговые подробности — в разделах выше этого README. |
+| Kernel Rust experimental | [kernel-rust/](kernel-rust/) | Пошаговые подробности — в разделах выше этого README. |
+| v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | Загрузка и заметки — на связанной странице releases. |
+
+Автор: **Lucas Mateo Tabares Franco** · Лицензия MIT · Репозиторий: [`iglm/chase-os`](https://github.com/iglm/chase-os)

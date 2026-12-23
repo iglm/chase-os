@@ -240,3 +240,53 @@ ChaseOSが役立つなら、Lucas Mateo Tabares Francoの仕事を支援でき�
 *Chaseは確かにAIを使う。しかも極めて効率的に：ローカルツール優先、モデルは必要なときだけ。*
 
 </div>
+
+---
+
+<!-- m374-mapa-visual -->
+## 🗺️ リポジトリのビジュアルマップ
+
+[![Last commit](https://img.shields.io/github/last-commit/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/commits) [![Repo size](https://img.shields.io/github/repo-size/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![Top language](https://img.shields.io/github/languages/top/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE) [![CI](https://github.com/iglm/chase-os/actions/workflows/ci.yml/badge.svg)](https://github.com/iglm/chase-os/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/iglm/chase-os?style=flat-square)](https://github.com/iglm/chase-os/releases/latest)
+
+このマップは、リポジトリが今日実際に含むものだけをまとめます：ツリー内の 143 ファイル、主言語 Shell、ライセンス MIT。上のバッジはGitHubの動的バッジ（最終コミット、サイズ、言語）で、手書きの数字ではありません。リポジトリが変わればバッジも自動で変わります。
+
+### アーキテクチャと流れの概要
+
+```mermaid
+flowchart LR
+  U["USBメモリまたはISO"]
+  B["AlpineディスクレスRAM起動"]
+  CO["Chase付きコンソール／軽量デスクトップ"]
+  P["CHASEDATAへの永続化"]
+  K["実験的Rustカーネル（kernel-rust/）"]
+  D["ドキュメント（docs/）"]
+  U --> B
+  B --> CO
+  CO --> P
+  P --> CO
+  K --> B
+  D --> U
+```
+
+| 探しているもの | どこにあるか | 使い方／入り方 |
+|---|---|---|
+| ドキュメント（docs/） | [`docs/`](docs/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| 実験的Rustカーネル（kernel-rust/） | [`kernel-rust/`](kernel-rust/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| AlpineディスクレスRAM起動 | [`rootfs-desktop/`](rootfs-desktop/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| AlpineディスクレスRAM起動 | [`rootfs/`](rootfs/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| 自前スクリプト（scripts/） | [`scripts/`](scripts/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| 著者プロフィール | [`site/`](site/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| 検証と証拠 | [`tests/`](tests/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+| テンプレートとツール | [`tools/`](tools/) | リンク先のフォルダやファイルを開き、そのREADMEやガイドに従ってください。 |
+
+### 実際の形態・プラットフォーム・バージョン
+
+| 形態／プラットフォーム | どこにあるか | 正直な注記 |
+|---|---|---|
+| ISO escritorio liviano v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
+| ISO solo terminal v0.52 | [Release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
+| Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | このREADMEの上のセクションに手順の詳細があります。 |
+| Kernel Rust experimental | [kernel-rust/](kernel-rust/) | このREADMEの上のセクションに手順の詳細があります。 |
+| v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
+
+著者：**Lucas Mateo Tabares Franco** · ライセンス MIT · リポジトリ：[`iglm/chase-os`](https://github.com/iglm/chase-os)
