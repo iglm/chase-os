@@ -3,6 +3,23 @@
 # si algo no sale, vuelves a este menu; nunca se cierra en tu cara.
 # Autor: Lucas Mateo Tabares Franco - MIT
 BIN=${CHASE_BIN:-/usr/local/bin/chase}
+# Internet primero: sin red no hay API ni navegacion. Si ya hay
+# internet (cable o wifi), no se pregunta nada.
+hay_internet() {
+  ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1 || ping -c 1 -W 3 8.8.8.8 >/dev/null 2>&1
+}
+if ! hay_internet; then
+  echo
+  echo "  Primero conectemos a internet, para que puedas navegar"
+  echo "  y para configurar tu modelo en la nube si quieres."
+  printf '¿Conectar al WiFi ahora? Escribe s y Enter (o n para seguir sin internet): '
+  if read -r resp; then
+    case "$resp" in
+      s|S|si|SI) /usr/local/bin/chase-wifi || echo "El WiFi no quedo conectado; puedes reintentarlo con: chase-wifi" ;;
+      *) echo "Seguimos sin internet; cuando quieras: chase-wifi" ;;
+    esac
+  fi
+fi
 while :; do
   echo
   echo "============================================================"
