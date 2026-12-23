@@ -1,0 +1,2 @@
+#!/bin/sh
+lb config noauto --distribution bookworm --architectures amd64 --binary-images iso-hybrid --bootloader grub-efi --debian-installer none --archive-areas "main contrib non-free-firmware" --bootappend-live "boot=live components locales=es_CO.UTF-8 keyboard-layouts=latam timezone=America/Bogota" "$@"
