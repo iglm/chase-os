@@ -12,8 +12,8 @@ Autor: Lucas Mateo Tabares Franco · Licencia MIT ·
 [lucasmateo.cloud](https://lucasmateo.cloud/)
 
 Los enlaces de descarga son directos y versionados, nunca
-`releases/latest/download/...`: Chase v0.53 completo (sus 21
-archivos, con tamaños) desde `github.com/iglm/chase/releases/tag/v0.53`
+`releases/latest/download/...`: Chase v0.54 completo (sus 21
+archivos, con tamaños) desde `github.com/iglm/chase/releases/tag/v0.54`
 y ChaseOS v0.52 aparte (ISO escritorio y terminal con sus SHA-256,
 que trae Chase v0.52 precargado) desde
 `github.com/iglm/chase-os/releases/tag/v0.52`. La tabla completa
