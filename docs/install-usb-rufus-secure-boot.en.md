@@ -8,7 +8,7 @@ Born from a real test on 23 December 2026: ChaseOS booted from USB on
 an HP laptop, after Rufus and the PC's Secure Boot lock. Simple steps:
 
 1. **Rufus:** pick your USB (it gets erased), SELECT
-   `chaseos-0.53-x86_64.iso`, keep **MBR**, **BIOS or UEFI**, **FAT32**,
+   `chaseos-0.54-x86_64.iso`, keep **MBR**, **BIOS or UEFI**, **FAT32**,
    no persistent partition, then START.
 2. **Boot from USB:** restart, open the boot menu (HP: Esc then F9;
    Lenovo/Dell/Acer: F12; Asus: Esc/F8) and choose the USB drive.
