@@ -4,20 +4,31 @@ permissions: {contents: write}
 jobs:
   debian:
     runs-on: ubuntu-latest
+    container: {image: debian:trixie, options: --privileged}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y live-build debian-archive-keyring qemu-system-x86 ovmf xorriso
-      - run: cd debian-live && sudo lb config 2>&1 | tee ../lb.log && sudo lb build 2>&1 | tee -a ../lb.log; test -f *.iso || (tail -80 ../lb.log >> $GITHUB_STEP_SUMMARY; exit 1) && ls -lh *.iso && mv *.iso chaseos-0.54-debian-x86_64.iso && sha256sum chaseos-0.54-debian-x86_64.iso > chaseos-0.54-debian-x86_64.iso.sha256 && cat chaseos-0.54-debian-x86_64.iso.sha256
+      - run: apt-get update && apt-get install -y live-build qemu-system-x86 ovmf xorriso socat ca-certificates curl git
+      - run: cd debian-live && lb config 2>&1 | tee ../lb.log && lb build 2>&1 | tee -a ../lb.log; ls -lh *.iso && mv *.iso chaseos-0.54-debian-x86_64.iso && sha256sum chaseos-0.54-debian-x86_64.iso > chaseos-0.54-debian-x86_64.iso.sha256 && cat chaseos-0.54-debian-x86_64.iso.sha256
       - name: Arranque QEMU UEFI con captura
         run: |
           timeout 150 qemu-system-x86_64 -m 4096 -cdrom debian-live/chaseos-0.54-debian-x86_64.iso -bios /usr/share/OVMF/OVMF_CODE_4M.fd -display none -monitor unix:/tmp/mon,server,nowait &
           sleep 110; echo "screendump /tmp/pantalla.ppm" | socat - UNIX-CONNECT:/tmp/mon || true; sleep 5; ls -lh /tmp/pantalla.ppm || true
       - uses: actions/upload-artifact@v4
-        with: {name: chaseos-debian-qemu, path: /tmp/pantalla.ppm, if-no-files-found: ignore}
+        with: {name: chaseos-debian-iso, path: "debian-live/chaseos-0.54-debian-x86_64.iso*"}
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: lb-log, path: lb.log, if-no-files-found: ignore}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: chaseos-debian-qemu, path: /tmp/pantalla.ppm, if-no-files-found: ignore}
+  publicar:
+    needs: debian
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: chaseos-debian-iso, path: iso}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --title "ChaseOS ${{ inputs.tag }} Debian" --notes "ChaseOS sobre Debian live: escritorio grafico Xfce en espanol, teclado latinoamericano, asistente grafico como la app (WiFi antes que la API), Go y dependencias preinstalados en la ISO. Guia Rufus y Secure Boot en docs/instalar-usb-rufus-secure-boot.md"
-          gh release upload "${{ inputs.tag }}" debian-live/chaseos-0.54-debian-x86_64.iso debian-live/chaseos-0.54-debian-x86_64.iso.sha256 --clobber
+          ls -lh iso/
+          gh release view "${{ inputs.tag }}" --repo iglm/chase-os >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --repo iglm/chase-os --title "ChaseOS ${{ inputs.tag }} Debian" --notes "ChaseOS sobre Debian live: escritorio grafico Xfce en espanol, teclado latinoamericano, asistente grafico como la app (WiFi antes que la API), Go y dependencias preinstalados en la ISO, persistencia, instalador grafico, drivers, accesibilidad, respaldo y tienda. Guia Rufus y Secure Boot en docs/instalar-usb-rufus-secure-boot.md"
+          gh release upload "${{ inputs.tag }}" iso/* --repo iglm/chase-os --clobber
