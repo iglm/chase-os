@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal Chase
+Exec=xterm -title Chase -e /usr/local/bin/chase-usb-console
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;

@@ -40,6 +40,11 @@
         <command>xterm -title Rustyard -e sh -c "rustyard --help; echo; echo Prueba: rustyard search grep; exec sh"</command>
       </action>
     </item>
+    <item label="Editor de texto"><action name="Execute"><command>mousepad</command></action></item>
+    <item label="Documentos PDF"><action name="Execute"><command>mupdf</command></action></item>
+    <item label="Imagenes"><action name="Execute"><command>feh</command></action></item>
+    <item label="Ayuda ChaseOS (sin internet)"><action name="Execute"><command>netsurf /usr/share/chaseos/bienvenida.html</command></action></item>
+    <item label="Estado del equipo (semaforo)"><action name="Execute"><command>xterm -title Estado -geometry 100x40 -e sh -c "/usr/local/bin/chase-semaforo; echo; echo Enter para cerrar; read x"</command></action></item>
     <separator/>
     <item label="Instalar ChaseOS">
       <action name="Execute">

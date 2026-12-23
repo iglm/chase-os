@@ -1,28 +1,31 @@
 #!/bin/sh
-# chase-bienvenida - Primera pantalla util de ChaseOS live: que
-# probar, en que orden, y que hacer si algo falla. Solo imprime;
-# no toca disco ni red.
-# Autor: Lucas Mateo Tabares Franco - Licencia MIT
+# Bienvenida ChaseOS: que probar, persistencia y ayuda, sin asustar.
+# Autor: Lucas Mateo Tabares Franco - MIT
 cat <<'EOF'
-🐾 ChaseOS en vivo: estas en RAM, el disco interno no se toca.
-Apagas, retiras la USB y el equipo vuelve a ser el de siempre.
+============================================================
+  Hola, soy Chase. Bienvenido a ChaseOS.
+============================================================
+Estas en modo en vivo: todo corre en memoria (RAM) y tu disco
+interno NO se toca. Al apagar, esta sesion temporal se borra y
+tu computador vuelve a ser el de siempre. Eso es normal y seguro
+para probar; no es un error.
+
+Para guardar tu configuracion y tu memoria entre arranques,
+usa una USB con una particion llamada CHASEDATA o una carpeta
+ChaseUSB en la USB removible. ChaseOS la reconoce sola al
+arrancar y ahi guarda config/ y cerebro/. Nunca crea datos en
+tu disco interno por accidente.
 
 Prueba en este orden:
-  1) Pantalla, teclado y raton/tactil responden.
-  2) Red: cable entra solo; wifi con:  chase-wifi
-  3) Diagnostico completo:             chaseos-diag
-  4) Chase responde en la consola o en el escritorio.
-  5) Apagado limpio desde el menu o con:  poweroff
+  1) Escritorio: Chase Desktop, Archivos, Editor, Documentos.
+  2) Red: el cable entra solo; wifi con el boton Wifi o chase-wifi.
+  3) Configura como pienso: chase-asistente
+     (modelo local gratis, tu API, o solo herramientas a 0 tokens)
+  4) Estado del equipo: chase-semaforo  y  chaseos-diag
+  5) Instalar de verdad, solo si tu lo decides: chase-install
 
-Comandos que mas sirven hoy:
-  chase-wifi              conectar el wifi (clave oculta, solo RAM)
-  chaseos-diag            semaforos de equipo, red, wifi y Chase
-  chaseos-diag exportar   guardar el informe en la USB para pasarlo
-  chase-semaforo          ¿puedo probar/instalar sin tocar el disco?
-  chase-asistente         elegir modelo local, API o solo local
-  nano archivo.txt        editor simple    ·  htop  ver procesos
+Si algo falla, no adivinamos: corre chaseos-diag y guarda una
+foto de la pantalla con el mensaje exacto. Con eso se repara.
 
-Si algo falla: corre chaseos-diag, y pasanos esa salida, el
-archivo exportado o una foto de la pantalla con el mensaje
-exacto. Con eso se repara; sin eso, seria adivinar.
+Autor: Lucas Mateo Tabares Franco - Licencia MIT
 EOF

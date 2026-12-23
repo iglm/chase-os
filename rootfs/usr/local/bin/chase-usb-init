@@ -624,7 +624,7 @@ fi
 # setup still needs a local console once; do not loop forever headless.
 if [ ! -f "$CHASE_ENV_FILE" ]; then
   if [ -t 0 ] && [ -t 1 ]; then
-    "$BIN" modelo-local || "$BIN" setup
+    CHASE_BIN="$BIN" CHASE_ENV_FILE="$CHASE_ENV_FILE" /usr/local/bin/chase-asistente || true
     sync_path "$DATA"
   else
     echo "Chase USB: primera vez sin configuracion. Siguiente paso: arranca en modo chat y completa el setup una vez." >&2

@@ -1,22 +1,32 @@
 #!/bin/sh
-# chase-asistente - Asistente intuitivo de primer arranque ChaseOS.
-# Elige modelo local descargable o API (7api / OpenRouter). Nada se
-# descarga ni se guarda sin orden expresa del dueno; la clave API la
-# escribe el dueno en la consola y queda solo en la config del USB
-# (0700/0600), nunca en la ISO ni en logs.
-set -eu
+# Asistente amable de primer arranque ChaseOS, en espanol y sin bucle:
+# si algo no sale, vuelves a este menu; nunca se cierra en tu cara.
+# Autor: Lucas Mateo Tabares Franco - MIT
 BIN=${CHASE_BIN:-/usr/local/bin/chase}
-echo "ChaseOS - elige como piensa Chase:"
-echo "  1) Modelo local (sin internet tras descargarlo, tu orden manda)"
-echo "  2) API 7api (clave tuya)"
-echo "  3) API OpenRouter (clave tuya)"
-echo "  4) Solo herramientas locales, 0 tokens, sin modelo"
-printf 'Opcion [1-4]: '
-read -r op
-case "$op" in
-  1) "$BIN" modelo-local ;;
-  2) CHASE_PROVIDER=7api "$BIN" setup ;;
-  3) CHASE_PROVIDER=openrouter "$BIN" setup ;;
-  4) echo "Listo: herramientas locales activas. Corre chase-asistente cuando quieras modelo." ;;
-  *) echo "Opcion no valida. Siguiente paso: corre chase-asistente otra vez." >&2; exit 2 ;;
-esac
+while :; do
+  echo
+  echo "============================================================"
+  echo "  Hola, soy Chase. Vamos a dejarme listo en un minuto."
+  echo "============================================================"
+  echo "  1) Modelo local en tu equipo (gratis, sin internet despues)"
+  echo "  2) API en la nube con tu clave (OpenRouter u otra)"
+  echo "  3) Solo herramientas locales, 0 tokens, sin modelo"
+  echo "  4) Salir por ahora (puedes volver con: chase-asistente)"
+  printf 'Elige 1, 2, 3 o 4: '
+  if ! read -r op; then echo "Sin teclado; salgo sin bucle."; exit 0; fi
+  case "$op" in
+    1) "$BIN" modelo-local && exit 0; echo "No quedo listo todavia; probemos otra opcion." ;;
+    2) "$BIN" setup && exit 0; echo "La configuracion no se completo; probemos otra opcion." ;;
+    3)
+      if [ -n "${CHASE_ENV_FILE:-}" ]; then
+        mkdir -p "$(dirname "$CHASE_ENV_FILE")"
+        [ -f "$CHASE_ENV_FILE" ] || printf 'CHASE_LANG=es\nCHASE_SOLO_LOCAL=1\n' > "$CHASE_ENV_FILE"
+        chmod 600 "$CHASE_ENV_FILE" 2>/dev/null || true
+      fi
+      echo "Listo: herramientas locales activas a 0 tokens."
+      echo "Cuando quieras modelo, corre: chase-asistente"
+      exit 0 ;;
+    4) echo "Sin problema. Chase te espera; corre chase-asistente cuando quieras."; exit 0 ;;
+    *) echo "Opcion no valida; escribe solo el numero." ;;
+  esac
+done

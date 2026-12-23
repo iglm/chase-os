@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Documentos
+Exec=mupdf
+Icon=application-pdf
+Terminal=false
+Categories=Utility;

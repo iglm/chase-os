@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Ayuda ChaseOS
+Exec=netsurf /usr/share/chaseos/bienvenida.html
+Icon=help-browser
+Terminal=false

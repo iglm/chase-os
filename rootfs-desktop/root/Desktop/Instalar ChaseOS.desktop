@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar ChaseOS
+Exec=xterm -title Instalar -e /usr/local/bin/chase-install
+Icon=system-software-install
+Terminal=false

@@ -472,3 +472,14 @@ out=$(CHASE_USB_BLKID_FILE="$TMP/blkid-luks-interno.txt" CHASE_USB_MEDIA_FILE="$
   "$ROOT/rootfs/usr/local/bin/chase-usb-init" chat 2>/dev/null)
 printf '%s\n' "$out" | grep -q "^DATA=$TMP/media-usb/ChaseUSB\$"
 echo "luks interno no bloquea tests ok"
+
+# M-375: la consola nunca reinicia sola en bucle; espera decision.
+if grep -q 'Reiniciando en 5 segundos' "$ROOT/rootfs/usr/local/bin/chase-usb-console"; then
+  echo "chase-usb-console volvio al bucle de reinicio automatico" >&2; exit 1; fi
+grep -q 'No se va a reiniciar solo' "$ROOT/rootfs/usr/local/bin/chase-usb-console"
+grep -q 'chase-asistente' "$ROOT/rootfs/usr/local/bin/chase-usb-init"
+grep -q 'fondo-chaseos.jpg' "$ROOT/rootfs-desktop/etc/xdg/openbox/autostart"
+grep -q 'bienvenida.html' "$ROOT/rootfs-desktop/etc/xdg/openbox/autostart"
+[ -f "$ROOT/rootfs-desktop/usr/share/chaseos/fondo-chaseos.jpg" ]
+[ -f "$ROOT/rootfs-desktop/usr/share/applications/chase-archivos.desktop" ]
+echo "m375 sin bucle + escritorio Chase tests ok"

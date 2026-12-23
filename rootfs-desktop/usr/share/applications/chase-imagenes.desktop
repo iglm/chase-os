@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Imagenes
+Exec=feh
+Icon=image-viewer
+Terminal=false
+Categories=Utility;

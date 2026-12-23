@@ -19,5 +19,5 @@ done
 xset fp rehash >/dev/null 2>&1 || true
 # Teclado latinoamericano por defecto (Colombia); si falla, el de Xorg.
 setxkbmap latam 2>/dev/null || setxkbmap es 2>/dev/null || true
-xsetroot -solid '#16324f' 2>/dev/null || true
+xsetroot -solid '#0b0f0a' 2>/dev/null || true
 exec openbox-session

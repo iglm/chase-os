@@ -52,6 +52,14 @@ jobs:
           term=$(ls out/chaseos-*-terminal-x86_64.iso)
           sh scripts/build-iso.sh --test-qemu "$desk"
           sh scripts/build-iso.sh --test-qemu "$term"
+      - name: Guardar capturas QEMU como evidencia
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-capturas
+          path: |
+            qemu-test/*.ppm
+            qemu-test/*.log
+          if-no-files-found: warn
       - name: Publicar en release
         env:
           GH_TOKEN: ${{ github.token }}

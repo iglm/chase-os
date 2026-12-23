@@ -1,9 +1,35 @@
 #!/bin/sh
-# tty1 entrypoint: Chase chat is the face of the mini OS. If it exits,
-# pause before respawn so a config error does not become a tight loop.
+# Consola Chase: NUNCA reinicia sola en bucle. Si Chase termina (sin
+# configurar, error o salida normal), espera tu decision en un menu.
+# Autor: Lucas Mateo Tabares Franco - MIT
 while :; do
   /usr/local/bin/chase-usb-init chat
+  rc=$?
   echo
-  echo "Chase termino. Reiniciando en 5 segundos; Ctrl+C para consola de rescate."
-  sleep 5
+  echo "============================================================"
+  echo "  Chase se detuvo (codigo $rc). No se va a reiniciar solo."
+  echo "  Tu sesion sigue aqui; elige que quieres hacer:"
+  echo "    [Enter] Volver a abrir Chase"
+  echo "    a       Asistente de configuracion (modelo local o API)"
+  echo "    b       Bienvenida: que probar y como guardar tus datos"
+  echo "    s       Semaforo: estado del equipo y la persistencia"
+  echo "    w       Conectar wifi"
+  echo "    t       Terminal de rescate"
+  echo "    p       Apagar el equipo"
+  echo "============================================================"
+  printf 'Elige una opcion: '
+  if ! read -r op; then
+    echo "Sin teclado disponible; espero aqui sin reiniciar en bucle."
+    sleep 3600
+    continue
+  fi
+  case "$op" in
+    a|A) /usr/local/bin/chase-asistente || true ;;
+    b|B) /usr/local/bin/chase-bienvenida; printf 'Enter para volver: '; read -r _ || true ;;
+    s|S) /usr/local/bin/chase-semaforo || true; printf 'Enter para volver: '; read -r _ || true ;;
+    w|W) /usr/local/bin/chase-wifi || true ;;
+    t|T) /bin/sh -l ;;
+    p|P) poweroff ;;
+    *) : ;;
+  esac
 done

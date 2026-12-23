@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Wifi
+Exec=xterm -title Wifi -e /usr/local/bin/chase-wifi
+Icon=network-wireless
+Terminal=false
+Categories=Utility;

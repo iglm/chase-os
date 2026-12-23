@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<title>ChaseOS - Bienvenida</title><style>
+body{margin:0;font-family:sans-serif;background:#0b0f0a;color:#f2f7ea}
+.wrap{max-width:900px;margin:auto;padding:28px}
+.hero{display:flex;gap:24px;align-items:center;background:#131a11;border:1px solid #33482a;border-radius:18px;padding:24px}
+.hero img{width:220px;height:220px;object-fit:cover;border-radius:18px;border:3px solid #7ed957}
+h1{font-size:44px;margin:0} .lime{color:#b6f09c} p{color:#c6d6b4;line-height:1.55;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.card{background:#131a11;border:1px solid #33482a;border-radius:16px;padding:18px}
+.card h2{margin:0 0 8px;font-size:22px}.btn{display:inline-block;background:#7ed957;color:#0c1408;font-weight:bold;padding:12px 18px;border-radius:12px;text-decoration:none}
+code{background:#081106;border:1px solid #33482a;border-radius:8px;padding:2px 7px;color:#b6f09c}
+</style></head><body><div class="wrap">
+<div class="hero"><img src="chase.jpg" alt="Chase"><div>
+<h1>Hola, soy <span class="lime">Chase</span></h1>
+<p>Este es tu escritorio ChaseOS: local primero, 0 tokens en lo frecuente y modelo solo cuando hace falta. Habla normal, sin comandos.</p>
+<p><a class="btn" href="http://127.0.0.1:8765/">Abrir Chase Desktop</a></p></div></div>
+<div class="grid">
+<div class="card"><h2>1. Configurame</h2><p>En la ventana Chase elige modelo local gratis, tu API o solo herramientas. Si cierras algo, no pasa nada: vuelve con <code>chase-asistente</code>.</p></div>
+<div class="card"><h2>2. Tus cosas</h2><p>Archivos, Editor, Documentos PDF e Imagenes estan en la barra inferior y en el menu de clic derecho.</p></div>
+<div class="card"><h2>3. Internet</h2><p>El cable entra solo. Para wifi usa el boton Wifi de la barra o <code>chase-wifi</code>.</p></div>
+<div class="card"><h2>4. Guardar entre arranques</h2><p>En vivo todo es temporal en RAM y tu disco no se toca. Para guardar, usa una USB con particion <b>CHASEDATA</b> o carpeta <b>ChaseUSB</b>.</p></div>
+<div class="card"><h2>Estado del equipo</h2><p><code>chase-semaforo</code> y <code>chaseos-diag</code> te dicen en simple que esta bien y que falta.</p></div>
+<div class="card"><h2>Ayuda sin internet</h2><p>Esta pagina vive dentro de ChaseOS. Tambien: <code>chase-bienvenida</code>.</p></div>
+</div><p>Lucas Mateo Tabares Franco · Licencia MIT</p></div></body></html>

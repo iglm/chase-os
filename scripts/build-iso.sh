@@ -164,6 +164,10 @@ test_qemu() {
     done
     grep -q "login:" "$out/serial-$mode.log" \
       || { kill "$pid" 2>/dev/null || true; die "QEMU $mode: sin login en 300 s"; }
+    sleep 25
+    if grep -q "Reiniciando en 5 segundos" "$out/serial-$mode.log" 2>/dev/null; then
+      kill "$pid" 2>/dev/null || true; die "QEMU $mode: bucle de reinicio Chase detectado en serial"
+    fi
     if command -v socat >/dev/null 2>&1; then
       echo "screendump $out/screen-$mode.ppm" | socat - "UNIX-CONNECT:$out/monitor-$mode.sock" >/dev/null 2>&1 || true
       sleep 2

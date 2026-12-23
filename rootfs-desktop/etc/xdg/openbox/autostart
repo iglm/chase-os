@@ -1,21 +1,11 @@
-# ChaseOS live desktop autostart (sourced by openbox-session).
+# ChaseOS escritorio con identidad Chase Desktop.
 # Autor: Lucas Mateo Tabares Franco - MIT
-# Panel con barra de tareas y reloj.
-tint2 >/var/log/tint2.log 2>&1 &
-# Servidor local de Chase Desktop (solo 127.0.0.1:8765). La persistencia
-# CHASEDATA/ChaseUSB la resuelve chase-usb-init en la terminal de chat;
-# sin configuracion previa la interfaz web igual abre y la terminal guia
-# el primer arranque (modelo local o clave API).
+feh --bg-fill /usr/share/chaseos/fondo-chaseos.jpg >/var/log/feh.log 2>&1 &
+tint2 -c /etc/xdg/tint2/tint2rc >/var/log/tint2.log 2>&1 &
+pcmanfm --desktop >/var/log/pcmanfm-desktop.log 2>&1 &
 /usr/local/bin/chase desktop >/var/log/chase-desktop.log 2>&1 &
-# Navegador liviano con la interfaz de Chase cuando el servidor responda.
-(
-  i=0
-  while [ "$i" -lt 30 ]; do
-    wget -q -O /dev/null http://127.0.0.1:8765/ 2>/dev/null && break
-    i=$((i + 1)); sleep 1
-  done
-  exec netsurf http://127.0.0.1:8765/
-) >/var/log/netsurf.log 2>&1 &
-# Terminal con Chase: chat y, la primera vez, la guia de configuracion.
-xterm -title "Chase" -geometry 96x32+40+40 \
+# Bienvenida Chase primero (local, sin internet); Chase Desktop queda
+# en su boton y en http://127.0.0.1:8765/ cuando el servidor responda.
+netsurf /usr/share/chaseos/bienvenida.html >/var/log/netsurf.log 2>&1 &
+xterm -title "Chase" -geometry 96x32+40+40 -bg '#0b0f0a' -fg '#f2f7ea' \
   -e /usr/local/bin/chase-usb-console >/var/log/chase-xterm.log 2>&1 &

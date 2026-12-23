@@ -2,13 +2,13 @@
   "generado_desde": "manifiesto.env",
   "generador": "scripts/generar-latest.sh",
   "version": "0.52",
-  "chase_version": "0.52",
+  "chase_version": "0.53",
   "chaseos_iso_version": "0.52",
   "alpine_version": "3.25.1",
-  "estado": "vigente",
-  "manifiesto_fecha": "2026-12-22",
-  "manifiesto_caduca": "2026-12-29",
-  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.52",
+  "estado": "obsoleto",
+  "manifiesto_fecha": "2026-12-23",
+  "manifiesto_caduca": "2026-12-30",
+  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.53",
   "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.52",
   "iso": {
     "desktop": {
