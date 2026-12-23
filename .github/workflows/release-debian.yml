@@ -72,9 +72,12 @@ jobs:
           for bin in zenity nmcli calamares; do
             grep -E "/bin/$bin$" /tmp/iso-x/lista.txt || { echo "FALTA binario en la ISO: $bin"; grep -i "$bin" /tmp/iso-x/lista.txt | head -5; exit 1; }
           done
-          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard | grep -q 'XKBLAYOUT="latam"'
-          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/locale | grep -q "es_CO.UTF-8"
-          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/chaseos-chase-version | grep -qx "${{ inputs.chase_version }}"
+          echo "--- etc/default/keyboard:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard || true
+          echo "--- etc/default/locale:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/locale || true
+          echo "--- etc/chaseos-chase-version:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/chaseos-chase-version || true
+          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard | grep -q 'XKBLAYOUT="latam"' || { echo "FALLO teclado latam"; exit 1; }
+          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/locale | grep -q "es_CO.UTF-8" || { echo "FALLO locale es_CO"; exit 1; }
+          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/chaseos-chase-version | grep -qx "${{ inputs.chase_version }}" || { echo "FALLO version Chase en ISO"; exit 1; }
           echo "Contenido verificado: Chase ${{ inputs.chase_version }}, Go, latam, es_CO, asistente grafico, NetworkManager, Calamares."
       - name: Arranque QEMU UEFI con aserciones (falla si no llega al escritorio)
         run: |
