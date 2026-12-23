@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+curl -fsSL https://github.com/iglm/chase/releases/download/v0.54/chase-linux-amd64 -o /usr/local/bin/chase || curl -fsSL https://github.com/iglm/chase/releases/latest/download/chase-linux-amd64 -o /usr/local/bin/chase
+chmod +x /usr/local/bin/chase /usr/local/bin/chase-asistente /usr/local/bin/chase-wifi
+systemctl enable NetworkManager lightdm || true
