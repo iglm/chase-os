@@ -96,6 +96,15 @@ ponlo en **Disabled**, guarda con F10 y arranca desde la USB.
 > cambiar ajustes de arranque, porque Windows puede pedirla. Probar
 > ChaseOS en vivo desde la USB no toca tu disco ni tu Windows.
 
+## Teclado en español Latinoamérica
+
+Desde la próxima ISO, ChaseOS trae por defecto el teclado **español
+Latinoamérica (latam)** en consola y escritorio, para que la ñ, las
+tildes y los signos queden donde están en los teclados de Colombia y
+la región. En la ISO 0.53 la consola cargaba primero el mapa de
+España (`es`); si una tecla no coincide, en consola se corrige con
+`loadkeys latam` y en escritorio con `setxkbmap latam`.
+
 ## Qué sigue
 
 - Primer arranque: Chase abre su asistente en español para elegir
