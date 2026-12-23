@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar ChaseOS
+Comment=Instalador grafico Calamares
+Exec=pkexec calamares
+Icon=system-software-install
+Categories=Utility;
+Terminal=false

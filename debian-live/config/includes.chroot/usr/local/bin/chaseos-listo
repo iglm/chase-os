@@ -1,0 +1,19 @@
+#!/bin/sh
+# Marcador verificable de arranque: espera a lightdm y anuncia por
+# consola serie que ChaseOS llego al escritorio, con versiones reales.
+i=0
+while [ $i -lt 90 ]; do
+  systemctl is-active --quiet lightdm && break
+  i=$((i+1)); sleep 2
+done
+CH=$(cat /etc/chaseos-chase-version 2>/dev/null || /usr/local/bin/chase --version 2>/dev/null)
+GO=$(go version 2>/dev/null | awk '{print $3}')
+if systemctl is-active --quiet lightdm; then
+  MSG="CHASEOS_LISTO chase=$CH go=$GO escritorio=lightdm-xfce teclado=latam idioma=es_CO"
+else
+  MSG="CHASEOS_FALLO lightdm-no-activo chase=$CH go=$GO"
+fi
+echo "$MSG" > /run/chaseos-listo
+echo "$MSG" > /dev/ttyS0 2>/dev/null || true
+echo "$MSG"
+case "$MSG" in CHASEOS_LISTO*) exit 0;; *) exit 1;; esac

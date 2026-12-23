@@ -1,0 +1,52 @@
+# ChaseOS Debian: estado verificable (M-386)
+
+Autor: Lucas Mateo Tabares Franco · Licencia MIT
+
+Base: Debian trixie live (live-build), escritorio Xfce en español
+(es_CO.UTF-8), teclado latinoamericano (latam) por defecto en consola,
+X11 y lightdm, zona America/Bogota. Guía de grabación con Rufus y
+Secure Boot en HP (F9 menú de arranque, F10 configuración):
+[instalar-usb-rufus-secure-boot.md](instalar-usb-rufus-secure-boot.md),
+y dentro de la ISO la ayuda visual `/usr/share/chaseos/ayuda.html`.
+
+Incluido y verificable en la ISO (el workflow `release-debian.yml`
+comprueba el contenido del squashfs y el arranque en QEMU UEFI con
+aserciones; si no llega al escritorio, no se publica):
+
+- Chase fijado por versión (ver `manifiesto.env`), descargado como
+  `chase-linux-amd64.tar.gz` de su release real y verificado contra
+  `SHA256SUMS.txt` en tiempo de construcción; el hook comprueba
+  `chase --version` y `chase doctor`, y la construcción falla si no
+  coinciden. Cuando Chase publique una versión nueva (v0.57 en
+  preparación), la ISO se reconstruye fijando esa versión.
+- Go (`golang-go`) con gcc, g++, make, git, ca-certificates,
+  pkg-config y librerías de compilación preinstalados; el hook compila
+  un programa Go de prueba dentro de la imagen.
+- Asistente gráfico de primer arranque en español (zenity, sin
+  terminal): saluda, ofrece conectar el WiFi con NetworkManager
+  (lista de redes y clave oculta) antes que la API, verifica internet
+  y luego ofrece modelo local, API en la nube o solo herramientas.
+  `chase-wifi` usa nmcli (ya no el script Alpine de iw/dhcpcd).
+- Persistencia USB: el arranque lleva `persistence`; si la USB tiene
+  una partición `persistence` con `persistence.conf` (`/ union`), los
+  cambios se guardan. Sin esa partición la sesión es de prueba.
+- Instalador gráfico Calamares con ajustes de Debian y lanzador en el
+  escritorio; cifrado opcional del disco durante la instalación y de
+  USB/particiones con Discos de GNOME (LUKS).
+- Drivers amplios: firmware WiFi (iwlwifi, realtek, atheros,
+  brcm80211, misc-nonfree, linux), microcódigo Intel/AMD y vídeo
+  (intel, nouveau, amdgpu y xserver-xorg-video-all). Arranque seguro
+  firmado con shim de Debian.
+- Centro ChaseOS gráfico: WiFi, configuración, instalador, tienda de
+  aplicaciones en español (GNOME Software), respaldo de la carpeta
+  personal (Deja Dup, rsync, Timeshift), actualización de Chase
+  reversible con respaldo y verificación SHA-256
+  (`chase-actualizar --revertir`), accesibilidad (letra grande, Orca,
+  Onboard), cifrado/discos, persistencia, ayuda visual y recuperación.
+
+Declarado con honestidad: la tienda es GNOME Software sobre los
+repositorios de Debian (no una tienda propia); el catálogo de skills
+con licencias permisivas vive dentro de Chase. La persistencia
+necesita que la partición exista en la USB (Rufus puede crearla al
+grabar); la ISO no la crea sola en una USB ya grabada. Nada se anuncia
+como probado en hardware real hasta la prueba de Lucas en su equipo.

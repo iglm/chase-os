@@ -1,34 +1,135 @@
 name: release-debian
-on: {workflow_dispatch: {inputs: {tag: {description: Tag, required: true}}}}
-permissions: {contents: write}
+# ChaseOS Debian (M-386): construye la ISO, verifica su contenido y su
+# arranque real en QEMU con aserciones; si algo falla, NO se publica.
+# Autor: Lucas Mateo Tabares Franco - Licencia MIT
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release (ejemplo v0.56-debian)"
+        required: true
+      version:
+        description: "Version ChaseOS para el nombre de la ISO (ejemplo 0.56)"
+        required: true
+      chase_version:
+        description: "Version de Chase fijada en el hook (debe coincidir)"
+        required: true
+permissions:
+  contents: write
 jobs:
   debian:
     runs-on: ubuntu-latest
-    container: {image: debian:trixie, options: --privileged}
+    timeout-minutes: 120
+    container:
+      image: debian:trixie
+      options: --privileged
     steps:
       - uses: actions/checkout@v4
-      - run: apt-get update && apt-get install -y live-build qemu-system-x86 ovmf xorriso socat ca-certificates curl git
-      - run: cd debian-live && lb config 2>&1 | tee ../lb.log && lb build 2>&1 | tee -a ../lb.log; ls -lh *.iso && mv *.iso chaseos-0.54-debian-x86_64.iso && sha256sum chaseos-0.54-debian-x86_64.iso > chaseos-0.54-debian-x86_64.iso.sha256 && cat chaseos-0.54-debian-x86_64.iso.sha256
-      - name: Arranque QEMU UEFI con captura
+      - name: Instalar herramientas de construccion y prueba
         run: |
-          timeout 150 qemu-system-x86_64 -m 4096 -cdrom debian-live/chaseos-0.54-debian-x86_64.iso -bios /usr/share/OVMF/OVMF_CODE_4M.fd -display none -monitor unix:/tmp/mon,server,nowait &
-          sleep 110; echo "screendump /tmp/pantalla.ppm" | socat - UNIX-CONNECT:/tmp/mon || true; sleep 5; ls -lh /tmp/pantalla.ppm || true
+          apt-get update
+          apt-get install -y live-build qemu-system-x86 ovmf xorriso socat \
+            ca-certificates curl git squashfs-tools file
+      - name: Verificar el pin de Chase contra el manifiesto y el hook
+        run: |
+          grep -qx "CHASE_VERSION=${{ inputs.chase_version }}" manifiesto.env
+          grep -q "CHASE_VERSION=${{ inputs.chase_version }}" \
+            debian-live/config/hooks/live/0100-chase.hook.chroot
+          grep -q "sha256sum -c" debian-live/config/hooks/live/0100-chase.hook.chroot
+          echo "Pin Chase ${{ inputs.chase_version }} coherente en manifiesto y hook."
+      - name: Construir la ISO Debian live
+        run: |
+          cd debian-live
+          lb config 2>&1 | tee ../lb.log
+          lb build 2>&1 | tee -a ../lb.log
+          ls -lh *.iso
+          ISO="chaseos-${{ inputs.version }}-debian-x86_64.iso"
+          mv *.iso "$ISO"
+          sha256sum "$ISO" > "$ISO.sha256"
+          cat "$ISO.sha256"
+          stat -c "ISO_BYTES=%s" "$ISO"
+      - name: Verificar el contenido de la ISO (Chase, Go, espanol, asistente)
+        run: |
+          ISO="debian-live/chaseos-${{ inputs.version }}-debian-x86_64.iso"
+          mkdir -p /tmp/iso-x
+          xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs /tmp/iso-x/filesystem.squashfs
+          unsquashfs -l /tmp/iso-x/filesystem.squashfs > /tmp/iso-x/lista.txt
+          for ruta in usr/local/bin/chase usr/local/bin/chase-asistente-grafico \
+              usr/local/bin/chase-wifi usr/local/bin/chaseos-centro \
+              usr/local/bin/chaseos-listo usr/share/chaseos/ayuda.html \
+              etc/X11/xorg.conf.d/00-keyboard.conf \
+              etc/systemd/system/chaseos-listo.service; do
+            grep -q "$ruta" /tmp/iso-x/lista.txt || { echo "FALTA en la ISO: $ruta"; exit 1; }
+            echo "OK en ISO: $ruta"
+          done
+          grep -Eq "usr/lib/go-[0-9.]+/bin/go$|usr/bin/go$" /tmp/iso-x/lista.txt \
+            || { echo "FALTA Go en la ISO"; exit 1; }
+          echo "OK en ISO: Go preinstalado"
+          grep -q "usr/bin/zenity" /tmp/iso-x/lista.txt
+          grep -q "usr/bin/nmcli" /tmp/iso-x/lista.txt
+          grep -q "usr/bin/calamares" /tmp/iso-x/lista.txt
+          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard | grep -q 'XKBLAYOUT="latam"'
+          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/locale | grep -q "es_CO.UTF-8"
+          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/chaseos-chase-version | grep -qx "${{ inputs.chase_version }}"
+          echo "Contenido verificado: Chase ${{ inputs.chase_version }}, Go, latam, es_CO, asistente grafico, NetworkManager, Calamares."
+      - name: Arranque QEMU UEFI con aserciones (falla si no llega al escritorio)
+        run: |
+          ISO="debian-live/chaseos-${{ inputs.version }}-debian-x86_64.iso"
+          rm -f qemu-serial.log /tmp/pantalla.ppm
+          timeout 600 qemu-system-x86_64 -m 4096 -smp 2 -cdrom "$ISO" \
+            -bios /usr/share/OVMF/OVMF_CODE_4M.fd -display none \
+            -serial file:qemu-serial.log \
+            -monitor unix:/tmp/mon,server,nowait &
+          QPID=$!
+          LISTO=0
+          for i in $(seq 1 90); do
+            sleep 5
+            if grep -q "CHASEOS_LISTO" qemu-serial.log 2>/dev/null; then LISTO=1; break; fi
+            if grep -q "CHASEOS_FALLO" qemu-serial.log 2>/dev/null; then break; fi
+            kill -0 $QPID 2>/dev/null || break
+          done
+          echo "screendump /tmp/pantalla.ppm" | socat - UNIX-CONNECT:/tmp/mon || true
+          sleep 3
+          kill $QPID 2>/dev/null || true
+          echo "----- ultimas lineas del serial -----"
+          tail -40 qemu-serial.log || true
+          echo "--------------------------------------"
+          test "$LISTO" = "1" || { echo "ERROR: ChaseOS no llego al escritorio en QEMU"; exit 1; }
+          grep -q "CHASEOS_LISTO chase=${{ inputs.chase_version }}" qemu-serial.log
+          grep -q "go=go1" qemu-serial.log
+          grep -q "escritorio=lightdm-xfce" qemu-serial.log
+          grep -q "teclado=latam" qemu-serial.log
+          echo "QEMU OK: $(grep CHASEOS_LISTO qemu-serial.log | head -1)"
       - uses: actions/upload-artifact@v4
-        with: {name: chaseos-debian-iso, path: "debian-live/chaseos-0.54-debian-x86_64.iso*"}
+        with:
+          name: chaseos-debian-iso
+          path: "debian-live/chaseos-${{ inputs.version }}-debian-x86_64.iso*"
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: lb-log, path: lb.log, if-no-files-found: ignore}
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: chaseos-debian-qemu, path: /tmp/pantalla.ppm, if-no-files-found: ignore}
+        with:
+          name: chaseos-debian-evidencia
+          path: |
+            lb.log
+            qemu-serial.log
+            /tmp/pantalla.ppm
+          if-no-files-found: ignore
   publicar:
     needs: debian
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: {name: chaseos-debian-iso, path: iso}
-      - env: {GH_TOKEN: "${{ github.token }}"}
+        with:
+          name: chaseos-debian-iso
+          path: iso
+      - env:
+          GH_TOKEN: "${{ github.token }}"
         run: |
           ls -lh iso/
-          gh release view "${{ inputs.tag }}" --repo iglm/chase-os >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --repo iglm/chase-os --title "ChaseOS ${{ inputs.tag }} Debian" --notes "ChaseOS sobre Debian live: escritorio grafico Xfce en espanol, teclado latinoamericano, asistente grafico como la app (WiFi antes que la API), Go y dependencias preinstalados en la ISO, persistencia, instalador grafico, drivers, accesibilidad, respaldo y tienda. Guia Rufus y Secure Boot en docs/instalar-usb-rufus-secure-boot.md"
+          cd iso && sha256sum -c *.iso.sha256 && cd ..
+          gh release view "${{ inputs.tag }}" --repo iglm/chase-os >/dev/null 2>&1 || \
+            gh release create "${{ inputs.tag }}" --repo iglm/chase-os \
+              --title "ChaseOS ${{ inputs.tag }} Debian" \
+              --notes "ChaseOS sobre Debian trixie live: escritorio Xfce en espanol, teclado latinoamericano por defecto, asistente grafico como la app (WiFi antes que la API), Chase ${{ inputs.chase_version }} fijado y verificado por SHA-256, Go y dependencias preinstalados, persistencia USB, instalador grafico Calamares, drivers WiFi/video, accesibilidad, respaldo, tienda en espanol y ayuda visual. Arranque verificado en QEMU UEFI con aserciones. Guia Rufus y Secure Boot HP F10/F9 en docs/instalar-usb-rufus-secure-boot.md. Cuando Chase publique una version nueva se reconstruye la ISO fijando esa version."
           gh release upload "${{ inputs.tag }}" iso/* --repo iglm/chase-os --clobber
+          gh release view "${{ inputs.tag }}" --repo iglm/chase-os --json assets \
+            --jq '.assets[] | "\(.name) \(.size) bytes"'

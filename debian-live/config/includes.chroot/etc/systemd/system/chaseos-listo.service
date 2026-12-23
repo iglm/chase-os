@@ -1,0 +1,12 @@
+[Unit]
+Description=ChaseOS listo (marcador verificable)
+After=graphical.target lightdm.service
+Wants=lightdm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/chaseos-listo
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

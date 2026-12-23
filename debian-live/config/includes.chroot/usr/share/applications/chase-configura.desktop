@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Configura Chase
+Comment=Modelo local, API en la nube o solo herramientas, con ventanas
+Exec=/usr/local/bin/chase-asistente-grafico --forzar
+Icon=preferences-system
+Categories=Utility;
+Terminal=false

@@ -1,0 +1,34 @@
+#!/bin/sh
+# Actualizar Chase de forma reversible: descarga la release elegida,
+# verifica SHA-256 contra SHA256SUMS.txt, respalda el binario actual
+# en ~/.local/share/chaseos/respaldo y solo entonces instala en
+# ~/.local/bin/chase. Revertir: chase-actualizar --revertir
+# Autor: Lucas Mateo Tabares Franco - Licencia MIT
+export LANG=es_CO.UTF-8
+DEST="$HOME/.local/bin"; RESP="$HOME/.local/share/chaseos/respaldo"
+mkdir -p "$DEST" "$RESP"
+grafico() { [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
+decir() { grafico && zenity --info --title="Actualizar Chase" --width=540 --text="$1" 2>/dev/null; echo "$1"; }
+if [ "${1:-}" = "--revertir" ]; then
+  ANT=$(ls -t "$RESP"/chase-* 2>/dev/null | head -1)
+  [ -n "$ANT" ] || { decir "No hay respaldo anterior para revertir."; exit 1; }
+  install -m 0755 "$ANT" "$DEST/chase"
+  decir "Chase revertido al respaldo $ANT. Version ahora: $("$DEST/chase" --version)"
+  exit 0
+fi
+VER="${1:-}"
+if [ -z "$VER" ] && grafico; then
+  VER=$(zenity --entry --title="Actualizar Chase" --width=520 --text="Version de Chase a instalar (ejemplo 0.56). Se verifica su huella SHA-256 y se respalda la actual antes de cambiar nada:" --entry-text="$(cat /etc/chaseos-chase-version 2>/dev/null)" 2>/dev/null) || exit 0
+fi
+[ -n "$VER" ] || { echo "Uso: chase-actualizar VERSION | --revertir"; exit 1; }
+TMP=$(mktemp -d); cd "$TMP" || exit 1
+BASE="https://github.com/iglm/chase/releases/download/v${VER}"
+curl -fsSL "${BASE}/chase-linux-amd64.tar.gz" -o chase-linux-amd64.tar.gz && \
+curl -fsSL "${BASE}/SHA256SUMS.txt" -o SHA256SUMS.txt || { decir "No pude descargar Chase $VER. Revisa internet y la version."; exit 1; }
+grep " chase-linux-amd64.tar.gz$" SHA256SUMS.txt > chase.sha256
+sha256sum -c chase.sha256 || { decir "La huella SHA-256 no coincide: no instalo nada."; exit 1; }
+tar -xzf chase-linux-amd64.tar.gz
+ACTUAL=$(command -v chase || echo /usr/local/bin/chase)
+cp "$ACTUAL" "$RESP/chase-$(date +%Y%m%d-%H%M%S)"
+install -m 0755 chase/chase "$DEST/chase"
+decir "Chase actualizado a $("$DEST/chase" --version). La version anterior quedo respaldada; para volver: chase-actualizar --revertir"

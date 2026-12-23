@@ -1,28 +1,58 @@
 #!/bin/sh
-# Asistente grafico de primer arranque ChaseOS, como en la app:
-# ventanas y botones, sin terminal. WiFi primero, API despues.
-# Autor: Lucas Mateo Tabares Franco - MIT
+# Asistente grafico de primer arranque ChaseOS, como la app: ventanas
+# y botones en espanol, sin terminal visible. WiFi antes que la API.
+# Autor: Lucas Mateo Tabares Franco - Licencia MIT
 export LANG=es_CO.UTF-8
 CFG="$HOME/.config/chase"; mkdir -p "$CFG"
-# 1) Internet primero
-if ! ping -c1 -W3 1.1.1.1 >/dev/null 2>&1; then
-  if zenity --question --title="ChaseOS" --text="Hola, soy Chase.\n\nPrimero conectemos a internet para que puedas navegar y configurar tu modelo.\n\n¿Conectar al WiFi ahora?" --ok-label="Sí, conectar" --cancel-label="Ahora no" 2>/dev/null; then
-    RED=$(nmcli -t -f SSID dev wifi list 2>/dev/null | awk 'length($0)>0 && !seen[$0]++' | zenity --list --title="Elige tu red WiFi" --column="Red" --height=360 2>/dev/null)
-    if [ -n "$RED" ]; then
-      CLAVE=$(zenity --password --title="Clave de $RED" --text="Escribe la clave de tu red WiFi:" 2>/dev/null)
-      nmcli dev wifi connect "$RED" password "$CLAVE" >/dev/null 2>&1 &&         zenity --info --title="ChaseOS" --text="¡Conectado a $RED! Ya tienes internet." 2>/dev/null ||         zenity --error --title="ChaseOS" --text="No pude conectar. Revisa la clave o usa el icono de red arriba a la derecha." 2>/dev/null
-    fi
+hay_internet() { ping -c1 -W3 1.1.1.1 >/dev/null 2>&1 || ping -c1 -W3 8.8.8.8 >/dev/null 2>&1; }
+# Solo la primera vez: si ya se configuro, no molestar en cada arranque.
+[ -f "$CFG/.asistente-hecho" ] && [ "${1:-}" != "--forzar" ] && exit 0
+zenity --info --title="Hola, soy Chase" --width=520 \
+  --text="Hola, soy Chase, tu asistente.\n\nEste es ChaseOS: un sistema completo en espanol, con teclado latinoamericano, que puedes probar sin tocar tu disco.\n\nVamos a dejarme listo en un minuto: primero internet, luego como quieres que piense." 2>/dev/null
+if ! hay_internet; then
+  if zenity --question --title="Primero internet" --width=480 \
+    --text="Todavia no hay internet.\n\nConectemos el WiFi ahora: lo necesitas para navegar y para el modelo en la nube o descargar el modelo local." \
+    --ok-label="Si, conectar WiFi" --cancel-label="Seguir sin internet" 2>/dev/null; then
+    /usr/local/bin/chase-wifi || true
   fi
 fi
-# 2) Modelo, como en la app
-OP=$(zenity --list --radiolist --title="Configura Chase" --text="¿Cómo quieres que piense Chase?" --column="" --column="Opción" --column="Qué significa"  TRUE "Modelo local" "Gratis en tu equipo, sin internet después"  FALSE "API en la nube" "Con tu clave de 7api, OpenRouter u otra"  FALSE "Solo herramientas" "Sin modelo, 0 tokens"  FALSE "Salir por ahora" "Puedes volver cuando quieras" --height=320 --width=560 2>/dev/null)
+if hay_internet; then NET="Internet: conectado."; else NET="Internet: aun sin conexion (puedes conectar luego con el icono de red)."; fi
+OP=$(zenity --list --radiolist --title="Configura Chase" --width=620 --height=360 \
+  --text="$NET\n\nComo quieres que piense Chase?" \
+  --column="" --column="Opcion" --column="Que significa" \
+  TRUE "Modelo local" "Gratis en tu equipo; se descarga una vez y luego trabaja sin internet" \
+  FALSE "API en la nube" "Con tu clave de 7api, OpenRouter u otra; piensa mas fuerte" \
+  FALSE "Solo herramientas" "Sin modelo, 0 tokens: archivos, cuentas y comandos locales" \
+  FALSE "Salir por ahora" "Puedes volver con el icono Configura Chase" 2>/dev/null)
 case "$OP" in
-  "Modelo local") zenity --info --title="Chase" --text="Se preparará el modelo local. Necesitas internet la primera vez para descargarlo." 2>/dev/null; chase modelo-local ;;
-  "API en la nube")
-    DATOS=$(zenity --forms --title="Tu API" --text="Pega tu clave. Se guarda solo en tu equipo, con permisos privados." --add-entry="Proveedor (7api, openrouter...)" --add-password="Clave API" --separator="|" 2>/dev/null)
-    if [ -n "$DATOS" ]; then
-      umask 077; printf 'CHASE_LANG=es\nCHASE_PROVEEDOR=%s\nCHASE_API_KEY=%s\n' "$(echo "$DATOS"|cut -d'|' -f1)" "$(echo "$DATOS"|cut -d'|' -f2)" > "$CFG/chase.env"; chmod 600 "$CFG/chase.env"
-      zenity --info --title="Chase" --text="¡Listo! Chase quedó configurado." 2>/dev/null
+  "Modelo local")
+    if hay_internet; then
+      zenity --info --title="Modelo local" --width=520 --text="Voy a descargar el modelo local recomendado para tu equipo. Puede tardar varios minutos segun tu internet; no apagues el equipo." 2>/dev/null
+      ( printf '1\n' | chase modelo-local >"$CFG/modelo-local.log" 2>&1; echo $? >"$CFG/modelo-local.rc" ) | \
+        zenity --progress --pulsate --title="Descargando modelo local" --text="Descargando... esto puede tardar." --auto-close --no-cancel 2>/dev/null
+      if [ "$(cat "$CFG/modelo-local.rc" 2>/dev/null)" = "0" ]; then
+        zenity --info --title="Chase" --text="Modelo local listo. Chase ya puede pensar sin internet." 2>/dev/null
+      else
+        zenity --error --title="Chase" --width=520 --text="El modelo local no quedo listo. El detalle quedo en $CFG/modelo-local.log. Puedes reintentarlo desde Configura Chase o usar una API." 2>/dev/null
+      fi
+    else
+      zenity --error --title="Chase" --width=520 --text="Para descargar el modelo local la primera vez necesitas internet. Conecta el WiFi y vuelve a Configura Chase." 2>/dev/null
     fi ;;
-  "Solo herramientas") umask 077; printf 'CHASE_LANG=es\nCHASE_SOLO_LOCAL=1\n' > "$CFG/chase.env"; chmod 600 "$CFG/chase.env"; zenity --info --title="Chase" --text="Listo: herramientas locales activas, 0 tokens." 2>/dev/null ;;
+  "API en la nube")
+    DATOS=$(zenity --forms --title="Tu API" --width=520 \
+      --text="Pega tu clave. Se guarda solo en tu equipo, en un archivo privado (permisos 600). ChaseOS nunca la envia a nadie mas que a tu proveedor." \
+      --add-entry="Proveedor (7api, openrouter...)" --add-password="Clave API" --separator="|" 2>/dev/null)
+    if [ -n "$DATOS" ]; then
+      umask 077
+      printf 'CHASE_LANG=es\nCHASE_PROVEEDOR=%s\nCHASE_API_KEY=%s\n' \
+        "$(printf '%s' "$DATOS" | cut -d'|' -f1)" "$(printf '%s' "$DATOS" | cut -d'|' -f2)" > "$CFG/chase.env"
+      chmod 600 "$CFG/chase.env"
+      zenity --info --title="Chase" --text="Listo: Chase quedo configurado con tu API." 2>/dev/null
+    fi ;;
+  "Solo herramientas")
+    umask 077; printf 'CHASE_LANG=es\nCHASE_SOLO_LOCAL=1\n' > "$CFG/chase.env"; chmod 600 "$CFG/chase.env"
+    zenity --info --title="Chase" --text="Listo: herramientas locales activas, 0 tokens. Cuando quieras modelo, abre Configura Chase." 2>/dev/null ;;
 esac
+touch "$CFG/.asistente-hecho"
+zenity --info --title="ChaseOS" --width=560 \
+  --text="Ya esta. En el escritorio tienes: Configura Chase, Centro ChaseOS (instalar, tienda, respaldo, accesibilidad y ayuda), el navegador y tus archivos.\n\nSi grabaste esta USB con persistencia, tus cambios se guardan al apagar." 2>/dev/null

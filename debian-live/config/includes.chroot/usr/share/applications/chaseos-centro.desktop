@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Centro ChaseOS
+Comment=WiFi, instalar, tienda, respaldo, accesibilidad y ayuda
+Exec=/usr/local/bin/chaseos-centro
+Icon=applications-system
+Categories=Utility;
+Terminal=false

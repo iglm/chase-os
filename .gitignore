@@ -1,7 +1,7 @@
 *.tar.gz
 *.iso
 *.img
-config/
+/config/
 cerebro/
 ChaseUSB/
 .env

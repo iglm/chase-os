@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ayuda visual ChaseOS
+Comment=Guia con dibujos: Rufus, Secure Boot HP y primeros pasos
+Exec=firefox-esr /usr/share/chaseos/ayuda.html
+Icon=help-browser
+Categories=Utility;
+Terminal=false

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<title>Ayuda visual ChaseOS</title>
+<style>body{font-family:sans-serif;max-width:820px;margin:2em auto;padding:0 1em;line-height:1.55;font-size:18px}
+h1{color:#14532d} .paso{background:#f0fdf4;border:2px solid #86efac;border-radius:14px;padding:1em 1.2em;margin:1em 0}
+svg{display:block;margin:.5em auto} .ojo{background:#fef9c3;border-color:#fde047}</style></head><body>
+<h1>Ayuda visual de ChaseOS</h1>
+<p>ChaseOS es Debian con escritorio en español, teclado latinoamericano y Chase
+precargado. Puedes probarlo desde la USB sin tocar tu disco.</p>
+<div class="paso"><h2>1. Graba la USB con Rufus (en Windows)</h2>
+<svg width="520" height="110"><rect x="10" y="20" width="220" height="70" rx="12" fill="#dcfce7" stroke="#16a34a"/>
+<text x="30" y="62" font-size="20">ISO ChaseOS</text><text x="245" y="62" font-size="28">→</text>
+<rect x="290" y="20" width="220" height="70" rx="12" fill="#dbeafe" stroke="#2563eb"/>
+<text x="320" y="62" font-size="20">USB (se borra)</text></svg>
+<p>Abre Rufus, elige tu USB, pulsa SELECCIONAR y escoge la ISO de ChaseOS.
+Esquema de partición GPT y sistema destino UEFI. Pulsa EMPEZAR y, si pregunta,
+elige modo DD. La USB se borra completa: respalda lo que tenga.</p></div>
+<div class="paso"><h2>2. Arranca desde la USB (HP: F9, configuración F10)</h2>
+<svg width="520" height="110"><rect x="10" y="15" width="500" height="80" rx="12" fill="#111827"/>
+<text x="35" y="52" font-size="20" fill="#fff">HP · pulsa Esc y luego F9: Boot Menu</text>
+<text x="35" y="82" font-size="18" fill="#fde047">Elige tu USB UEFI. F10 = configuración / Secure Boot</text></svg>
+<p>Con la USB conectada, enciende el equipo y pulsa <b>Esc</b> y luego <b>F9</b>
+para el menú de arranque; elige la USB. ChaseOS trae arranque seguro firmado
+(shim de Debian), así que Secure Boot puede quedar activado. Si tu equipo lo
+rechaza, entra con <b>F10</b> → Security → Secure Boot Configuration y desactívalo
+solo para probar.</p></div>
+<div class="paso"><h2>3. Primer arranque: WiFi antes que la API</h2>
+<p>El asistente gráfico te saluda en español, te ofrece conectar el WiFi con
+ventanas (elige tu red y escribe la clave oculta) y luego te pregunta cómo
+quieres que piense Chase: modelo local gratis, API en la nube con tu clave o
+solo herramientas a 0 tokens. Sin terminal.</p></div>
+<div class="paso"><h2>4. Guarda tus cambios: persistencia</h2>
+<p>ChaseOS arranca con persistencia activada. Si tu USB tiene una partición
+llamada <b>persistence</b> con el archivo <b>persistence.conf</b> (una línea:
+<code>/ union</code>), tus archivos y configuración se guardan entre arranques.
+Sin esa partición, la sesión es de prueba y se olvida al apagar.</p></div>
+<div class="paso ojo"><h2>5. Instalar en el disco (opcional)</h2>
+<p>Desde el Centro ChaseOS puedes abrir el instalador gráfico Calamares, con
+cifrado opcional del disco. Instalar puede borrar el disco que elijas: lee cada
+pantalla. Para probar no necesitas instalar nada.</p></div>
+<div class="paso"><h2>Si algo falla</h2>
+<p>Revisa el orden de arranque y Secure Boot, prueba otro puerto USB, vuelve a
+grabar la ISO y verifica su huella SHA-256 con el archivo .sha256 publicado.
+Tus datos de persistencia viven en la partición persistence: no la formatees.</p></div>
+<p>Autor: Lucas Mateo Tabares Franco · Licencia MIT</p></body></html>

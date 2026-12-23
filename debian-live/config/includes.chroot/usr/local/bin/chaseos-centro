@@ -1,0 +1,44 @@
+#!/bin/sh
+# Centro ChaseOS: todo con ventanas en espanol, sin terminal.
+# Autor: Lucas Mateo Tabares Franco - Licencia MIT
+export LANG=es_CO.UTF-8
+OP=$(zenity --list --title="Centro ChaseOS" --width=640 --height=520 \
+  --text="Que quieres hacer?" --column="Opcion" --column="Para que sirve" \
+  "Conectar WiFi" "Elegir tu red y escribir la clave, con ventanas" \
+  "Configura Chase" "Modelo local, API en la nube o solo herramientas" \
+  "Instalar ChaseOS en el disco" "Instalador grafico Calamares (borra el disco que elijas)" \
+  "Tienda de aplicaciones" "Instalar programas con GNOME Software, en espanol" \
+  "Respaldo de mi carpeta" "Copiar tus archivos a otra USB o disco (Deja Dup)" \
+  "Actualizar Chase (reversible)" "Descarga la version nueva verificada y guarda la anterior" \
+  "Accesibilidad" "Letra grande, lector de pantalla Orca y teclado en pantalla" \
+  "Cifrado y discos" "Ver discos y cifrar una USB o particion (Discos de GNOME)" \
+  "Persistencia USB" "Como guardar tus cambios entre arranques" \
+  "Ayuda visual" "Guia con dibujos: Rufus, Secure Boot HP y primeros pasos" \
+  "Recuperacion" "Si algo falla: que revisar y como volver atras" 2>/dev/null)
+case "$OP" in
+  "Conectar WiFi") /usr/local/bin/chase-wifi ;;
+  "Configura Chase") /usr/local/bin/chase-asistente-grafico --forzar ;;
+  "Instalar ChaseOS en el disco")
+    zenity --question --title="Instalar ChaseOS" --width=540 --text="El instalador grafico Calamares te guiara paso a paso.\n\nOjo: instalar puede borrar el disco que elijas. Si solo quieres probar, cierra esto y sigue en modo vivo: no toca tu disco." --ok-label="Abrir instalador" --cancel-label="Cancelar" 2>/dev/null && \
+    (pkexec calamares >/dev/null 2>&1 || calamares >/dev/null 2>&1 || zenity --error --title="Instalador" --text="Calamares no abrio. Revisa la ayuda visual o sigue en modo vivo con persistencia." 2>/dev/null) ;;
+  "Tienda de aplicaciones") gnome-software >/dev/null 2>&1 & ;;
+  "Respaldo de mi carpeta") deja-dup >/dev/null 2>&1 & ;;
+  "Actualizar Chase (reversible)") /usr/local/bin/chase-actualizar ;;
+  "Accesibilidad")
+    A=$(zenity --list --title="Accesibilidad" --width=560 --height=340 --text="Elige una ayuda:" --column="Opcion" \
+      "Letra grande" "Lector de pantalla (Orca)" "Teclado en pantalla (Onboard)" "Letra normal" 2>/dev/null)
+    case "$A" in
+      "Letra grande") xfconf-query -c xsettings -p /Gtk/FontName -s "DejaVu Sans 16" 2>/dev/null; xfconf-query -c xfwm4 -p /general/title_font -s "DejaVu Sans Bold 16" 2>/dev/null; zenity --info --text="Letra grande activada." 2>/dev/null;;
+      "Letra normal") xfconf-query -c xsettings -p /Gtk/FontName -s "DejaVu Sans 11" 2>/dev/null; zenity --info --text="Letra normal activada." 2>/dev/null;;
+      "Lector de pantalla (Orca)") orca >/dev/null 2>&1 & ;;
+      "Teclado en pantalla (Onboard)") onboard >/dev/null 2>&1 & ;;
+    esac ;;
+  "Cifrado y discos")
+    zenity --info --title="Cifrado opcional" --width=560 --text="En Discos de GNOME puedes formatear una USB o particion con cifrado LUKS y clave propia.\n\nEl cifrado del disco interno se elige durante la instalacion con Calamares. Sin tu clave no hay forma de recuperar los datos cifrados: guardala bien." 2>/dev/null
+    gnome-disks >/dev/null 2>&1 & ;;
+  "Persistencia USB")
+    zenity --info --title="Persistencia USB" --width=580 --text="ChaseOS arranca con persistencia activada: si tu USB tiene una particion llamada persistence con el archivo persistence.conf (linea: / union), tus archivos, WiFi y configuracion se guardan entre arranques.\n\nSin esa particion, la sesion es de prueba y todo se olvida al apagar. La guia visual explica como crearla con Rufus o GParted." 2>/dev/null ;;
+  "Ayuda visual") firefox-esr /usr/share/chaseos/ayuda.html >/dev/null 2>&1 & ;;
+  "Recuperacion")
+    zenity --info --title="Recuperacion" --width=580 --text="Si ChaseOS no arranca:\n1) Revisa Secure Boot y el orden de arranque (F10/F9 en HP, ver ayuda visual).\n2) Prueba otro puerto USB y vuelve a grabar la ISO verificando su SHA-256.\n3) Si actualizaste Chase y algo fallo, el Centro guarda la version anterior y chase-actualizar puede revertirla.\n4) Tus archivos de la persistencia viven en la particion persistence: no la formatees." 2>/dev/null ;;
+esac

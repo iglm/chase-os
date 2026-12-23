@@ -1,141 +1,42 @@
 #!/bin/sh
-# chase-wifi - Conectar el wifi en la sesion live de ChaseOS, en
-# lenguaje llano y sin tocar el disco interno.
-# Autor: Lucas Mateo Tabares Franco - Licencia MIT
-#
-# Uso:
-#   chase-wifi            lista las redes visibles y pregunta
-#   chase-wifi --lista    solo lista las redes visibles
-#   chase-wifi "MiRed"    conecta a esa red (pide la clave oculta)
-#
-# La clave se escribe oculta, nunca se imprime ni se guarda en
-# disco: la configuracion vive en RAM (/run/chaseos) y muere al
-# apagar. Requiere los paquetes Alpine wpa_supplicant, iw y
-# dhcpcd, precargados en la ISO; sin ellos lo declara y dice el
-# siguiente paso (cable de red o chaseos-diag red).
-set -u
-
-decir() { printf '%s\n' "$*"; }
-fallo() { printf '%s\n' "$*" >&2; exit 1; }
-
-for cmd in iw wpa_supplicant dhcpcd; do
-  command -v "$cmd" >/dev/null 2>&1 || fallo "ChaseOS: falta $cmd en esta sesion, asi que el wifi no puede conectar todavia.
-Siguiente paso: conecta un cable de red (la red cableada entra sola) o corre: chaseos-diag red"
-done
-
-# Interfaz inalambrica: la que declare /sys/class/net/*/wireless o
-# la que nombre iw. Sin interfaz no hay wifi que conectar: puede
-# ser firmware ausente, y chaseos-diag lo nombra.
-IFACE=""
-for d in /sys/class/net/*; do
-  [ -d "$d/wireless" ] || continue
-  IFACE=${d##*/}
-  break
-done
-if [ -z "$IFACE" ]; then
-  IFACE=$(iw dev 2>/dev/null | awk '$1 == "Interface" {print $2; exit}')
-fi
-[ -n "$IFACE" ] || fallo "ChaseOS: no veo ninguna tarjeta wifi en este equipo.
-Puede ser que el equipo no tenga wifi, que este apagada con la
-tecla Fn o interruptor fisico, o que falte su firmware.
-Siguiente paso: revisa el interruptor wifi y corre: chaseos-diag red"
-
-command -v rfkill >/dev/null 2>&1 && rfkill unblock wifi 2>/dev/null || true
-ip link set "$IFACE" up 2>/dev/null || ifconfig "$IFACE" up 2>/dev/null || true
-
-listar() {
-  # SSID visibles, sin duplicados, uno por linea.
-  iw dev "$IFACE" scan 2>/dev/null \
-    | sed -n 's/^[[:space:]]*SSID: //p' \
-    | awk 'length($0) > 0 && !seen[$0]++'
-}
-
-if [ "${1:-}" = "--lista" ]; then
-  decir "Redes wifi visibles desde $IFACE:"
-  redes=$(listar)
-  if [ -n "$redes" ]; then printf '%s\n' "$redes" | sed 's/^/  - /'
-  else decir "  (ninguna: acerca el equipo al router o revisa que el wifi este encendido)"; fi
-  exit 0
-fi
-
-SSID=${1:-}
-if [ -z "$SSID" ]; then
-  decir "Redes wifi visibles desde $IFACE:"
-  redes=$(listar)
-  [ -n "$redes" ] || fallo "ChaseOS: no veo ninguna red wifi cerca.
-Siguiente paso: acerca el equipo al router, espera unos segundos
-y vuelve a correr: chase-wifi"
-  printf '%s\n' "$redes" | awk '{printf "  %d) %s\n", NR, $0}'
-  printf 'Numero de tu red (o escribe el nombre exacto): '
-  IFS= read -r eleccion || fallo "ChaseOS: no lei tu eleccion. Vuelve a correr: chase-wifi"
-  case "$eleccion" in
-    ''|*[!0-9]*) SSID=$eleccion ;;
-    *) SSID=$(printf '%s\n' "$redes" | sed -n "${eleccion}p")
-       [ -n "$SSID" ] || fallo "ChaseOS: ese numero no esta en la lista. Vuelve a correr: chase-wifi" ;;
-  esac
-fi
-
-case "$SSID" in
-  -*) fallo "ChaseOS: ese nombre de red empieza por guion y no lo puedo usar seguro.
-Siguiente paso: elige tu red por el numero de la lista." ;;
-esac
-# Clave oculta: nunca se imprime ni viaja por argumentos.
-printf 'Clave de "%s" (Enter si es red abierta; no se vera al escribir): ' "$SSID"
-stty -echo 2>/dev/null || true
-IFS= read -r CLAVE || CLAVE=""
-stty echo 2>/dev/null || true
-printf '\n'
-
-mkdir -p /run/chaseos
-chmod 700 /run/chaseos
-CONF=/run/chaseos/wpa.conf
-umask 077
-if [ -n "$CLAVE" ]; then
-  if command -v wpa_passphrase >/dev/null 2>&1; then
-    # La clave entra por stdin, no por la linea de comandos.
-    printf '%s\n' "$CLAVE" | wpa_passphrase "$SSID" 2>/dev/null | grep -v '^#psk=' > "$CONF" \
-      || fallo "ChaseOS: no pude preparar la conexion a \"$SSID\".
-Siguiente paso: revisa que la clave tenga al menos 8 caracteres y reintenta."
+# chase-wifi en Debian: NetworkManager (nmcli) con ventanas zenity si
+# hay escritorio; sin escritorio, lista en texto. La clave va oculta
+# y nunca se imprime. Autor: Lucas Mateo Tabares Franco - MIT
+export LANG=es_CO.UTF-8
+grafico() { [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
+command -v nmcli >/dev/null 2>&1 || { echo "Falta NetworkManager (nmcli). Conecta un cable de red."; exit 1; }
+nmcli radio wifi on >/dev/null 2>&1 || true
+nmcli dev wifi rescan >/dev/null 2>&1 || true
+sleep 2
+REDES=$(nmcli -t -f SSID dev wifi list 2>/dev/null | awk 'length($0)>0 && !seen[$0]++')
+if [ "${1:-}" = "--lista" ]; then printf '%s\n' "$REDES"; exit 0; fi
+RED="${1:-}"
+if [ -z "$RED" ]; then
+  [ -n "$REDES" ] || { grafico && zenity --error --title="WiFi" --text="No veo redes WiFi cerca. Revisa que el WiFi este encendido (tecla Fn) y vuelve a intentarlo." 2>/dev/null; echo "No veo redes WiFi cerca."; exit 1; }
+  if grafico; then
+    RED=$(printf '%s\n' "$REDES" | zenity --list --title="Elige tu red WiFi" --text="Toca tu red y luego Aceptar:" --column="Red WiFi" --height=380 --width=420 2>/dev/null)
   else
-    fallo "ChaseOS: falta wpa_passphrase en esta sesion.
-Siguiente paso: conecta un cable de red o corre: chaseos-diag red"
+    printf '%s\n' "$REDES" | awk '{printf "%d) %s\n",NR,$0}'
+    printf 'Numero de tu red: '; read -r n; RED=$(printf '%s\n' "$REDES" | sed -n "${n}p")
   fi
+fi
+[ -n "$RED" ] || exit 0
+if grafico; then
+  CLAVE=$(zenity --password --title="Clave de $RED" --text="Escribe la clave de tu red WiFi (dejalo vacio si es red abierta):" 2>/dev/null) || exit 0
 else
-  ssid_esc=$(printf '%s' "$SSID" | sed 's/\\/\\\\/g; s/"/\\"/g')
-  printf 'network={\n\tssid="%s"\n\tkey_mgmt=NONE\n}\n' "$ssid_esc" > "$CONF"
+  printf 'Clave de "%s" (Enter si es abierta; no se vera): ' "$RED"
+  stty -echo 2>/dev/null; read -r CLAVE; stty echo 2>/dev/null; echo
+fi
+if [ -n "$CLAVE" ]; then
+  nmcli dev wifi connect "$RED" password "$CLAVE" >/dev/null 2>&1; RC=$?
+else
+  nmcli dev wifi connect "$RED" >/dev/null 2>&1; RC=$?
 fi
 CLAVE=""
-chmod 600 "$CONF"
-
-# Un solo wpa_supplicant por interfaz: el anterior se detiene.
-if [ -f "/run/chaseos/wpa-$IFACE.pid" ]; then
-  kill "$(cat "/run/chaseos/wpa-$IFACE.pid")" 2>/dev/null || true
-  sleep 1
+if [ $RC -eq 0 ]; then
+  grafico && zenity --info --title="ChaseOS" --text="Conectado a $RED. Ya tienes internet." 2>/dev/null
+  echo "WiFi conectado a $RED."
+else
+  grafico && zenity --error --title="ChaseOS" --text="No pude conectar a $RED. Revisa la clave o usa el icono de red arriba a la derecha." 2>/dev/null
+  echo "No pude conectar a $RED. Revisa la clave."; exit 1
 fi
-# Ningun otro wpa_supplicant debe ocupar la interfaz (hook de dhcpcd
-# desactivado en /etc/dhcpcd.conf; esto es el cinturon).
-for pid in $(pgrep wpa_supplicant 2>/dev/null); do kill "$pid" 2>/dev/null || true; done
-sleep 1
-decir "Conectando a \"$SSID\"..."
-wpa_supplicant -B -i "$IFACE" -c "$CONF" -P "/run/chaseos/wpa-$IFACE.pid" >/dev/null 2>&1 \
-  || fallo "ChaseOS: el wifi no arranco en $IFACE.
-Siguiente paso: corre chaseos-diag red y pasanos esa salida o una foto."
-
-# Direccion por DHCP con espera acotada.
-dhcpcd -q -t 30 "$IFACE" >/dev/null 2>&1 || true
-i=0
-IP=""
-while [ "$i" -lt 30 ]; do
-  IP=$(ip -4 -o addr show dev "$IFACE" 2>/dev/null | awk '{split($4, a, "/"); print a[1]; exit}')
-  [ -n "$IP" ] && break
-  i=$((i + 1)); sleep 1
-done
-if [ -z "$IP" ]; then
-  fallo "ChaseOS: me acerque a \"$SSID\" pero no recibi direccion de red.
-Lo mas probable: clave incorrecta o el router no entrega direcciones.
-Siguiente paso: vuelve a correr chase-wifi y revisa la clave, o
-conecta un cable de red. Para el detalle: chaseos-diag red"
-fi
-decir "🟢 Wifi conectado a \"$SSID\" (direccion $IP en $IFACE)."
-decir "La clave quedo solo en RAM: al apagar, se olvida."
-decir "Siguiente paso: chaseos-diag red para confirmar internet, y a usar Chase."

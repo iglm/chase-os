@@ -19,7 +19,7 @@ descubrirlo a punta de fotos.
 - La ISO de escritorio de ChaseOS, desde la
   [vitrina](https://chase.lucasmateo.cloud/#descargar-chaseos) o la
   [release](https://github.com/iglm/chase-os/releases). Es el archivo
-  `chaseos-0.54-x86_64.iso`; los archivos `.sha256` y `latest.json`
+  `chaseos-0.56-debian-x86_64.iso`; los archivos `.sha256` y `latest.json`
   son solo verificación, no se graban.
 - [Rufus](https://rufus.ie), gratis, en Windows.
 
@@ -29,7 +29,7 @@ descubrirlo a punta de fotos.
 2. En **Dispositivo** elige tu USB. Revisa dos veces que sea la USB y
    no otro disco: lo que elijas se borra.
 3. En **Elección de arranque** pulsa **SELECCIONAR** y escoge
-   `chaseos-0.54-x86_64.iso`.
+   `chaseos-0.56-debian-x86_64.iso`.
 4. Deja el resto como Rufus lo propone, que es lo que funcionó en la
    prueba real:
 
@@ -101,7 +101,7 @@ ponlo en **Disabled**, guarda con F10 y arranca desde la USB.
 Desde la próxima ISO, ChaseOS trae por defecto el teclado **español
 Latinoamérica (latam)** en consola y escritorio, para que la ñ, las
 tildes y los signos queden donde están en los teclados de Colombia y
-la región. En la ISO 0.54 la consola cargaba primero el mapa de
+la región. En la ISO Debian vigente el teclado latinoamericano (latam) es el defecto en consola, X11 y lightdm; en la ISO 0.54 la consola cargaba primero el mapa de
 España (`es`); si una tecla no coincide, en consola se corrige con
 `loadkeys latam` y en escritorio con `setxkbmap latam`.
 
