@@ -1,5 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Chase Desktop
-Exec=xfce4-terminal -e /usr/local/bin/chase-asistente
+Comment=Configura Chase con ventanas, sin terminal
+Exec=/usr/local/bin/chase-asistente-grafico
 X-GNOME-Autostart-enabled=true
