@@ -10,7 +10,7 @@
 
 [Vitrine](https://chase.lucasmateo.cloud) · [Chase, o agente](https://github.com/iglm/chase)
 
-[![Release do Chase](https://img.shields.io/badge/Chase-release%20m%C3%A1s%20reciente-2ea44f)](https://github.com/iglm/chase/releases/latest)
+[![Release do Chase](https://img.shields.io/badge/Chase-release%20m%C3%A1s%20reciente-2ea44f)](https://github.com/iglm/chase/releases/tag/v0.53)
 [![Licença MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 [![Vitrine](https://img.shields.io/badge/vitrina-chase.lucasmateo.cloud-orange)](https://chase.lucasmateo.cloud)
 
@@ -45,7 +45,7 @@ Separá-los é deliberado: o agente evolui em `iglm/chase` e a camada de arranqu
 
 | O que queres | Onde está | Como |
 |---|---|---|
-| **Camada USB mini sistema operacional** (`chaseusb.apkovl.tar.gz`) | [Release mais recente do Chase](https://github.com/iglm/chase/releases/latest) | Baixa-a dessa release, verifica o seu SHA-256 publicado e segue o [guia USB](docs/guia-usb.md) |
+| **Camada USB mini sistema operacional** (`chaseusb.apkovl.tar.gz`) | [Release mais recente do Chase](https://github.com/iglm/chase/releases/tag/v0.53) | Baixa-a dessa release, verifica o seu SHA-256 publicado e segue o [guia USB](docs/guia-usb.md) |
 | **USB portátil** (corre dentro de Windows/Linux/macOS já ligado) | Release do Chase + [guia USB portátil](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | Duplo clique no lançador; config e cérebro ficam no USB |
 | **Preparar o USB arrancável passo a passo** | [docs/guia-usb.md](docs/guia-usb.md) | Alpine standard x86_64 + overlay na raiz + persistência `CHASEDATA` |
 | **Provar ao vivo ou instalar junto ao Windows** | [docs/live-e-instalador.md](docs/live-e-instalador.md) | `chase-install` detecta e mostra o plano; nunca encolhe o Windows por sua conta |
@@ -57,9 +57,56 @@ Separá-los é deliberado: o agente evolui em `iglm/chase` e a camada de arranqu
 1. USB de 2 GB ou mais (8 GB se guardares documentos). **Prepará-lo apaga o seu conteúdo**: backup primeiro.
 2. Baixa a imagem **standard x86_64** do Alpine Linux do seu site oficial e verifica o checksum.
 3. Cria o meio arrancável do Alpine numa partição FAT32 (`setup-bootable` é a rota oficial).
-4. Copia `chaseusb.apkovl.tar.gz` da [release do Chase](https://github.com/iglm/chase/releases/latest) para a raiz da partição de arranque. O nome importa: o hostname é `chaseusb`.
+4. Copia `chaseusb.apkovl.tar.gz` da [release do Chase](https://github.com/iglm/chase/releases/tag/v0.53) para a raiz da partição de arranque. O nome importa: o hostname é `chaseusb`.
 5. Cria a persistência: segunda partição etiquetada exatamente `CHASEDATA` (recomendado) ou pasta `ChaseUSB/` na partição de arranque.
 6. Arranca a partir do USB (menu UEFI/BIOS). Da primeira vez, o Chase abre `setup` no console e guarda a configuração no USB. Não coles chaves em chats nem repos.
+
+## 📊 ChaseOS v0.52 e Chase v0.53: versões, ISOs e instaladores reais
+
+Data verified against the real releases on 2026-12-23: [ChaseOS v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) (2026-12-22) is the bootable ISO with Chase v0.52 preloaded on Alpine Linux 3.25.1; [Chase v0.53](https://github.com/iglm/chase/releases/tag/v0.53) (2026-12-22) is the newest standalone agent. They are different versions and are not mixed.
+
+### Current versions compared
+
+| Piece | Version and date | What it is | Where |
+|---|---|---|---|
+| **ChaseOS** | v0.52 · 2026-12-22 | Bootable Alpine diskless operating system with Chase v0.52 preloaded | [release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) |
+| **Chase** | v0.53 · 2026-12-22 | The lightweight personal agent (single Go binary) for your everyday system | [release v0.53](https://github.com/iglm/chase/releases/tag/v0.53) |
+
+### ChaseOS v0.52 ISOs (real sizes)
+
+| Edition | Arquivo (download direto) | Tamanho real |
+|---|---|---|
+| Lightweight desktop (recommended) | [chaseos-0.52-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso) | 744 488 960 B |
+| SHA-256 of the desktop ISO | [chaseos-0.52-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256) | 90 B |
+| Terminal only (old PCs or little RAM) | [chaseos-0.52-terminal-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso) | 638 582 784 B |
+| SHA-256 of the terminal ISO | [chaseos-0.52-terminal-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256) | 99 B |
+| Machine-readable release manifest | [latest.json](https://github.com/iglm/chase-os/releases/download/v0.52/latest.json) | 1 697 B |
+
+### O que você quer? Onde está? Como se usa?
+
+| What you want | Where | How |
+|---|---|---|
+| ISO booteable ChaseOS v0.52 | [release v0.52](https://github.com/iglm/chase-os/releases/tag/v0.52) | USB → live · [docs/iso-booteable.md](docs/iso-booteable.md) |
+| `chaseusb.apkovl.tar.gz` | [Chase v0.53](https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz) · 9 278 324 B | Alpine + overlay + `CHASEDATA` · [docs/guia-usb.md](docs/guia-usb.md) |
+| USB portable Windows/Linux/macOS | [Chase v0.53](https://github.com/iglm/chase/releases/download/v0.53/chase-usb-portable.zip) · 44 970 590 B | [docs/usb-portable.md](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) |
+| `chase-install` | [docs/live-e-instalador.md](docs/live-e-instalador.md) | live → junto a Windows / todo el disco; nunca encoge Windows |
+| `chase-semaforo` 🟢🟡🔴 | [rootfs/usr/local/bin/chase-semaforo](rootfs/usr/local/bin/chase-semaforo) | 🟢 live · 🟡 junto a Windows · 🔴 todavía no |
+| Vitrina / Showcase | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud/) | [site/](site/) |
+| `scripts/build-overlay.sh` | [scripts/build-overlay.sh](scripts/build-overlay.sh) | binario Chase verificado → `chaseusb.apkovl.tar.gz` |
+
+### ChaseOS boot flow
+
+```mermaid
+flowchart TD
+    USB["USB · ISO ChaseOS v0.52 o Alpine + chaseusb.apkovl.tar.gz"] --> ALP["Alpine Linux 3.25.1 diskless en RAM"]
+    ALP --> DATA{"¿CHASEDATA verificada?"}
+    DATA -->|"sí / yes"| PERS["Persistencia CHASEDATA / ChaseUSB"]
+    DATA -->|"no"| RAM["Sesión RAM declarada"]
+    PERS --> CH["Chase v0.52 en consola / escritorio"]
+    RAM --> CH
+    CH --> SEM["chase-semaforo 🟢🟡🔴 solo lectura"]
+    SEM --> INST["chase-install: live · junto a Windows · todo el disco"]
+```
 
 ---
 
@@ -137,7 +184,7 @@ A prova simula modos, papéis de Telegram, persistência e conteúdo do apkovl s
 | Rede com fio é a rota confiável | Wi-Fi depende do chip e não se promete em qualquer portátil |
 | O USB guarda chaves em `config/chase.env` | Trata-o como chave: backup cifrado e rotação se se perder |
 | Falta prova em hardware real por equipamento | Há que arrancar um USB concreto e confirmar rede, console e persistência após reiniciar; a camada prova-se sem hardware com [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
-| Sem release própria neste repo | O overlay baixa-se das [releases do Chase](https://github.com/iglm/chase/releases/latest) |
+| Sem release própria neste repo | O overlay baixa-se das [releases do Chase](https://github.com/iglm/chase/releases/tag/v0.53) |
 | Kernel Rust em etapa 3 | Já saiu de boot services: alocador, ecrã GOP e teclado PS/2 próprios, verificada em QEMU a teclar após a saída; ainda não corre o agente nem promete datas |
 
 ---
@@ -188,7 +235,7 @@ Se o ChaseOS te serve, podes apoiar o trabalho de Lucas Mateo Tabares Franco:
 
 **ChaseOS** · Autor: **Lucas Mateo Tabares Franco** · Licença [MIT](LICENSE)
 
-[Vitrine](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Releases do Chase](https://github.com/iglm/chase/releases/latest)
+[Vitrine](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Releases do Chase](https://github.com/iglm/chase/releases/tag/v0.53)
 
 *O Chase sim usa IA, extremamente eficientemente: ferramentas locais primeiro, modelo só quando faz falta.*
 

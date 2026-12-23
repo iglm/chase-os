@@ -61,7 +61,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 </style>
 </head>
 <body>
-<header><nav><b>🐶 Chase</b><a href="#que-es">Qué es</a><a href="#como-trabaja">Cómo trabaja</a><a href="#instalar">Instalar</a><a href="#chaseos">ChaseOS</a><a href="#videos">Videos</a><a href="#faq">Preguntas</a><a href="#apoyar">Apoyar</a><span class="sp"></span><a href="https://lucasmateo.cloud/">lucasmateo.cloud</a><a href="https://github.com/iglm/chase">GitHub</a></nav></header>
+<header><nav><b>🐶 Chase</b><a href="#que-es">Qué es</a><a href="#como-trabaja">Cómo trabaja</a><a href="#instalar">Instalar</a><a href="#chaseos">ChaseOS</a><a href="#arquitectura">Arquitectura</a><a href="#videos">Videos</a><a href="#faq">Preguntas</a><a href="#apoyar">Apoyar</a><span class="sp"></span><a href="https://lucasmateo.cloud/">lucasmateo.cloud</a><a href="https://github.com/iglm/chase">GitHub</a></nav></header>
 <main>
 
 <section class="hero">
@@ -246,6 +246,53 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <p>Un sistema operativo tradicional arranca y espera órdenes programa por programa. Un <strong>sistema operativo agéntico</strong> arranca con un agente residente que conoce su memoria, sus herramientas, sus límites y su trabajo pendiente, y coordina las piezas en lenguaje natural. ChaseOS sobre Alpine es el producto de hoy; ChaseOS nativo en Rust es la base propia que madura etapa por etapa; Chase, el agente en Go, habita ambos sin cambiar su esquema.</p>
 <p><a href="https://github.com/iglm/chase-os/blob/main/docs/vision.md">Leer la visión completa en GitHub →</a></p>
 <div class="note"><strong>Estado honesto de ChaseOS:</strong> la ISO publicada es la v0.52 con Chase v0.52 precargado y coincide con el manifiesto del repo (2026-12-22, caduca 2026-12-29): ya no es una ISO obsoleta. Está construida y publicada por CI y probada arrancando en QEMU (UEFI y BIOS; la variante Secure Boot, que se construye en local y no viene en esta release, en QEMU/OVMF con claves Microsoft); la prueba en hardware real de cada modelo sigue pendiente. La edición Secure Boot cubre el arranque live desde USB, no aún la instalación a disco, e instalar al ladito de Windows sigue bloqueado hasta probarlo en hardware real con respaldo: hoy lo seguro es el modo live desde USB sin tocar el disco. La persistencia de la USB no va cifrada: trátala como una llave y no guardes ahí secretos. El núcleo Rust es un laboratorio en etapa 3 verificado en QEMU; todavía no corre al agente. Nada de esto es una «nueva generación» prometida: es lo que hay, medido y declarado.</div>
+</section>
+
+<section id="arquitectura">
+<h2>Arquitectura y flujo, con datos reales</h2>
+<p>Así trabaja Chase v0.53 y así arranca ChaseOS v0.52. El diagrama resume el flujo real descrito en los repos: manos locales primero a 0 tokens, modelo solo cuando hace falta, verificación con evidencia; y en ChaseOS, Alpine diskless en RAM con persistencia <code>CHASEDATA</code> verificada o sesión RAM declarada, semáforo solo lectura e instalador que nunca encoge Windows.</p>
+<figure>
+<svg viewBox="0 0 1080 340" role="img" aria-label="Diagrama de flujo: usuario, Chase v0.53, manos locales o modelo, verificación; y arranque ChaseOS v0.52 con Alpine, CHASEDATA, semáforo e instalador" style="width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)">
+<defs><marker id="fl" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7ed957"/></marker></defs>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#f2f7ea" text-anchor="middle">
+<rect x="20" y="40" width="170" height="64" rx="14" fill="#1a2614" stroke="#7ed957"/><text x="105" y="68">👤 Usuario</text><text x="105" y="92" font-size="14" fill="#c6d6b4">lenguaje natural</text>
+<rect x="250" y="40" width="210" height="64" rx="14" fill="#1a2614" stroke="#7ed957"/><text x="355" y="68">🐶 Chase v0.53</text><text x="355" y="92" font-size="14" fill="#c6d6b4">binario Go único</text>
+<rect x="520" y="10" width="230" height="56" rx="14" fill="#131a11" stroke="#33482a"/><text x="635" y="34">🖐️ Manos locales</text><text x="635" y="56" font-size="14" fill="#c6d6b4">exactas · 0 tokens</text>
+<rect x="520" y="86" width="230" height="56" rx="14" fill="#131a11" stroke="#33482a"/><text x="635" y="110">🧠 Modelo elegido</text><text x="635" y="132" font-size="14" fill="#c6d6b4">local o nube, tú eliges</text>
+<rect x="810" y="40" width="240" height="64" rx="14" fill="#1a2614" stroke="#7ed957"/><text x="930" y="68">✅ Verificación</text><text x="930" y="92" font-size="14" fill="#c6d6b4">con evidencia</text>
+<rect x="20" y="210" width="230" height="64" rx="14" fill="#1a2614" stroke="#7ed957"/><text x="135" y="238">💿 USB ChaseOS v0.52</text><text x="135" y="262" font-size="14" fill="#c6d6b4">ISO o capa overlay</text>
+<rect x="310" y="210" width="230" height="64" rx="14" fill="#131a11" stroke="#33482a"/><text x="425" y="238">🏔️ Alpine 3.25.1</text><text x="425" y="262" font-size="14" fill="#c6d6b4">diskless en RAM</text>
+<rect x="600" y="210" width="210" height="64" rx="14" fill="#131a11" stroke="#33482a"/><text x="705" y="238">💾 CHASEDATA</text><text x="705" y="262" font-size="14" fill="#c6d6b4">o sesión RAM declarada</text>
+<rect x="850" y="210" width="210" height="64" rx="14" fill="#1a2614" stroke="#7ed957"/><text x="955" y="238">🚦 Semáforo 🟢🟡🔴</text><text x="955" y="262" font-size="14" fill="#c6d6b4">→ chase-install</text>
+</g>
+<g stroke="#7ed957" stroke-width="2.5" fill="none">
+<path d="M190 72 H244" marker-end="url(#fl)"/><path d="M460 56 L514 40" marker-end="url(#fl)"/><path d="M460 90 L514 112" marker-end="url(#fl)"/>
+<path d="M750 40 L804 60" marker-end="url(#fl)"/><path d="M750 112 L804 86" marker-end="url(#fl)"/>
+<path d="M250 242 H304" marker-end="url(#fl)"/><path d="M540 242 H594" marker-end="url(#fl)"/><path d="M810 242 H844" marker-end="url(#fl)"/>
+</g>
+</svg>
+<figcaption>Flujo real de Chase v0.53 (arriba) y arranque real de ChaseOS v0.52 (abajo). El mismo diagrama en Mermaid vive en los README de <a href="https://github.com/iglm/chase">iglm/chase</a> e <a href="https://github.com/iglm/chase-os">iglm/chase-os</a>.</figcaption>
+</figure>
+
+<h2>Comparativa de versiones vigentes</h2>
+<div class="tabla-wrap"><table>
+<tr><th>Pieza</th><th>Versión y fecha</th><th>Qué es</th><th>Archivos y tamaños reales</th><th>Dónde</th></tr>
+<tr><td>🐶 Chase</td><td>v0.53 · 2026-12-22</td><td>El agente suelto para Windows, Linux, macOS, Android y Termux</td><td>21 archivos; instaladores de 6.506.196 a 9.450.496 bytes, APK de 13.235.809 bytes, USB portable de 44.970.590 bytes</td><td><a href="https://github.com/iglm/chase/releases/tag/v0.53">release v0.53</a></td></tr>
+<tr><td>💿 ChaseOS</td><td>v0.52 · 2026-12-22</td><td>El sistema operativo booteable Alpine 3.25.1 con Chase v0.52 precargado</td><td>5 archivos; ISO escritorio de 744.488.960 bytes e ISO terminal de 638.582.784 bytes, con sus SHA-256</td><td><a href="https://github.com/iglm/chase-os/releases/tag/v0.52">release v0.52</a></td></tr>
+<tr><td>🌐 Vitrina</td><td>2026-12-23</td><td>Esta página, fuente <code>site/</code> en iglm/chase-os</td><td>Un solo <code>index.html</code> estático, sin build</td><td><a href="https://chase.lucasmateo.cloud/">chase.lucasmateo.cloud</a></td></tr>
+</table></div>
+
+<h2>¿Qué quieres? ¿Dónde está? ¿Cómo se usa?</h2>
+<div class="tabla-wrap"><table>
+<tr><th>Qué quieres</th><th>Dónde está</th><th>Cómo se usa</th></tr>
+<tr><td>Chase en mi computador o celular</td><td><a href="#instalar">Instalar Chase v0.53</a> · <a href="https://github.com/iglm/chase/releases/tag/v0.53">release v0.53</a></td><td>Un comando de instalación o descarga directa de tu plataforma; luego <code>chase setup</code> una vez y después solo <code>chase</code></td></tr>
+<tr><td>Probar ChaseOS sin tocar mi disco</td><td><a href="https://github.com/iglm/chase-os/releases/tag/v0.52">ISO ChaseOS v0.52</a></td><td>Grabas la ISO en una USB, arrancas desde ahí y corres <code>chase-semaforo</code>: 🟢 probar en vivo, 🟡 junto a Windows si se puede, 🔴 todavía no</td></tr>
+<tr><td>Instalar ChaseOS al ladito de Windows</td><td><a href="https://github.com/iglm/chase-os/blob/main/docs/live-e-instalador.md">guía live e instalador</a></td><td>Desde el modo live, <code>chase-install</code> muestra el plan; nunca encoge Windows: solo usa espacio libre sin asignar (mínimo 16 GB)</td></tr>
+<tr><td>Llevar Chase en una USB a otro computador</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chase-usb-portable.zip">chase-usb-portable.zip</a> (44.970.590 bytes)</td><td>Descomprimes en la USB y abres el lanzador en Windows, Linux o macOS; cerebro y configuración viajan en la USB</td></tr>
+<tr><td>Arrancar un PC viejo desde USB como máquina agente</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz">chaseusb.apkovl.tar.gz</a> (9.278.324 bytes) · <a href="https://github.com/iglm/chase-os/blob/main/docs/guia-usb.md">guía USB</a></td><td>Alpine diskless + capa overlay + persistencia <code>CHASEDATA</code>, paso a paso en la guía</td></tr>
+<tr><td>Construir la capa USB yo mismo</td><td><a href="https://github.com/iglm/chase-os/blob/main/scripts/build-overlay.sh">scripts/build-overlay.sh</a></td><td>Desde un binario Chase Linux x86_64 verificado por SHA-256 genera <code>chaseusb.apkovl.tar.gz</code></td></tr>
+<tr><td>Ver el código y la documentación</td><td><a href="https://github.com/iglm/chase">iglm/chase</a> · <a href="https://github.com/iglm/chase-os">iglm/chase-os</a></td><td>README detallado en 10 idiomas en cada repo, con tablas de instaladores y diagramas Mermaid</td></tr>
+</table></div>
 </section>
 
 <section id="filosofia">
