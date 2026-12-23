@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Chase Desktop
+Exec=xfce4-terminal -e /usr/local/bin/chase-asistente
+X-GNOME-Autostart-enabled=true
