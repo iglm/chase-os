@@ -10,7 +10,7 @@
 
 [ショーケース](https://chase.lucasmateo.cloud) · [Chase、エージェント](https://github.com/iglm/chase)
 
-[![Chaseリリース](https://img.shields.io/badge/Chase-release%20m%C3%A1s%20reciente-2ea44f)](https://github.com/iglm/chase/releases/tag/v0.53)
+[![Chaseリリース](https://img.shields.io/badge/Chase-release%20m%C3%A1s%20reciente-2ea44f)](https://github.com/iglm/chase/releases/tag/v0.54)
 [![MITライセンス](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 [![ショーケース](https://img.shields.io/badge/vitrina-chase.lucasmateo.cloud-orange)](https://chase.lucasmateo.cloud)
 
@@ -45,7 +45,7 @@
 
 | 欲しいもの | どこにあるか | どうするか |
 |---|---|---|
-| **USBミニOS層**（`chaseusb.apkovl.tar.gz`） | [Chase最新リリース](https://github.com/iglm/chase/releases/tag/v0.53) | そのリリースからダウンロードし、公開SHA-256を検証し、[USBガイド](docs/guia-usb.md)に従う |
+| **USBミニOS層**（`chaseusb.apkovl.tar.gz`） | [Chase最新リリース](https://github.com/iglm/chase/releases/tag/v0.54) | そのリリースからダウンロードし、公開SHA-256を検証し、[USBガイド](docs/guia-usb.md)に従う |
 | **ポータブルUSB**（すでに起動したWindows/Linux/macOSの中で動く） | Chaseリリース＋[ポータブルUSBガイド](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | ランチャーをダブルクリック；設定と脳はUSBに残る |
 | **起動可能USBを段階的に準備** | [docs/guia-usb.md](docs/guia-usb.md) | Alpine standard x86_64＋ルートのoverlay＋`CHASEDATA`永続化 |
 | **ライブで試す、またはWindowsの隣にインストール** | [docs/live-e-instalador.md](docs/live-e-instalador.md) | `chase-install`が検出して計画を示す；Windowsを自ら縮小することは決してない |
@@ -57,42 +57,42 @@
 1. 2 GB以上のUSB（文書を保存するなら8 GB）。**準備すると内容が消える**：まずバックアップ。
 2. Alpine Linuxの**standard x86_64**イメージを公式サイトからダウンロードし、チェックサムを検証する。
 3. FAT32パーティションにAlpineの起動メディアを作る（`setup-bootable`が公式経路）。
-4. [Chaseリリース](https://github.com/iglm/chase/releases/tag/v0.53)の`chaseusb.apkovl.tar.gz`を起動パーティションのルートにコピーする。名前が重要：hostnameは`chaseusb`。
+4. [Chaseリリース](https://github.com/iglm/chase/releases/tag/v0.54)の`chaseusb.apkovl.tar.gz`を起動パーティションのルートにコピーする。名前が重要：hostnameは`chaseusb`。
 5. 永続化を作る：正確に`CHASEDATA`とラベル付けした第2パーティション（推奨）、または起動パーティションの`ChaseUSB/`フォルダ。
 6. USBから起動する（UEFI/BIOSメニュー）。初回、Chaseはコンソールで`setup`を開き、設定をUSBに保存する。鍵をチャットやリポジトリに貼らないこと。
 
-## 📊 ChaseOS v0.53 と Chase v0.53：実際のバージョン、ISO、インストーラー
+## 📊 ChaseOS v0.54 と Chase v0.54：実際のバージョン、ISO、インストーラー
 
-Data verified against the real releases on 2026-12-23: [ChaseOS v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) (2026-12-22) is the bootable ISO with Chase v0.53 preloaded on Alpine Linux 3.25.1; [Chase v0.53](https://github.com/iglm/chase/releases/tag/v0.53) (2026-12-22) is the newest standalone agent. They are different versions and are not mixed.
+Data verified against the real releases on 2026-12-23: [ChaseOS v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) (2026-12-22) is the bootable ISO with Chase v0.54 preloaded on Alpine Linux 3.25.1; [Chase v0.54](https://github.com/iglm/chase/releases/tag/v0.54) (2026-12-22) is the newest standalone agent. They are different versions and are not mixed.
 
 ### Current versions compared
 
 | Piece | Version and date | What it is | Where |
 |---|---|---|---|
-| **ChaseOS** | v0.53 · 2026-12-23 | Bootable Alpine diskless operating system with Chase v0.53 preloaded | [release v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) |
-| **Chase** | v0.53 · 2026-12-23 | The lightweight personal agent (single Go binary) for your everyday system | [release v0.53](https://github.com/iglm/chase/releases/tag/v0.53) |
+| **ChaseOS** | v0.54 · 2026-12-23 | Bootable Alpine diskless operating system with Chase v0.54 preloaded | [release v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) |
+| **Chase** | v0.54 · 2026-12-23 | The lightweight personal agent (single Go binary) for your everyday system | [release v0.54](https://github.com/iglm/chase/releases/tag/v0.54) |
 
-### ChaseOS v0.53 ISOs (real sizes)
+### ChaseOS v0.54 ISOs (real sizes)
 
 | Edition | ファイル（直接ダウンロード） | 実際のサイズ |
 |---|---|---|
-| Lightweight desktop (recommended) | [chaseos-0.53-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-x86_64.iso) | 744 488 960 B |
-| SHA-256 of the desktop ISO | [chaseos-0.53-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-x86_64.iso.sha256) | 90 B |
-| Terminal only (old PCs or little RAM) | [chaseos-0.53-terminal-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-terminal-x86_64.iso) | 638 582 784 B |
-| SHA-256 of the terminal ISO | [chaseos-0.53-terminal-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-terminal-x86_64.iso.sha256) | 99 B |
-| Machine-readable release manifest | [latest.json](https://github.com/iglm/chase-os/releases/download/v0.53/latest.json) | 1 698 B |
+| Lightweight desktop (recommended) | [chaseos-0.54-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-x86_64.iso) | 744 488 960 B |
+| SHA-256 of the desktop ISO | [chaseos-0.54-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-x86_64.iso.sha256) | 90 B |
+| Terminal only (old PCs or little RAM) | [chaseos-0.54-terminal-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-terminal-x86_64.iso) | 638 582 784 B |
+| SHA-256 of the terminal ISO | [chaseos-0.54-terminal-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-terminal-x86_64.iso.sha256) | 99 B |
+| Machine-readable release manifest | [latest.json](https://github.com/iglm/chase-os/releases/download/v0.54/latest.json) | 1 698 B |
 
 #### ⬇️ どのファイルをダウンロード？VirtualBox は Other Linux (64-bit) のみ
 
 **Recommended download (only this one if in doubt): the desktop ISO
-[`chaseos-0.53-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-x86_64.iso)
+[`chaseos-0.54-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.54/chaseos-0.54-x86_64.iso)
 (744,488,960 B).** The `terminal` ISO (638,582,784 B) is secondary,
 console-only, for very old PCs or very little RAM (from 1 GB, versus
 2 GB minimum / 4 GB recommended for desktop). The `.sha256` files and
 `latest.json` are verification/metadata only and boot nothing.
 Visual guide: [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud/#descargar-chaseos).
 
-**VirtualBox:** New → name `ChaseOS v0.53`, **Type: Linux**,
+**VirtualBox:** New → name `ChaseOS v0.54`, **Type: Linux**,
 **Version: Other Linux (64-bit)** — **never 32-bit** (ChaseOS is
 x86_64); RAM 4096 MB recommended (2048 MB desktop minimum, 1024 MB
 terminal); dynamic VDI disk 16 GB (live mode installs nothing);
@@ -114,9 +114,9 @@ guide: [showcase](https://chase.lucasmateo.cloud/#virtualbox).
 
 | What you want | Where | How |
 |---|---|---|
-| ISO booteable ChaseOS v0.53 | [release v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) | USB → live · [docs/iso-booteable.md](docs/iso-booteable.md) |
-| `chaseusb.apkovl.tar.gz` | [Chase v0.53](https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz) · 9 278 324 B | Alpine + overlay + `CHASEDATA` · [docs/guia-usb.md](docs/guia-usb.md) |
-| USB portable Windows/Linux/macOS | [Chase v0.53](https://github.com/iglm/chase/releases/download/v0.53/chase-usb-portable.zip) · 44 970 590 B | [docs/usb-portable.md](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) |
+| ISO booteable ChaseOS v0.54 | [release v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) | USB → live · [docs/iso-booteable.md](docs/iso-booteable.md) |
+| `chaseusb.apkovl.tar.gz` | [Chase v0.54](https://github.com/iglm/chase/releases/download/v0.54/chaseusb.apkovl.tar.gz) · 9 278 324 B | Alpine + overlay + `CHASEDATA` · [docs/guia-usb.md](docs/guia-usb.md) |
+| USB portable Windows/Linux/macOS | [Chase v0.54](https://github.com/iglm/chase/releases/download/v0.54/chase-usb-portable.zip) · 44 970 590 B | [docs/usb-portable.md](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) |
 | `chase-install` | [docs/live-e-instalador.md](docs/live-e-instalador.md) | live → junto a Windows / todo el disco; nunca encoge Windows |
 | `chase-semaforo` 🟢🟡🔴 | [rootfs/usr/local/bin/chase-semaforo](rootfs/usr/local/bin/chase-semaforo) | 🟢 live · 🟡 junto a Windows · 🔴 todavía no |
 | Vitrina / Showcase | [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud/) | [site/](site/) |
@@ -126,11 +126,11 @@ guide: [showcase](https://chase.lucasmateo.cloud/#virtualbox).
 
 ```mermaid
 flowchart TD
-    USB["USB · ISO ChaseOS v0.53 o Alpine + chaseusb.apkovl.tar.gz"] --> ALP["Alpine Linux 3.25.1 diskless en RAM"]
+    USB["USB · ISO ChaseOS v0.54 o Alpine + chaseusb.apkovl.tar.gz"] --> ALP["Alpine Linux 3.25.1 diskless en RAM"]
     ALP --> DATA{"¿CHASEDATA verificada?"}
     DATA -->|"sí / yes"| PERS["Persistencia CHASEDATA / ChaseUSB"]
     DATA -->|"no"| RAM["Sesión RAM declarada"]
-    PERS --> CH["Chase v0.53 en consola / escritorio"]
+    PERS --> CH["Chase v0.54 en consola / escritorio"]
     RAM --> CH
     CH --> SEM["chase-semaforo 🟢🟡🔴 solo lectura"]
     SEM --> INST["chase-install: live · junto a Windows · todo el disco"]
@@ -212,7 +212,7 @@ sh tests/test-usb-os.sh
 | 有線ネットワークが信頼できる経路 | Wi-Fiはチップ次第で、どのノートPCでも約束しない |
 | USBは鍵を`config/chase.env`に保存する | 鍵として扱うこと：暗号化バックアップ、失くしたらローテーション |
 | 機器ごとの実ハードウェアテストが不足 | 具体的なUSBを起動し、再起動後にネットワーク、コンソール、永続化を確認する必要がある；層は[`tests/test-usb-os.sh`](tests/test-usb-os.sh)でハードウェアなしにテストされる |
-| このリポジトリに自前リリースなし | overlayは[Chaseリリース](https://github.com/iglm/chase/releases/tag/v0.53)からダウンロードする |
+| このリポジトリに自前リリースなし | overlayは[Chaseリリース](https://github.com/iglm/chase/releases/tag/v0.54)からダウンロードする |
 | Rustカーネル第3段階 | すでにboot servicesを出た：自前アロケータ、GOP画面、PS/2キーボード、退出後のタイピングでQEMU検証済み；まだエージェントを動かさず、日付も約束しない |
 
 ---
@@ -263,7 +263,7 @@ ChaseOSが役立つなら、Lucas Mateo Tabares Francoの仕事を支援でき�
 
 **ChaseOS** · 著者：**Lucas Mateo Tabares Franco** · ライセンス[MIT](LICENSE)
 
-[ショーケース](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chaseリリース](https://github.com/iglm/chase/releases/tag/v0.53)
+[ショーケース](https://chase.lucasmateo.cloud) · [Chase](https://github.com/iglm/chase) · [Chaseリリース](https://github.com/iglm/chase/releases/tag/v0.54)
 
 *Chaseは確かにAIを使う。しかも極めて効率的に：ローカルツール優先、モデルは必要なときだけ。*
 
@@ -311,10 +311,10 @@ flowchart LR
 
 | 形態／プラットフォーム | どこにあるか | 正直な注記 |
 |---|---|---|
-| ISO escritorio liviano v0.53 | [Release v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
-| ISO solo terminal v0.53 | [Release v0.53](https://github.com/iglm/chase-os/releases/tag/v0.53) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
+| ISO escritorio liviano v0.54 | [Release v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
+| ISO solo terminal v0.54 | [Release v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
 | Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | このREADMEの上のセクションに手順の詳細があります。 |
 | Kernel Rust experimental | [kernel-rust/](kernel-rust/) | このREADMEの上のセクションに手順の詳細があります。 |
-| v0.53 · v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
+| v0.54 · v0.52 · v0.49 · v0.39 | [Releases](https://github.com/iglm/chase-os/releases) | リンク先のreleasesページでダウンロードと注記を確認してください。 |
 
 著者：**Lucas Mateo Tabares Franco** · ライセンス MIT · リポジトリ：[`iglm/chase-os`](https://github.com/iglm/chase-os)
