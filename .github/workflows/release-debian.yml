@@ -76,7 +76,8 @@ jobs:
           echo "--- etc/default/locale:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/locale || true
           echo "--- etc/chaseos-chase-version:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/chaseos-chase-version || true
           unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard | grep -q 'XKBLAYOUT="latam"' || { echo "FALLO teclado latam"; exit 1; }
-          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/locale | grep -q "es_CO.UTF-8" || { echo "FALLO locale es_CO"; exit 1; }
+          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/environment | grep -q "es_CO.UTF-8" || { echo "FALLO locale es_CO"; exit 1; }
+          unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/profile.d/chaseos-idioma.sh | grep -q "es_CO.UTF-8"
           unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/chaseos-chase-version | grep -qx "${{ inputs.chase_version }}" || { echo "FALLO version Chase en ISO"; exit 1; }
           echo "Contenido verificado: Chase ${{ inputs.chase_version }}, Go, latam, es_CO, asistente grafico, NetworkManager, Calamares."
       - name: Arranque QEMU UEFI con aserciones (falla si no llega al escritorio)

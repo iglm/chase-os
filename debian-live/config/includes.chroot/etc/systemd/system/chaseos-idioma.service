@@ -1,0 +1,13 @@
+[Unit]
+Description=ChaseOS idioma espanol (es_CO) por defecto
+Before=lightdm.service
+DefaultDependencies=no
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c "printf 'LANG=es_CO.UTF-8\nLANGUAGE=es_CO:es\n' > /etc/default/locale"
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

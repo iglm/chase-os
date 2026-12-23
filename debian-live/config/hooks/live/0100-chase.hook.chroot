@@ -39,5 +39,5 @@ echo "America/Bogota" > /etc/timezone
 chmod +x /usr/local/bin/chase-asistente /usr/local/bin/chase-asistente-grafico \
   /usr/local/bin/chase-wifi /usr/local/bin/chaseos-centro \
   /usr/local/bin/chase-actualizar /usr/local/bin/chaseos-listo
-systemctl enable NetworkManager lightdm chaseos-listo
+systemctl enable NetworkManager lightdm chaseos-listo chaseos-idioma
 rm -rf /tmp/chase-x /tmp/goprueba /tmp/chase-linux-amd64.tar.gz
