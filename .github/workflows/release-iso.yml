@@ -47,18 +47,20 @@ jobs:
             sh scripts/generar-latest.sh out/latest.json
       - name: Humo QEMU de la ISO construida (antes de publicar)
         run: |
-          sudo apt-get install -y qemu-system-x86 ovmf
+          sudo apt-get install -y qemu-system-x86 ovmf socat
           desk=$(ls out/chaseos-*-x86_64.iso | grep -v terminal)
           term=$(ls out/chaseos-*-terminal-x86_64.iso)
-          sh scripts/build-iso.sh --test-qemu "$desk"
-          sh scripts/build-iso.sh --test-qemu "$term"
+          TEST_OUT=$PWD/qemu-desktop sh scripts/build-iso.sh --test-qemu "$desk"
+          TEST_OUT=$PWD/qemu-terminal sh scripts/build-iso.sh --test-qemu "$term"
       - name: Guardar capturas QEMU como evidencia
         uses: actions/upload-artifact@v4
         with:
           name: qemu-capturas
           path: |
-            qemu-test/*.ppm
-            qemu-test/*.log
+            qemu-desktop/*.ppm
+            qemu-desktop/*.log
+            qemu-terminal/*.ppm
+            qemu-terminal/*.log
           if-no-files-found: warn
       - name: Publicar en release
         env:
