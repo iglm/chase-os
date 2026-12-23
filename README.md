@@ -159,8 +159,12 @@ nada. Guía visual completa con botón único de descarga:
 >
 > **Estado honesto:** el arranque está probado en **QEMU**
 > (UEFI/OVMF y BIOS) hasta el escritorio liviano y hasta la consola
-> terminal. La prueba en **VirtualBox y en hardware real sigue
-> pendiente** hasta que Lucas confirme el arranque en su equipo.
+> terminal. La prueba en **hardware real quedó confirmada el
+> 2026-12-23**: ChaseOS arrancó desde USB en el portátil HP de Lucas
+> tras desactivar el arranque seguro (guía abajo). VirtualBox sigue
+> pendiente de su confirmación.
+
+**¿USB en computador real?** Guía simple con Rufus y qué hacer si sale «Secure Boot Violation» (en HP: Esc, F10, desactivar arranque seguro, F9 y elegir la USB), probada en hardware real el 2026-12-23: [docs/instalar-usb-rufus-secure-boot.md](docs/instalar-usb-rufus-secure-boot.md).
 
 ### ¿Qué quieres? ¿Dónde está? ¿Cómo se usa?
 
