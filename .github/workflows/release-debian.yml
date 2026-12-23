@@ -81,7 +81,7 @@ jobs:
           ISO="debian-live/chaseos-${{ inputs.version }}-debian-x86_64.iso"
           rm -f qemu-serial.log /tmp/pantalla.ppm
           timeout 600 qemu-system-x86_64 -m 4096 -smp 2 -cdrom "$ISO" \
-            -bios /usr/share/OVMF/OVMF_CODE_4M.fd -display none \
+            -bios "$(find /usr/share -iname 'OVMF_CODE*.fd' | head -1)" -display none \
             -serial file:qemu-serial.log \
             -monitor unix:/tmp/mon,server,nowait &
           QPID=$!
