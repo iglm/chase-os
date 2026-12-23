@@ -33,6 +33,13 @@ figure{margin:1.2rem 0}figcaption{color:var(--muted);font-size:.94rem;margin-top
 .btns{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
 .btn{display:inline-block;padding:.75rem 1.3rem;border-radius:12px;text-decoration:none;font-weight:650;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
 .btn.primary{background:var(--lime2);color:#0c1408;border-color:var(--lime2)}.btn:hover{filter:brightness(1.12)}
+.btn.big{display:block;text-align:center;font-size:clamp(1.25rem,3vw,1.7rem);line-height:1.25;padding:1.25rem 1.6rem;border-radius:16px;margin:1.2rem 0 .6rem}
+.btn.big small{display:block;font-size:1rem;font-weight:600;margin-top:.35rem}
+.descarga-recomendada{background:linear-gradient(160deg,var(--panel2),var(--panel));border:2px solid var(--lime2);border-radius:var(--radius);padding:1.4rem;margin:1.2rem 0}
+.descarga-recomendada h2{margin-top:0}
+.alerta-64{border:2px solid #ffd98a;background:#2a2110;color:#fff3d6;border-radius:14px;padding:1rem 1.2rem;margin-top:1rem}
+.alerta-64 strong{color:#ffd98a}
+ol.guia{padding-left:1.4rem}ol.guia li{margin:.65rem 0;color:var(--muted)}ol.guia li strong{color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.9rem;margin:1.6rem 0 .4rem}
 .stat{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
 .stat b{display:block;font-size:1.55rem;color:var(--lime);line-height:1.15}
@@ -61,7 +68,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 </style>
 </head>
 <body>
-<header><nav><b>🐶 Chase</b><a href="#que-es">Qué es</a><a href="#como-trabaja">Cómo trabaja</a><a href="#instalar">Instalar</a><a href="#chaseos">ChaseOS</a><a href="#arquitectura">Arquitectura</a><a href="#videos">Videos</a><a href="#faq">Preguntas</a><a href="#apoyar">Apoyar</a><span class="sp"></span><a href="https://lucasmateo.cloud/">lucasmateo.cloud</a><a href="https://github.com/iglm/chase">GitHub</a></nav></header>
+<header><nav><b>🐶 Chase</b><a href="#que-es">Qué es</a><a href="#como-trabaja">Cómo trabaja</a><a href="#descargar-chaseos">Descargar ChaseOS</a><a href="#virtualbox">VirtualBox</a><a href="#instalar">Instalar Chase</a><a href="#chaseos">ChaseOS</a><a href="#arquitectura">Arquitectura</a><a href="#videos">Videos</a><a href="#faq">Preguntas</a><a href="#apoyar">Apoyar</a><span class="sp"></span><a href="https://lucasmateo.cloud/">lucasmateo.cloud</a><a href="https://github.com/iglm/chase">GitHub</a></nav></header>
 <main>
 
 <section class="hero">
@@ -69,13 +76,28 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <span class="tag">Agente liviano · Open source MIT · Lucas Mateo Tabares Franco</span>
 <h1>Las manos hacen el trabajo.<br>La boca solo explica.</h1>
 <p class="lead">Chase es un agente personal de <strong>un solo binario</strong> que vive en tu computador o tu celular: herramientas locales exactas primero, memoria en Markdown que es tuya, y modelo de IA solo cuando de verdad hace falta. <strong>Sí usa IA, extremadamente eficientemente.</strong> Sin servidor obligatorio, sin aprender comandos: escribes <code>chase</code> y hablas en lenguaje natural.</p>
+<a class="btn primary big" data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">⬇️ Descargar ChaseOS v0.52 — ISO escritorio (la recomendada)<small>chaseos-0.52-x86_64.iso · 744.488.960 bytes (744,5 MB) · PC Intel/AMD de 64 bits</small></a>
+<p>¿No sabes cuál archivo bajar? <strong>Este, y solo este.</strong> Es la edición con escritorio liviano y Chase visible. Los demás archivos de la release se explican abajo, fuera del camino principal.</p>
 <div class="btns">
-<a class="btn primary" href="#instalar">⬇️ Instalar Chase v0.53</a>
-<a class="btn" href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">🎬 30 videos tutoriales</a>
-<a class="btn" href="https://github.com/iglm/chase/releases">Todas las versiones</a>
+<a class="btn" href="#virtualbox">🖥️ Probarla en VirtualBox, paso a paso</a>
+<a class="btn" href="#instalar">Instalar Chase v0.53 en tu sistema de siempre</a>
 </div>
 </div>
 <img src="https://raw.githubusercontent.com/iglm/chase/main/docs/assets/hero-chase.webp" alt="Chase, el Shih Tzu, en una finca cafetera colombiana con sus herramientas">
+</section>
+
+<section id="descargar-chaseos" class="descarga-recomendada">
+<h2>Descargar ChaseOS: un solo botón, sin adivinar</h2>
+<p class="lead">Si quieres probar el sistema operativo ChaseOS, descarga <strong>la ISO de escritorio</strong>. No necesitas bajar los cinco archivos de la release ni elegir entre nombres parecidos: el botón grande es el camino recomendado para casi todo el mundo.</p>
+<a class="btn primary big" data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">⬇️ Descargar la ISO recomendada: ChaseOS v0.52 escritorio<small>chaseos-0.52-x86_64.iso · 744.488.960 bytes (744,5 MB) · trae Chase v0.52 precargado</small></a>
+<p>Después de descargarla tienes dos caminos sencillos: <a href="#virtualbox"><strong>probarla en VirtualBox</strong></a> sin tocar tu disco, o grabarla en una USB y arrancar el computador desde ahí con la <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">guía de la ISO</a>. En ambos casos arranca en vivo, con escritorio liviano y Chase visible, y no toca tu disco interno.</p>
+<div class="card">
+<h3>¿Y la ISO «solo terminal»? Es la secundaria, no la de todos</h3>
+<p><a data-latest-iso-terminal href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso">chaseos-0.52-terminal-x86_64.iso</a> (638.582.784 bytes, 638,6 MB) es la misma base <strong>sin escritorio gráfico</strong>: solo consola de texto. Es para computadores muy viejos, equipos con muy poca RAM (desde 1 GB, frente a 2 GB mínimo y 4 GB recomendados del escritorio) o para quien ya sabe que quiere trabajar solo en terminal. Si dudas, no es la tuya: baja la de escritorio del botón grande, que además ofrece la opción «solo terminal» en su menú de arranque.</p>
+</div>
+<div class="alerta-64"><strong>⚠️ ChaseOS es de 64 bits (x86_64).</strong> En VirtualBox debes crear la máquina como <strong>Linux → Other Linux (64-bit)</strong>, nunca como 32-bit. Si la creas de 32 bits verás el error «kernel requires x86-64, only detected i686»: la causa y el arreglo están en la <a href="#virtualbox-error-i686">solución de problemas de VirtualBox</a>.</div>
+<p>Los archivos <code>.sha256</code> y <code>latest.json</code> no son descargas para usar ChaseOS: son huellas y metadatos de verificación. Están al final de esta página, en <a href="#verificacion">verificación de la descarga</a>, para quien quiera comprobar que el archivo llegó íntegro.</p>
+<p class="note"><strong>Estado honesto de la prueba:</strong> la ISO ya fue probada arrancando en <strong>QEMU</strong> (UEFI/OVMF y BIOS) hasta el escritorio liviano con Chase visible, y hasta la consola en la edición terminal. La prueba en <strong>VirtualBox y en hardware real sigue pendiente</strong> hasta que Lucas confirme el arranque en su equipo: esta guía corrige la configuración que causó el error i686, pero no declara probado lo que todavía no se ha confirmado.</p>
 </section>
 
 <div class="stats" aria-label="Cifras de Chase">
@@ -203,17 +225,56 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <tr><td>🐶 Capa USB mini sistema operativo (Alpine)</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz">chaseusb.apkovl.tar.gz</a></td><td>9.278.324 bytes (9,3 MB)</td><td>Capa overlay para Alpine diskless: el PC arranca desde la USB sin tocar el disco interno</td></tr>
 <tr><td>🔐 Verificación de toda la release</td><td><a href="https://github.com/iglm/chase/releases/download/v0.53/SHA256SUMS.txt">SHA256SUMS.txt</a></td><td>1.706 bytes</td><td>Compara el SHA-256 de tu archivo antes de ejecutarlo</td></tr>
 </table></div>
-<h2>Descarga directa: ChaseOS v0.52, el sistema operativo booteable</h2>
-<p>Release <a href="https://github.com/iglm/chase-os/releases/tag/v0.52">ChaseOS v0.52</a> (2026-12-22), aparte de Chase v0.53: la ISO trae precargado Chase v0.52 sobre Alpine Linux 3.25.1. Grábala en una USB, arranca el PC desde ahí y ChaseOS aparece en vivo sin tocar el disco interno. Guía completa: <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">grabar, probar e instalar la ISO</a>.</p>
+<h2>ChaseOS v0.52, el sistema operativo booteable: cuál bajar</h2>
+<p>Release <a href="https://github.com/iglm/chase-os/releases/tag/v0.52">ChaseOS v0.52</a> (2026-12-22), aparte de Chase v0.53: la ISO trae precargado Chase v0.52 sobre Alpine Linux 3.25.1. <strong>La descarga recomendada es la ISO de escritorio</strong>, la del botón grande de arriba. La de solo terminal es la secundaria para equipos muy viejos o con poca RAM. Las huellas <code>.sha256</code> y el <code>latest.json</code> quedaron fuera de esta tabla, en <a href="#verificacion">verificación de la descarga</a> al final de la página, porque no se usan para arrancar nada. Guía completa: <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">grabar, probar e instalar la ISO</a> · <a href="#virtualbox">probar en VirtualBox</a>.</p>
+<a class="btn primary big" data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">⬇️ Descargar ChaseOS v0.52 — ISO escritorio (la recomendada)<small>chaseos-0.52-x86_64.iso · 744.488.960 bytes (744,5 MB)</small></a>
 <div class="tabla-wrap"><table>
 <tr><th>Edición</th><th>Descargar (v0.52)</th><th>Tamaño</th><th>Qué haces</th></tr>
 <tr><td>💿 ISO booteable — escritorio liviano</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">chaseos-0.52-x86_64.iso</a></td><td>744.488.960 bytes (744,5 MB)</td><td>La recomendada: arranca en vivo a un escritorio ligero con Chase visible, sin tocar el disco. UEFI y BIOS, PC Intel/AMD 64 bits</td></tr>
-<tr><td>🔐 Huella de la ISO escritorio</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256">chaseos-0.52-x86_64.iso.sha256</a></td><td>90 bytes</td><td>SHA-256 para verificar la descarga de la ISO de escritorio</td></tr>
 <tr><td>💿 ISO booteable — solo terminal</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso">chaseos-0.52-terminal-x86_64.iso</a></td><td>638.582.784 bytes (638,6 MB)</td><td>La misma base sin escritorio, para PCs muy viejos o con poca RAM</td></tr>
-<tr><td>🔐 Huella de la ISO terminal</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256">chaseos-0.52-terminal-x86_64.iso.sha256</a></td><td>99 bytes</td><td>SHA-256 para verificar la descarga de la ISO terminal</td></tr>
-<tr><td>🧾 Manifiesto de la release</td><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/latest.json">latest.json</a></td><td>1.697 bytes</td><td>Versiones, tamaños y huellas de la ISO ChaseOS v0.52 en formato máquina</td></tr>
 <tr><td>💿 ISO Secure Boot</td><td>Sin archivo en la release v0.52</td><td>—</td><td>La variante <code>-secureboot</code> no viene como archivo en esta release: se construye en local con <code>scripts/build-iso.sh --secure-boot</code> según la <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">guía de la ISO</a>. La ISO normal no va firmada y un PC con Secure Boot activado puede rechazarla con «Secure Boot Violation»</td></tr>
 </table></div>
+<section id="virtualbox">
+<h2>Probar ChaseOS en VirtualBox, paso a paso (64 bits, nunca 32)</h2>
+<p class="lead">VirtualBox te deja probar ChaseOS dentro de una ventana, sin grabar USB y sin tocar tu disco. El único punto donde casi todo el mundo se equivoca es la versión de la máquina virtual: ChaseOS es <strong>x86_64, de 64 bits</strong>, así que la máquina debe crearse como <strong>Other Linux (64-bit)</strong>. Si eliges una opción de 32 bits, el arranque se detiene con el error i686 explicado más abajo.</p>
+<h3>Ajustes exactos de la máquina virtual</h3>
+<div class="tabla-wrap"><table>
+<tr><th>Ajuste en VirtualBox</th><th>Valor que debes poner</th><th>Por qué</th></tr>
+<tr><td>Nombre</td><td><code>ChaseOS v0.52</code></td><td>Solo es la etiqueta de la máquina; poner la versión evita confundirla con pruebas viejas.</td></tr>
+<tr><td>Tipo</td><td><strong>Linux</strong></td><td>ChaseOS corre sobre Alpine Linux.</td></tr>
+<tr><td>Versión</td><td><strong>Other Linux (64-bit)</strong> — nunca una opción que diga 32-bit</td><td>La ISO es x86_64: su núcleo exige un procesador de 64 bits. Una máquina de 32 bits produce el error «kernel requires x86-64, only detected i686».</td></tr>
+<tr><td>Memoria RAM</td><td><strong>4096 MB (4 GB) recomendados</strong>; mínimo 2048 MB (2 GB) para el escritorio, 1024 MB (1 GB) solo para la edición terminal</td><td>Son los requisitos declarados de la ISO: escritorio liviano desde 2 GB, 4 GB recomendados si además descargas un modelo local; solo terminal desde 1 GB.</td></tr>
+<tr><td>Procesadores</td><td>2 CPU si tu equipo lo permite (recomendación práctica, no un requisito de la ISO)</td><td>El escritorio responde mejor; con 1 CPU también debería arrancar, más lento.</td></tr>
+<tr><td>Disco duro virtual</td><td>Para <strong>probar en vivo no necesitas instalar nada</strong>: puedes crear un VDI dinámico de <strong>16 GB</strong> por si luego quieres probar la instalación dentro de la máquina virtual</td><td>El modo live corre en RAM y no escribe en el disco. El instalador <code>chase-install</code> pide mínimo 16 GB de espacio libre sin asignar para instalar junto a otro sistema, así que 16 GB es el tamaño coherente si vas a instalar dentro de la VM.</td></tr>
+<tr><td>EFI</td><td><strong>Opcional.</strong> La ISO arranca tanto en BIOS como en UEFI, así que puedes dejar «Enable EFI» desactivado (BIOS, la ruta más simple en VirtualBox) o activarlo en Configuración → Sistema → Placa base</td><td>Las dos rutas están probadas en QEMU (UEFI/OVMF y BIOS). No actives Secure Boot en la máquina virtual: la ISO normal no va firmada.</td></tr>
+<tr><td>Red</td><td>NAT (el valor por defecto de VirtualBox)</td><td>La red cableada por DHCP arranca sola en ChaseOS; NAT le da salida a internet a través de tu computador.</td></tr>
+<tr><td>Unidad óptica</td><td>La ISO <code>chaseos-0.52-x86_64.iso</code> adjunta como disco óptico</td><td>Es el «DVD» desde el que arranca la máquina virtual, igual que la USB en un PC real.</td></tr>
+</table></div>
+<h3>Guía numerada, desde cero</h3>
+<ol class="guia">
+<li><strong>Descarga la ISO recomendada</strong> con el botón grande de esta página: <a data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">chaseos-0.52-x86_64.iso</a> (744.488.960 bytes). No bajes los <code>.sha256</code> ni el <code>latest.json</code> para esto: no arrancan nada.</li>
+<li>Abre <strong>VirtualBox</strong> y pulsa <strong>Nueva</strong> (Machine → New).</li>
+<li>Escribe el nombre <code>ChaseOS v0.52</code>. En <strong>Tipo</strong> elige <strong>Linux</strong> y en <strong>Versión</strong> elige <strong>Other Linux (64-bit)</strong>. <strong>Nunca elijas una versión de 32-bit</strong>: ese es exactamente el error que produce el mensaje i686. Si VirtualBox no te ofrece ninguna opción de 64 bits, activa la virtualización (VT-x en Intel o AMD-V/SVM en AMD) en la BIOS/UEFI de tu computador y vuelve a intentarlo.</li>
+<li>Asigna la memoria: <strong>4096 MB</strong> si tu equipo tiene RAM de sobra; como mínimo 2048 MB para el escritorio.</li>
+<li>Crea el disco duro virtual: <strong>VDI, reservado dinámicamente, 16 GB</strong>. Para solo probar en vivo ni siquiera se usará, pero queda listo si luego quieres probar la instalación dentro de la máquina virtual.</li>
+<li>Con la máquina creada y apagada, entra en <strong>Configuración → Almacenamiento</strong>, selecciona la unidad óptica vacía (el icono de disco) y elige <strong>Seleccionar un archivo de disco</strong>: escoge la ISO <code>chaseos-0.52-x86_64.iso</code> que descargaste.</li>
+<li>Revisa <strong>Configuración → Sistema</strong>: en Procesador puedes poner 2 CPU; en Placa base, EFI es opcional (desactivado = BIOS, activado = UEFI; la ISO soporta ambos) y no actives Secure Boot. En <strong>Red</strong>, deja el adaptador en NAT.</li>
+<li>Pulsa <strong>Iniciar</strong>. Debe aparecer el menú de arranque de ChaseOS con «ChaseOS live – escritorio liviano» por defecto (arranca solo en unos segundos) y «ChaseOS live – solo terminal» como alternativa.</li>
+<li>Al llegar al escritorio liviano verás Chase abierto. Estás en modo live: todo corre en RAM, tu disco real no se toca, y al apagar la máquina virtual la sesión se pierde salvo que configures persistencia <code>CHASEDATA</code> según la <a href="https://github.com/iglm/chase-os/blob/main/docs/guia-usb.md">guía USB</a>.</li>
+<li>Para salir, apaga la máquina virtual desde su propio menú o cierra la ventana eligiendo «Apagar la máquina». Tu computador queda exactamente como estaba.</li>
+</ol>
+<h3 id="virtualbox-error-i686">Solución de problemas: «kernel requires x86-64, only detected i686»</h3>
+<div class="alerta-64"><strong>Qué significa:</strong> el núcleo de ChaseOS es de 64 bits (x86_64) y la máquina virtual que creaste se presenta como un procesador de 32 bits (i686). El núcleo se niega a arrancar porque no puede correr en esa máquina. <strong>No es un daño de la ISO ni de tu descarga</strong>: es solo la versión elegida al crear la máquina.</div>
+<p><strong>El arreglo, en orden:</strong></p>
+<ol class="guia">
+<li>Apaga la máquina virtual por completo (no basta pausarla).</li>
+<li>Entra en <strong>Configuración → General → Básico</strong> y cambia <strong>Tipo: Linux</strong> y <strong>Versión: Other Linux (64-bit)</strong>. Guarda e inicia de nuevo.</li>
+<li>Si VirtualBox no te deja cambiar la versión de esa máquina, crea una máquina nueva siguiendo la guía de arriba eligiendo <strong>Other Linux (64-bit)</strong> desde el principio, adjúntale la misma ISO en Almacenamiento y, si quieres conservar el disco virtual anterior, selecciónalo como disco existente al crearla. La máquina vieja de 32 bits se puede borrar: no contiene nada de ChaseOS instalado.</li>
+<li>Si en la lista de versiones no aparece ninguna opción «(64-bit)», tu computador tiene la virtualización desactivada: actívala en la BIOS/UEFI (VT-x en Intel, AMD-V o SVM Mode en AMD), guarda, reinicia y vuelve a crear la máquina.</li>
+</ol>
+<p class="note"><strong>Estado honesto de esta ruta:</strong> el arranque de la ISO está probado en <strong>QEMU</strong> (UEFI/OVMF y BIOS) hasta el escritorio liviano y hasta la consola terminal. El arranque en <strong>VirtualBox y en hardware real sigue pendiente de confirmación</strong>: Lucas encontró el error i686 probando con una máquina de 32 bits, esta guía corrige esa configuración, y la ruta quedará declarada probada solo cuando Lucas confirme que ChaseOS arrancó en su VirtualBox o en su equipo real.</p>
+</section>
+
 <h2>Chase y ChaseOS completos, pieza por pieza</h2>
 <p>La tabla completa de las dos piezas, sin recortar filas: qué es cada cosa, dónde se descarga o se lee, y qué hace por ti.</p>
 <div class="tabla-wrap"><table>
@@ -237,7 +298,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <div class="card"><h3>🐶 ChaseOS sobre Alpine</h3><p><a href="https://github.com/iglm/chase/releases/download/v0.53/chaseusb.apkovl.tar.gz">⬇️ chaseusb.apkovl.tar.gz (v0.53, 9.278.324 bytes (9,3 MB))</a></p><p>Alpine Linux diskless mínimo + Chase en consola. Edición liviana solo terminal y modo desktop con la interfaz de <code>chase desktop</code>.</p></div>
 <div class="card"><h3>🦀 ChaseOS nativo en Rust</h3><p>Núcleo UEFI escrito desde cero, ya en su etapa 3: terminal propio tras <code>ExitBootServices</code>, sin sistema operativo debajo, en apenas <strong>10.240 bytes</strong>. La base propia que madura etapa por etapa.</p><p><a href="https://github.com/iglm/chase-os/blob/main/docs/kernel-rust.md">Hoja de ruta por etapas →</a></p></div>
 </div>
-<div class="note"><strong>💿 ISO booteable de ChaseOS v0.52: publicada y vigente.</strong> <a data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">Descargar chaseos-0.52-x86_64.iso</a> (744 MB, <a data-latest-iso-desktop-sha href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256">SHA-256</a>), con Chase v0.52 precargado, en la <a href="https://github.com/iglm/chase-os/releases/tag/v0.52">release ChaseOS v0.52</a>. Arranca en vivo a un escritorio liviano con Chase visible y también ofrece solo terminal; construida y publicada por CI y probada arrancando en QEMU UEFI y BIOS, todavía no en hardware real. Guía: <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">grabar, probar e instalar</a>.</div>
+<div class="note"><strong>💿 ISO booteable de ChaseOS v0.52: publicada y vigente.</strong> <a data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">Descargar chaseos-0.52-x86_64.iso</a> (744 MB; huella en <a href="#verificacion">verificación de la descarga</a>), con Chase v0.52 precargado, en la <a href="https://github.com/iglm/chase-os/releases/tag/v0.52">release ChaseOS v0.52</a>. Arranca en vivo a un escritorio liviano con Chase visible y también ofrece solo terminal; construida y publicada por CI y probada arrancando en QEMU UEFI y BIOS, todavía no en hardware real. Guía: <a href="https://github.com/iglm/chase-os/blob/main/docs/iso-booteable.md">grabar, probar e instalar</a>.</div>
 <figure>
 <img src="https://raw.githubusercontent.com/iglm/chase-os/main/docs/assets/modos.svg" alt="Modos de ChaseOS: chat, Telegram, desktop, programador de tareas y shell de rescate" loading="lazy">
 <figcaption>ChaseOS despierta en el modo que necesites: chat en consola, Telegram, desktop, tareas programadas o shell de rescate.</figcaption>
@@ -341,6 +402,19 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <details><summary>¿Funciona sin internet?</summary><p>Gran parte sí: las herramientas locales, tu memoria y el modelo local propio trabajan sin conexión. Internet solo hace falta para descargar actualizaciones o si eliges usar un modelo en la nube.</p></details>
 <details><summary>¿Dónde quedan mis datos?</summary><p>En tu equipo. La memoria de Chase es Markdown tuyo, en tus archivos, que puedes leer, respaldar o borrar cuando quieras. Si usas un modelo en la nube, viaja solo el encargo que ese modelo necesita resolver.</p></details>
 <details><summary>¿Y la ISO de ChaseOS?</summary><p>Ya está y es la vigente: <a data-latest-iso-desktop href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso">chaseos-0.52-x86_64.iso</a>, con Chase v0.52. La grabas en una USB, arrancas desde ahí y ChaseOS vive en modo live con escritorio liviano, sin tocar tu disco. Dos límites honestos: instalar al ladito de Windows sigue bloqueado hasta probarlo en hardware real con respaldo, así que hoy no lo intentes como ruta segura; y la persistencia de la USB no va cifrada, así que trátala como una llave y no guardes ahí secretos.</p></details>
+<details><summary>En VirtualBox me sale «kernel requires x86-64, only detected i686», ¿qué hago?</summary><p>Creaste la máquina virtual de 32 bits y ChaseOS es de 64 bits (x86_64). Apaga la máquina, cambia su versión a <strong>Linux → Other Linux (64-bit)</strong> en Configuración → General → Básico, o crea una máquina nueva de 64 bits y adjúntale la misma ISO. La guía completa está en <a href="#virtualbox">probar ChaseOS en VirtualBox</a> y el arreglo detallado en <a href="#virtualbox-error-i686">solución de problemas i686</a>.</p></details>
+</section>
+
+<section id="verificacion">
+<h2>Verificación de la descarga (SHA-256 y latest.json)</h2>
+<p>Esta sección es solo para quien quiera comprobar que la ISO descargada llegó íntegra, byte por byte. <strong>Ninguno de estos archivos se usa para arrancar ChaseOS</strong>: por eso están al final y no en el camino principal de descarga. El archivo que se usa es la ISO del botón grande.</p>
+<div class="tabla-wrap"><table>
+<tr><th>Archivo de verificación</th><th>Para qué sirve</th><th>Tamaño</th></tr>
+<tr><td><a data-latest-iso-desktop-sha href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256">chaseos-0.52-x86_64.iso.sha256</a></td><td>Huella SHA-256 de la ISO de escritorio recomendada</td><td>90 bytes</td></tr>
+<tr><td><a data-latest-iso-terminal-sha href="https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256">chaseos-0.52-terminal-x86_64.iso.sha256</a></td><td>Huella SHA-256 de la ISO solo terminal</td><td>99 bytes</td></tr>
+<tr><td><a href="https://github.com/iglm/chase-os/releases/download/v0.52/latest.json">latest.json</a></td><td>Manifiesto en formato máquina de la release ChaseOS v0.52: versiones, tamaños y huellas</td><td>1.697 bytes</td></tr>
+</table></div>
+<p>Cómo comprobar la ISO de escritorio: en Windows (PowerShell) ejecuta <code>Get-FileHash .\chaseos-0.52-x86_64.iso -Algorithm SHA256</code>; en Linux, <code>sha256sum -c chaseos-0.52-x86_64.iso.sha256</code> con ambos archivos en la misma carpeta; en macOS, <code>shasum -a 256 chaseos-0.52-x86_64.iso</code>. El resultado debe coincidir carácter por carácter con el contenido del <code>.sha256</code> publicado. Si no coincide, no grabes ni arranques esa copia: vuelve a descargar la ISO.</p>
 </section>
 
 <section id="apoyar">

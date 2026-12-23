@@ -104,6 +104,64 @@ Datos verificados contra las releases reales el 2026-12-23: [ChaseOS v0.52](http
 | Huella SHA-256 de la ISO terminal | [chaseos-0.52-terminal-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256) | 99 B |
 | Manifiesto máquina de la release | [latest.json](https://github.com/iglm/chase-os/releases/download/v0.52/latest.json) | 1 697 B |
 
+#### ⬇️ Cuál descargar y cómo probarla en VirtualBox (64 bits, nunca 32)
+
+**Si no sabes cuál archivo bajar, baja solo este: la ISO de escritorio
+[`chaseos-0.52-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso)
+(744 488 960 B), la recomendada.** Arranca en vivo a un escritorio
+liviano con Chase visible. La ISO
+[`chaseos-0.52-terminal-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso)
+(638 582 784 B) es la secundaria, sin escritorio gráfico: solo para
+computadores muy viejos, equipos con muy poca RAM (desde 1 GB, frente
+a 2 GB mínimo y 4 GB recomendados del escritorio) o quien ya sabe que
+quiere solo consola. Los archivos `.sha256` y `latest.json` de la
+tabla son solo verificación y metadatos: no se usan para arrancar
+nada. Guía visual completa con botón único de descarga:
+[chase.lucasmateo.cloud](https://chase.lucasmateo.cloud/#descargar-chaseos).
+
+**VirtualBox, paso a paso** (guía completa en la
+[vitrina](https://chase.lucasmateo.cloud/#virtualbox)):
+
+1. Descarga la ISO de escritorio recomendada, la de arriba.
+2. En VirtualBox pulsa **Nueva**; nombre `ChaseOS v0.52`, **Tipo:
+   Linux**, **Versión: Other Linux (64-bit)**. **Nunca una versión de
+   32-bit**: ChaseOS es x86_64.
+3. Memoria: **4096 MB recomendados** (mínimo 2048 MB escritorio,
+   1024 MB solo terminal). Procesadores: 2 si tu equipo lo permite.
+4. Disco duro virtual: VDI dinámico de **16 GB** (para probar en vivo
+   no se instala nada; 16 GB es el mínimo del instalador si luego
+   quieres instalar dentro de la máquina virtual).
+5. **Configuración → Almacenamiento**: adjunta
+   `chaseos-0.52-x86_64.iso` como disco óptico.
+6. **Configuración → Sistema**: EFI es opcional (la ISO arranca en
+   BIOS y en UEFI; no actives Secure Boot, la ISO normal no va
+   firmada). Red en NAT.
+7. Pulsa **Iniciar** y elige «ChaseOS live – escritorio liviano» en
+   el menú de arranque.
+
+| Ajuste | Valor |
+|---|---|
+| Tipo / Versión | Linux / **Other Linux (64-bit)**, nunca 32-bit |
+| RAM | 4096 MB recomendado · 2048 MB mínimo escritorio · 1024 MB terminal |
+| Disco virtual | VDI dinámico 16 GB (live no instala nada) |
+| EFI | Opcional: BIOS y UEFI soportados; sin Secure Boot |
+| Red / óptica | NAT · ISO de escritorio adjunta como disco óptico |
+
+> **Error «kernel requires x86-64, only detected i686»:** creaste la
+> máquina virtual de 32 bits y el núcleo de ChaseOS es de 64 bits
+> (x86_64); no es daño de la ISO. Arreglo: apaga la máquina, cambia
+> en **Configuración → General → Básico** el Tipo a Linux y la
+> Versión a **Other Linux (64-bit)**, o crea una máquina nueva de
+> 64 bits y adjúntale la misma ISO. Si no aparece ninguna opción
+> «(64-bit)», activa la virtualización VT-x/AMD-V en la BIOS/UEFI de
+> tu computador. Detalle en la
+> [solución de problemas de la vitrina](https://chase.lucasmateo.cloud/#virtualbox-error-i686).
+>
+> **Estado honesto:** el arranque está probado en **QEMU**
+> (UEFI/OVMF y BIOS) hasta el escritorio liviano y hasta la consola
+> terminal. La prueba en **VirtualBox y en hardware real sigue
+> pendiente** hasta que Lucas confirme el arranque en su equipo.
+
 ### ¿Qué quieres? ¿Dónde está? ¿Cómo se usa?
 
 | Qué quieres | Dónde | Cómo |

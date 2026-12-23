@@ -82,6 +82,32 @@ Data verified against the real releases on 2026-12-23: [ChaseOS v0.52](https://g
 | SHA-256 of the terminal ISO | [chaseos-0.52-terminal-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256) | 99 B |
 | Machine-readable release manifest | [latest.json](https://github.com/iglm/chase-os/releases/download/v0.52/latest.json) | 1 697 B |
 
+#### ⬇️ Какой файл скачать? VirtualBox только с Other Linux (64-bit)
+
+**Recommended download (only this one if in doubt): the desktop ISO
+[`chaseos-0.52-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso)
+(744,488,960 B).** The `terminal` ISO (638,582,784 B) is secondary,
+console-only, for very old PCs or very little RAM (from 1 GB, versus
+2 GB minimum / 4 GB recommended for desktop). The `.sha256` files and
+`latest.json` are verification/metadata only and boot nothing.
+Visual guide: [chase.lucasmateo.cloud](https://chase.lucasmateo.cloud/#descargar-chaseos).
+
+**VirtualBox:** New → name `ChaseOS v0.52`, **Type: Linux**,
+**Version: Other Linux (64-bit)** — **never 32-bit** (ChaseOS is
+x86_64); RAM 4096 MB recommended (2048 MB desktop minimum, 1024 MB
+terminal); dynamic VDI disk 16 GB (live mode installs nothing);
+attach the desktop ISO in Settings → Storage; EFI optional (BIOS and
+UEFI both boot; no Secure Boot); network NAT; Start. Full numbered
+guide: [showcase](https://chase.lucasmateo.cloud/#virtualbox).
+
+> **“kernel requires x86-64, only detected i686”** means the VM was
+> created as 32-bit; the ISO is fine. Power off, set Settings →
+> General → Basic to Linux / **Other Linux (64-bit)**, or create a
+> new 64-bit VM and attach the same ISO. If no “(64-bit)” option
+> appears, enable VT-x/AMD-V in BIOS/UEFI. Booting is tested in
+> **QEMU** (UEFI/OVMF and BIOS); **VirtualBox and real hardware are
+> still pending** until Lucas confirms boot on his machine.
+
 ### Что вы хотите? Где это? Как пользоваться?
 
 | What you want | Where | How |
