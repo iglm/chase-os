@@ -2,6 +2,6 @@
 Type=Application
 Name=Archivos
 Exec=pcmanfm
-Icon=system-file-manager
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false
 Categories=Utility;

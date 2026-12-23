@@ -2,5 +2,5 @@
 Type=Application
 Name=Documentos
 Exec=mupdf
-Icon=application-pdf
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false

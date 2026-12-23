@@ -2,6 +2,6 @@
 Type=Application
 Name=Estado del equipo
 Exec=xterm -title Estado -geometry 100x40 -e sh -c "/usr/local/bin/chase-semaforo; echo; echo Enter para cerrar; read x"
-Icon=utilities-system-monitor
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false
 Categories=Utility;

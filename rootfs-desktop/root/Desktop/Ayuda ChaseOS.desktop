@@ -2,5 +2,5 @@
 Type=Application
 Name=Ayuda ChaseOS
 Exec=netsurf /usr/share/chaseos/bienvenida.html
-Icon=help-browser
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false

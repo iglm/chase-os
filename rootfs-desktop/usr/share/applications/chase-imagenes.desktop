@@ -2,6 +2,6 @@
 Type=Application
 Name=Imagenes
 Exec=feh
-Icon=image-viewer
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false
 Categories=Utility;

@@ -2,5 +2,5 @@
 Type=Application
 Name=Editor
 Exec=mousepad
-Icon=accessories-text-editor
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false

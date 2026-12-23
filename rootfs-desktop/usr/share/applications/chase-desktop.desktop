@@ -2,6 +2,6 @@
 Type=Application
 Name=Chase Desktop
 Exec=netsurf http://127.0.0.1:8765/
-Icon=applications-internet
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false
 Categories=Utility;

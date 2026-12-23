@@ -2,6 +2,6 @@
 Type=Application
 Name=Instalar ChaseOS
 Exec=xterm -title Instalar -e /usr/local/bin/chase-install
-Icon=system-software-install
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false
 Categories=Utility;

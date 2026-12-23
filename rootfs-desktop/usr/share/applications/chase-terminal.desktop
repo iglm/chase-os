@@ -2,6 +2,6 @@
 Type=Application
 Name=Terminal Chase
 Exec=xterm -title Chase -e /usr/local/bin/chase-usb-console
-Icon=utilities-terminal
+Icon=/usr/share/chaseos/chase.jpg
 Terminal=false
 Categories=Utility;
