@@ -1,5 +1,19 @@
 #!/bin/sh
 set -e
-curl -fsSL https://github.com/iglm/chase/releases/download/v0.54/chase-linux-amd64 -o /usr/local/bin/chase || curl -fsSL https://github.com/iglm/chase/releases/latest/download/chase-linux-amd64 -o /usr/local/bin/chase
-chmod +x /usr/local/bin/chase /usr/local/bin/chase-asistente /usr/local/bin/chase-wifi
+# Chase 0.54 desde su release real (tar.gz, no binario suelto).
+curl -fsSL https://github.com/iglm/chase/releases/download/v0.54/chase-linux-amd64.tar.gz -o /tmp/chase.tgz
+mkdir -p /tmp/chase-x && tar -xzf /tmp/chase.tgz -C /tmp/chase-x
+BIN=$(find /tmp/chase-x -type f -name chase | head -1)
+test -n "$BIN"
+install -m 0755 "$BIN" /usr/local/bin/chase
+chmod +x /usr/local/bin/chase-asistente /usr/local/bin/chase-asistente-grafico /usr/local/bin/chase-wifi || true
+# Go y dependencias quedan DENTRO de la ISO: nada se descarga al
+# arrancar. Verificacion de compilacion en tiempo de construccion.
+go version
+gcc --version | head -1
+git --version
+mkdir -p /tmp/goprueba && cd /tmp/goprueba
+printf 'module prueba\n\ngo 1.23\n' > go.mod
+printf 'package main\nimport "fmt"\nfunc main(){fmt.Println("go-ok")}\n' > main.go
+go build -o /tmp/goprueba/prueba . && /tmp/goprueba/prueba
 systemctl enable NetworkManager lightdm || true
