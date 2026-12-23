@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.53 — 2026-12-23
+
+- Sin bucle de reinicio: si Chase termina sin configurar, la consola
+  espera tu decision en un menu amable; primer arranque con asistente
+  en espanol (modelo local, 7api/OpenRouter o solo herramientas).
+- Escritorio con identidad Chase Desktop: fondo con Chase, panel
+  verde/lima, iconos y lanzadores (Chase Desktop, Archivos, Editor,
+  Documentos, Imagenes, Wifi, Ayuda sin internet, Estado, Instalar)
+  y bienvenida local que explica sesion RAM y CHASEDATA/ChaseUSB.
+- ISO desktop 744.488.960 bytes SHA-256
+  `59c1abc9d73463f5d7d4d76f43f2c340ff57654e112608bada13da4f6a17bbdd`;
+  terminal 638.582.784 bytes SHA-256
+  `b632a8f736776b8e199faaac648d62212f8e194ae2d391e77bbfaafc206bb407`.
+  Chase 0.53 precargado. QEMU UEFI/BIOS en verde antes de publicar;
+  captura del escritorio como artefacto de la corrida. Prueba de
+  Lucas en VirtualBox 64-bit y hardware real: pendientes de confirmar.
+
 ## 0.52 — 2026-12-22
 
 - ISO ChaseOS 0.52 publicada (desktop 744.488.960 bytes, SHA-256

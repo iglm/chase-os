@@ -9,7 +9,7 @@ while :; do
   echo "  Hola, soy Chase. Vamos a dejarme listo en un minuto."
   echo "============================================================"
   echo "  1) Modelo local en tu equipo (gratis, sin internet despues)"
-  echo "  2) API en la nube con tu clave (OpenRouter u otra)"
+  echo "  2) API en la nube con tu clave (7api, OpenRouter u otra)"
   echo "  3) Solo herramientas locales, 0 tokens, sin modelo"
   echo "  4) Salir por ahora (puedes volver con: chase-asistente)"
   printf 'Elige 1, 2, 3 o 4: '

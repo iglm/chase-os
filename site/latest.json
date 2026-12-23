@@ -1,29 +1,29 @@
 {
   "generado_desde": "manifiesto.env",
   "generador": "scripts/generar-latest.sh",
-  "version": "0.52",
+  "version": "0.53",
   "chase_version": "0.53",
-  "chaseos_iso_version": "0.52",
+  "chaseos_iso_version": "0.53",
   "alpine_version": "3.25.1",
-  "estado": "obsoleto",
+  "estado": "vigente",
   "manifiesto_fecha": "2026-12-23",
   "manifiesto_caduca": "2026-12-30",
   "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.53",
-  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.52",
+  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.53",
   "iso": {
     "desktop": {
-      "archivo": "chaseos-0.52-x86_64.iso",
-      "url": "https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso",
-      "sha256": "0e8727cf384256c8fab37b3dedb1c0c81a14bb5d5e4740c5f1c1da9a850ea140",
+      "archivo": "chaseos-0.53-x86_64.iso",
+      "url": "https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-x86_64.iso",
+      "sha256": "59c1abc9d73463f5d7d4d76f43f2c340ff57654e112608bada13da4f6a17bbdd",
       "bytes": 744488960,
-      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-x86_64.iso.sha256"
+      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-x86_64.iso.sha256"
     },
     "terminal": {
-      "archivo": "chaseos-0.52-terminal-x86_64.iso",
-      "url": "https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso",
-      "sha256": "bb675c44d3e6146ac8bd2c3c6ff89b51500ecda181677b424dc78ec1f04227ea",
+      "archivo": "chaseos-0.53-terminal-x86_64.iso",
+      "url": "https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-terminal-x86_64.iso",
+      "sha256": "b632a8f736776b8e199faaac648d62212f8e194ae2d391e77bbfaafc206bb407",
       "bytes": 638582784,
-      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.52/chaseos-0.52-terminal-x86_64.iso.sha256"
+      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.53/chaseos-0.53-terminal-x86_64.iso.sha256"
     },
     "secureboot_asset": false,
     "secureboot_nota": "La variante -secureboot se construye en local con scripts/build-iso.sh --secure-boot; no viene como asset en esta release."
