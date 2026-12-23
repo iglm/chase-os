@@ -2,7 +2,7 @@
 # ChaseOS campo: usuarios de sistema y base de red ANTES de default
 # (dhcpcd/bluetooth/dbus arrancan en default; local.d correria tarde).
 # Autor: Lucas Mateo Tabares Franco - MIT
-description="ChaseOS: usuarios de campo, wifi base y teclado es"
+description="ChaseOS: usuarios de campo, wifi base y teclado latam"
 
 depend() {
 	need localmount
@@ -30,7 +30,7 @@ start() {
 	ip link set lo up 2>/dev/null || ifconfig lo up 2>/dev/null || true
 	if command -v rfkill >/dev/null 2>&1; then rfkill unblock wifi 2>/dev/null || true; fi
 	if command -v loadkeys >/dev/null 2>&1; then
-		loadkeys es 2>/dev/null || loadkeys latam 2>/dev/null || true
+		loadkeys latam 2>/dev/null || loadkeys es 2>/dev/null || true
 	fi
 	eend 0
 }
