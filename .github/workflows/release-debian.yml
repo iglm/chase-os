@@ -69,9 +69,9 @@ jobs:
           grep -Eq "usr/lib/go-[0-9.]+/bin/go$|usr/bin/go$" /tmp/iso-x/lista.txt \
             || { echo "FALTA Go en la ISO"; exit 1; }
           echo "OK en ISO: Go preinstalado"
-          grep -q "usr/bin/zenity" /tmp/iso-x/lista.txt
-          grep -q "usr/bin/nmcli" /tmp/iso-x/lista.txt
-          grep -q "usr/bin/calamares" /tmp/iso-x/lista.txt
+          for bin in zenity nmcli calamares; do
+            grep -E "/bin/$bin$" /tmp/iso-x/lista.txt || { echo "FALTA binario en la ISO: $bin"; grep -i "$bin" /tmp/iso-x/lista.txt | head -5; exit 1; }
+          done
           unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard | grep -q 'XKBLAYOUT="latam"'
           unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/locale | grep -q "es_CO.UTF-8"
           unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/chaseos-chase-version | grep -qx "${{ inputs.chase_version }}"
