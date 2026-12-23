@@ -159,6 +159,8 @@ boot nothing. Full visual guide with a single download button:
 > Testing in **VirtualBox and on real hardware is still pending**
 > until Lucas confirms it boots on his machine.
 
+**USB on a real PC?** Simple Rufus guide and what to do about "Secure Boot Violation" (HP: Esc, F10, disable Secure Boot, F9, pick the USB), tested on real hardware 2026-12-23: [docs/install-usb-rufus-secure-boot.en.md](docs/install-usb-rufus-secure-boot.en.md).
+
 ### What do you want? Where is it? How is it used?
 
 | What you want | Where | How |
