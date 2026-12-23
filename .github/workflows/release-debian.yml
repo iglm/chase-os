@@ -1,0 +1,14 @@
+name: release-debian
+on: {workflow_dispatch: {inputs: {tag: {description: Tag, required: true}}}}
+permissions: {contents: write}
+jobs:
+  debian:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y live-build qemu-system-x86 ovmf xorriso
+      - run: cd debian-live && sudo lb config && sudo lb build && ls -lh *.iso && sha256sum *.iso > chaseos-debian.iso.sha256 && mv *.iso chaseos-0.54-debian-x86_64.iso
+      - run: timeout 120 qemu-system-x86_64 -m 4096 -cdrom debian-live/chaseos-0.54-debian-x86_64.iso -display none -serial file:qemu.log || true; ls -lh debian-live/
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --title "ChaseOS ${{ inputs.tag }} Debian" --notes "ChaseOS sobre Debian live, escritorio grafico en espanol, teclado latam, WiFi primer arranque."
+             gh release upload "${{ inputs.tag }}" debian-live/chaseos-0.54-debian-x86_64.iso debian-live/chaseos-debian.iso.sha256 --clobber
