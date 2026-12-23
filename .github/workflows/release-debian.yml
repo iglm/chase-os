@@ -7,8 +7,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y live-build qemu-system-x86 ovmf xorriso
-      - run: cd debian-live && sudo lb config && sudo lb build && ls -lh *.iso && sha256sum *.iso > chaseos-debian.iso.sha256 && mv *.iso chaseos-0.54-debian-x86_64.iso
-      - run: timeout 120 qemu-system-x86_64 -m 4096 -cdrom debian-live/chaseos-0.54-debian-x86_64.iso -display none -serial file:qemu.log || true; ls -lh debian-live/
+      - run: cd debian-live && sudo lb config && sudo lb build && ls -lh *.iso && mv *.iso chaseos-0.54-debian-x86_64.iso && sha256sum chaseos-0.54-debian-x86_64.iso > chaseos-0.54-debian-x86_64.iso.sha256 && cat chaseos-0.54-debian-x86_64.iso.sha256
+      - name: Arranque QEMU UEFI con captura
+        run: |
+          timeout 150 qemu-system-x86_64 -m 4096 -cdrom debian-live/chaseos-0.54-debian-x86_64.iso -bios /usr/share/OVMF/OVMF_CODE_4M.fd -display none -monitor unix:/tmp/mon,server,nowait &
+          sleep 110; echo "screendump /tmp/pantalla.ppm" | socat - UNIX-CONNECT:/tmp/mon || true; sleep 5; ls -lh /tmp/pantalla.ppm || true
+      - uses: actions/upload-artifact@v4
+        with: {name: chaseos-debian-qemu, path: /tmp/pantalla.ppm, if-no-files-found: ignore}
       - env: {GH_TOKEN: "${{ github.token }}"}
-        run: gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --title "ChaseOS ${{ inputs.tag }} Debian" --notes "ChaseOS sobre Debian live, escritorio grafico en espanol, teclado latam, WiFi primer arranque."
-             gh release upload "${{ inputs.tag }}" debian-live/chaseos-0.54-debian-x86_64.iso debian-live/chaseos-debian.iso.sha256 --clobber
+        run: |
+          gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --title "ChaseOS ${{ inputs.tag }} Debian" --notes "ChaseOS sobre Debian live: escritorio grafico Xfce en espanol, teclado latinoamericano, asistente grafico como la app (WiFi antes que la API), Go y dependencias preinstalados en la ISO. Guia Rufus y Secure Boot en docs/instalar-usb-rufus-secure-boot.md"
+          gh release upload "${{ inputs.tag }}" debian-live/chaseos-0.54-debian-x86_64.iso debian-live/chaseos-0.54-debian-x86_64.iso.sha256 --clobber
