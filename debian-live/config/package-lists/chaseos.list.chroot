@@ -52,7 +52,8 @@ usbutils
 smartmontools
 rsync
 timeshift
-policykit-1
+polkitd
+pkexec
 lightdm-gtk-greeter
 xfce4-terminal
 shim-signed
