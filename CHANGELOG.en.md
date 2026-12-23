@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.53 — 2026-12-23
+## 0.54 — 2026-12-23
 
 - No restart loop: if Chase exits unconfigured, the console waits
   for your choice in a friendly menu; first boot opens the Spanish
   assistant (local model, 7api/OpenRouter or tools only).
 - Chase Desktop identity: Chase wallpaper, green/lime panel, icons
   and launchers, offline welcome explaining RAM session and
-  CHASEDATA/ChaseUSB persistence. Chase 0.53 preloaded, QEMU
+  CHASEDATA/ChaseUSB persistence. Chase 0.54 preloaded, QEMU
   UEFI/BIOS green before publishing.
 
 ## 0.52 — 2026-12-22
