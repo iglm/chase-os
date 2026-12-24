@@ -114,8 +114,10 @@ jobs:
             -monitor unix:/tmp/mon,server,nowait &
           QPID=$!
           LISTO=0
+          xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg /tmp/grub.cfg 2>/dev/null && head -40 /tmp/grub.cfg || true
           for i in $(seq 1 90); do
             sleep 5
+            echo "sendkey ret" | socat - UNIX-CONNECT:/tmp/mon >/dev/null 2>&1 || true
             if grep -q "CHASEOS_LISTO" qemu-serial.log 2>/dev/null; then LISTO=1; break; fi
             if grep -q "CHASEOS_FALLO" qemu-serial.log 2>/dev/null; then break; fi
             kill -0 $QPID 2>/dev/null || break
