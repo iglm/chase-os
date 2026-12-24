@@ -24,23 +24,28 @@ OP=$(zenity --list --radiolist --title="Configura Chase" --width=620 --height=36
   FALSE "API en la nube" "Con tu clave de 7api, OpenRouter u otra; piensa mas fuerte" \
   FALSE "Solo herramientas" "Sin modelo, 0 tokens: archivos, cuentas y comandos locales" \
   FALSE "Salir por ahora" "Puedes volver con el icono Configura Chase" 2>/dev/null)
+HECHO=""
 case "$OP" in
-  "Modelo local") /usr/local/bin/chase-modelo-local ;;
+  "Modelo local") /usr/local/bin/chase-modelo-local && HECHO=1 ;;
   "API en la nube")
     DATOS=$(zenity --forms --title="Tu API" --width=520 \
       --text="Pega tu clave. Se guarda solo en tu equipo, en un archivo privado (permisos 600). ChaseOS nunca la envia a nadie mas que a tu proveedor." \
-      --add-entry="Proveedor (7api, openrouter...)" --add-password="Clave API" --separator="|" 2>/dev/null)
+      --add-entry="Proveedor (7api, openrouter...)" --add-password="Clave API" --separator="$(printf '\t')" 2>/dev/null)
     if [ -n "$DATOS" ]; then
       umask 077
       printf 'CHASE_LANG=es\nCHASE_PROVEEDOR=%s\nCHASE_API_KEY=%s\n' \
-        "$(printf '%s' "$DATOS" | cut -d'|' -f1)" "$(printf '%s' "$DATOS" | cut -d'|' -f2)" > "$CFG/chase.env"
+        "$(printf '%s' "$DATOS" | cut -f1 | tr -d '\r\n')" "$(printf '%s' "$DATOS" | cut -f2- | tr -d '\r\n')" > "$CFG/chase.env"
       chmod 600 "$CFG/chase.env"
       zenity --info --title="Chase" --text="Listo: Chase quedo configurado con tu API." 2>/dev/null
+      HECHO=1
     fi ;;
   "Solo herramientas")
     umask 077; printf 'CHASE_LANG=es\nCHASE_SOLO_LOCAL=1\n' > "$CFG/chase.env"; chmod 600 "$CFG/chase.env"
-    zenity --info --title="Chase" --text="Listo: herramientas locales activas, 0 tokens. Cuando quieras modelo, abre Configura Chase." 2>/dev/null ;;
+    zenity --info --title="Chase" --text="Listo: herramientas locales activas, 0 tokens. Cuando quieras modelo, abre Configura Chase." 2>/dev/null
+    HECHO=1 ;;
 esac
-touch "$CFG/.asistente-hecho"
+# Solo se marca hecho si de verdad configuro algo; si cancelo o salio,
+# el asistente vuelve a ofrecerse en el proximo arranque.
+[ -n "$HECHO" ] && touch "$CFG/.asistente-hecho"
 zenity --info --title="ChaseOS" --width=560 \
   --text="Ya esta. En el escritorio tienes: Configura Chase, Centro ChaseOS (instalar, tienda, respaldo, accesibilidad y ayuda), el navegador y tus archivos.\n\nSi grabaste esta USB con persistencia, tus cambios se guardan al apagar." 2>/dev/null

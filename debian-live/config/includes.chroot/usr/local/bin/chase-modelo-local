@@ -58,11 +58,11 @@ case "$FUENTE" in
     if grafico; then
       DATOS=$(zenity --forms --title="Tu API" --width=520 \
         --text="Pega tu clave. Se guarda solo en tu equipo, archivo privado (600)." \
-        --add-entry="Proveedor (7api, openrouter...)" --add-password="Clave API" --separator="|" 2>/dev/null) || exit 0
+        --add-entry="Proveedor (7api, openrouter...)" --add-password="Clave API" --separator="$(printf '\t')" 2>/dev/null) || exit 0
       [ -n "$DATOS" ] || exit 0
       umask 077
       printf 'CHASE_LANG=es\nCHASE_PROVEEDOR=%s\nCHASE_API_KEY=%s\n' \
-        "$(printf '%s' "$DATOS" | cut -d'|' -f1)" "$(printf '%s' "$DATOS" | cut -d'|' -f2)" > "$CFG/chase.env"
+        "$(printf '%s' "$DATOS" | cut -f1 | tr -d '\r\n')" "$(printf '%s' "$DATOS" | cut -f2- | tr -d '\r\n')" > "$CFG/chase.env"
       chmod 600 "$CFG/chase.env"
       zenity --info --title="Chase" --text="Listo: Chase configurado con tu API." 2>/dev/null
     else

@@ -15,9 +15,12 @@ aserciones; si no llega al escritorio, no se publica):
 
 - Chase fijado por versión (ver `manifiesto.env`), descargado como
   `chase-linux-amd64.tar.gz` de su release real y verificado contra
-  `SHA256SUMS.txt` en tiempo de construcción; el hook comprueba
-  `chase --version` y `chase doctor`, y la construcción falla si no
-  coinciden. Cuando Chase publique una versión nueva (v0.57 ya publicado y fijado en esta ISO).
+  la huella SHA-256 fijada en el repo (pin en el hook y en
+  `manifiesto.env`, no en el `SHA256SUMS.txt` de la misma release);
+  el hook comprueba `chase --version` y `chase doctor`, y la
+  construcción falla si no coinciden. La ISO se construye con
+  `--security true` y espejos `https://deb.debian.org` (parches de
+  seguridad de trixie incluidos).
 - Go (`golang-go`) con gcc, g++, make, git, ca-certificates,
   pkg-config y librerías de compilación preinstalados; el hook compila
   un programa Go de prueba dentro de la imagen.
@@ -31,16 +34,21 @@ aserciones; si no llega al escritorio, no se publica):
   cambios se guardan. Sin esa partición la sesión es de prueba.
 - Instalador gráfico Calamares con ajustes de Debian y lanzador en el
   escritorio; cifrado opcional del disco durante la instalación y de
-  USB/particiones con Discos de GNOME (LUKS).
+  disco con LUKS durante la instalación; Discos de GNOME no va
+  precargado (se puede instalar desde Synaptic).
 - Drivers amplios: firmware WiFi (iwlwifi, realtek, atheros,
   brcm80211, misc-nonfree, linux), microcódigo Intel/AMD y vídeo
-  (intel, nouveau, amdgpu y xserver-xorg-video-all). Arranque seguro
-  firmado con shim de Debian.
+  (intel, nouveau, amdgpu y xserver-xorg-video-all). Incluye
+  `shim-signed` y `grub-efi-amd64-signed` de Debian, pero el arranque
+  con Secure Boot activado NO está verificado todavía y
+  `site/latest.json` lo declara (`secureboot_asset: false`): la guía
+  de Rufus/HP explica desactivarlo hasta probarlo en QEMU/hardware.
 - Drivers precargados con licencias verificadas una por una en
   [drivers-licencias.md](drivers-licencias.md): firmware WiFi/vídeo/
   audio privativo redistribuible de non-free-firmware, Mesa y vídeo
-  libre, impresoras completo (CUPS, HPLIP, Gutenprint, Foomatic,
-  escáner SANE/AirScan). El driver privativo completo de NVIDIA no va
+  libre, impresora básica funcional (CUPS, Gutenprint, foo2zjs,
+  escáner SANE/AirScan; sin HPLIP, Foomatic ni printer-driver-all).
+  El driver privativo completo de NVIDIA no va
   en la ISO y se declara el porqué.
 - Chase Desktop preinstalado: autostart gráfico que abre la interfaz
   local de Chase en el navegador, sin terminal.
@@ -50,13 +58,13 @@ aserciones; si no llega al escritorio, no se publica):
   declarado sin fingir.
 - Centro ChaseOS gráfico: WiFi, configuración, instalador, tienda ligera de
   aplicaciones en español (Synaptic), respaldo de la carpeta
-  personal (Deja Dup, rsync, Timeshift), actualización de Chase
+  personal (rsync gráfico; sin Deja Dup ni Timeshift), actualización de Chase
   reversible con respaldo y verificación SHA-256
   (`chase-actualizar --revertir`), accesibilidad (letra grande, Orca,
   Onboard), cifrado/discos, persistencia, ayuda visual y recuperación.
 
-Declarado con honestidad: la tienda es GNOME Software sobre los
-repositorios de Debian (no una tienda propia); el catálogo de skills
+Declarado con honestidad: la tienda es Synaptic sobre los
+repositorios de Debian (no GNOME Software ni una tienda propia); el catálogo de skills
 con licencias permisivas vive dentro de Chase. La persistencia
 necesita que la partición exista en la USB (Rufus puede crearla al
 grabar); la ISO no la crea sola en una USB ya grabada. Nada se anuncia
@@ -69,7 +77,7 @@ detecta el equipo y sugiere el modelo local descargable según RAM/CPU
 (con tamaño y huella SHA-256) o pegar una API. Sin LibreOffice
 (fuera task-spanish-desktop que lo arrastraba), sin GNOME Software
 (tienda ligera Synaptic), sin printer-driver-all ni Foomatic completo
-(CUPS básico funcional: HPLIP, Gutenprint, foo2zjs, escáner AirScan),
+(CUPS básico funcional: Gutenprint, foo2zjs, escáner AirScan; sin HPLIP),
 sin Timeshift ni metapaquetes de firmware que inflan (firmware
 específico WiFi/vídeo/audio sí va). Navegador: Firefox ESR en español,
 elegido por ligero, seguro y con paquete de idioma; Chromium pesaba
@@ -100,3 +108,14 @@ Meta de RAM baja: escritorio listo con la mayor memoria disponible
 posible en equipos modestos; el arranque en QEMU (4 GB) mide y
 publica `ram_disponible_mb` en el marcador CHASEOS_LISTO, y esa
 medición real es la que se reporta, sin cifras inventadas.
+
+## Servicios en vivo y auditoría 2026-12-23 (M-392)
+
+En modo vivo solo arrancan por defecto NetworkManager, LightDM, CUPS
+(impresora local) y los servicios propios de ChaseOS. El
+descubrimiento de impresoras en red (`cups-browsed`, `avahi-daemon`)
+y Bluetooth (`bluetooth`) quedan desactivados por defecto en redes
+ajenas; se activan con
+`sudo systemctl enable --now cups-browsed avahi-daemon bluetooth`.
+Estos cambios entran en la próxima ISO que se construya; la ISO
+publicada vigente es la que declara `manifiesto.env`/`site/latest.json`.

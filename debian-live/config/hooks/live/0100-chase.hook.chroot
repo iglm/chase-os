@@ -4,14 +4,18 @@
 # Autor: Lucas Mateo Tabares Franco - Licencia MIT
 set -eu
 CHASE_VERSION=0.58
+# Huella fijada en el repo (no se confia en el SHA256SUMS.txt de la
+# misma release: si la release se compromete, cambian binario y suma
+# a la vez). Debe coincidir con CHASE_TARBALL_SHA256 de manifiesto.env;
+# CI comprueba que ambos pines son el mismo. Verificada descargando
+# el tarball real de v0.58 y calculando sha256sum (2026-12-23).
+CHASE_EXPECTED_SHA256=2a6160369b7403b5e7bcca07578a2d10d5605132efe21ff433dc1af5da81e6e7
 BASE="https://github.com/iglm/chase/releases/download/v${CHASE_VERSION}"
 cd /tmp
 curl -fsSL "${BASE}/chase-linux-amd64.tar.gz" -o chase-linux-amd64.tar.gz
-curl -fsSL "${BASE}/SHA256SUMS.txt" -o SHA256SUMS.txt
-# Verificacion obligatoria: si la huella no coincide, la construccion
-# FALLA aqui y no se publica una ISO con un Chase dudoso.
-grep " chase-linux-amd64.tar.gz$" SHA256SUMS.txt > chase.sha256
-sha256sum -c chase.sha256
+# Verificacion obligatoria contra el pin: si la huella no coincide,
+# la construccion FALLA aqui y no se publica una ISO dudosa.
+printf '%s  chase-linux-amd64.tar.gz\n' "$CHASE_EXPECTED_SHA256" | sha256sum -c -
 mkdir -p /tmp/chase-x && tar -xzf chase-linux-amd64.tar.gz -C /tmp/chase-x
 test -f /tmp/chase-x/chase/chase
 install -m 0755 /tmp/chase-x/chase/chase /usr/local/bin/chase
@@ -41,5 +45,27 @@ chmod +x /usr/local/bin/chase-asistente /usr/local/bin/chase-asistente-grafico \
   /usr/local/bin/chase-wifi /usr/local/bin/chaseos-centro \
   /usr/local/bin/chase-actualizar /usr/local/bin/chaseos-listo \
   /usr/local/bin/chase-desktop-grafico /usr/local/bin/chase-modelo-local
-systemctl enable NetworkManager lightdm chaseos-listo chaseos-idioma cups avahi-daemon bluetooth
+# Servicios minimos en vivo (redes ajenas): impresora local CUPS si;
+# descubrimiento en red (cups-browsed/avahi) y bluetooth NO por defecto.
+# Quien los necesite: sudo systemctl enable --now cups-browsed avahi-daemon bluetooth
+systemctl enable NetworkManager lightdm chaseos-listo chaseos-idioma cups
+systemctl disable cups-browsed avahi-daemon bluetooth || true
+# Inventario de paquetes y oferta de fuentes dentro de la ISO (GPL):
+# licencias completas en /usr/share/doc/<paquete>/copyright.
+mkdir -p /usr/share/chaseos
+dpkg-query -W -f='${Package} ${Version}\n' | sort > /usr/share/chaseos/paquetes-instalados.txt
+cat > /usr/share/chaseos/FUENTES-Y-LICENCIAS.md <<'EOF'
+# Fuentes y licencias de los componentes de terceros en esta ISO
+ChaseOS (codigo propio) es MIT, Copyright (c) 2026 Lucas Mateo
+Tabares Franco. Los paquetes Debian trixie incluidos conservan sus
+licencias (GPL/LGPL/MPL/BSD/Apache y firmware redistribuible de
+non-free-firmware); el texto completo de cada una vive en
+/usr/share/doc/<paquete>/copyright dentro de esta misma ISO y el
+inventario exacto en paquetes-instalados.txt junto a este archivo.
+Codigo fuente correspondiente de los componentes GPL/LGPL: paquetes
+fuente oficiales de Debian trixie en https://deb.debian.org/debian/
+y https://snapshot.debian.org/ (buscar el paquete fuente y version
+exactos del inventario), ademas de cada proyecto upstream. Resumen
+por componente en THIRD_PARTY_NOTICES.md del repo iglm/chase-os.
+EOF
 rm -rf /tmp/chase-x /tmp/goprueba /tmp/chase-linux-amd64.tar.gz

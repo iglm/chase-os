@@ -29,12 +29,15 @@ Debian lo distribuye); no es software libre y se declara como es.
 
 - Vídeo: Mesa (OpenGL/Vulkan), `xserver-xorg-video-all` e Intel,
   nouveau (NVIDIA libre) y amdgpu; aceleración VA-API Intel.
-- Impresoras completo: CUPS con `printer-driver-all`, HPLIP (HP,
-  GPL/MIT/BSD), Gutenprint (GPL), Foomatic y foo2zjs; descubrimiento
-  en red con Avahi/cups-browsed e IPP-USB; escáner con SANE,
+- Impresora básica funcional: CUPS con Gutenprint (GPL) y foo2zjs
+  (sin `printer-driver-all`, HPLIP ni Foomatic, recorte liviano);
+  descubrimiento en red con Avahi/cups-browsed e IPP-USB instalados
+  pero desactivados por defecto en vivo (se activan con
+  `sudo systemctl enable --now cups-browsed avahi-daemon`); escáner con SANE,
   sane-airscan (eSCL/AirScan) y Simple Scan; gestor gráfico
   system-config-printer. Todo en español.
-- Bluetooth (BlueZ), audio ALSA, red NetworkManager.
+- Bluetooth (BlueZ, desactivado por defecto en vivo), audio ALSA,
+  red NetworkManager.
 
 ## Declarado sin fingir
 

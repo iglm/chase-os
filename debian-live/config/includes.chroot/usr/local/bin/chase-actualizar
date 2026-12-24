@@ -4,6 +4,7 @@
 # en ~/.local/share/chaseos/respaldo y solo entonces instala en
 # ~/.local/bin/chase. Revertir: chase-actualizar --revertir
 # Autor: Lucas Mateo Tabares Franco - Licencia MIT
+set -eu
 export LANG=es_CO.UTF-8
 DEST="$HOME/.local/bin"; RESP="$HOME/.local/share/chaseos/respaldo"
 mkdir -p "$DEST" "$RESP"
@@ -21,14 +22,28 @@ if [ -z "$VER" ] && grafico; then
   VER=$(zenity --entry --title="Actualizar Chase" --width=520 --text="Version de Chase a instalar (ejemplo 0.56). Se verifica su huella SHA-256 y se respalda la actual antes de cambiar nada:" --entry-text="$(cat /etc/chaseos-chase-version 2>/dev/null)" 2>/dev/null) || exit 0
 fi
 [ -n "$VER" ] || { echo "Uso: chase-actualizar VERSION | --revertir"; exit 1; }
-TMP=$(mktemp -d); cd "$TMP" || exit 1
+# Solo numeros y puntos (ej. 0.58): nada de rutas ni caracteres raros
+# en la URL de descarga.
+case "$VER" in
+  ''|*[!0-9.]*|.*|*.|*..*) decir "Version invalida: usa solo numeros y puntos (ejemplo 0.58)."; exit 1 ;;
+esac
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+cd "$TMP"
 BASE="https://github.com/iglm/chase/releases/download/v${VER}"
 curl -fsSL "${BASE}/chase-linux-amd64.tar.gz" -o chase-linux-amd64.tar.gz && \
 curl -fsSL "${BASE}/SHA256SUMS.txt" -o SHA256SUMS.txt || { decir "No pude descargar Chase $VER. Revisa internet y la version."; exit 1; }
-grep " chase-linux-amd64.tar.gz$" SHA256SUMS.txt > chase.sha256
+grep " chase-linux-amd64.tar.gz$" SHA256SUMS.txt > chase.sha256 || { decir "La release no declara huella para chase-linux-amd64.tar.gz: no instalo nada."; exit 1; }
 sha256sum -c chase.sha256 || { decir "La huella SHA-256 no coincide: no instalo nada."; exit 1; }
 tar -xzf chase-linux-amd64.tar.gz
 ACTUAL=$(command -v chase || echo /usr/local/bin/chase)
-cp "$ACTUAL" "$RESP/chase-$(date +%Y%m%d-%H%M%S)"
+[ -f "$ACTUAL" ] && cp "$ACTUAL" "$RESP/chase-$(date +%Y%m%d-%H%M%S)" || true
 install -m 0755 chase/chase "$DEST/chase"
-decir "Chase actualizado a $("$DEST/chase" --version). La version anterior quedo respaldada; para volver: chase-actualizar --revertir"
+NUEVA=$("$DEST/chase" --version)
+case "$NUEVA" in
+  *"$VER"*) ;;
+  *) [ -f "$ACTUAL" ] && install -m 0755 "$ACTUAL" "$DEST/chase" || rm -f "$DEST/chase"
+     decir "El binario descargado declara $NUEVA y no $VER: no lo dejo instalado, volvi al anterior."
+     exit 1 ;;
+esac
+decir "Chase actualizado a $NUEVA. La version anterior quedo respaldada; para volver: chase-actualizar --revertir"

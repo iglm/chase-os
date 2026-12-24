@@ -11,6 +11,18 @@ jobs:
           sh -n scripts/build-kernel-rust.sh scripts/test-kernel-rust-qemu.sh
           sh -n rootfs/usr/local/bin/chase-usb-init rootfs/usr/local/bin/chase-usb-console rootfs/usr/local/bin/chase-install rootfs/usr/local/bin/chase-sync-reconectar rootfs/usr/local/bin/chase-wifi rootfs/usr/local/bin/chase-bienvenida rootfs/usr/local/bin/chase-asistente rootfs/usr/local/bin/chase-semaforo rootfs/etc/local.d/chase-usb.start rootfs/etc/init.d/chaseos-campo rootfs/etc/network/if-up.d/chase-sync
           sh -n scripts/build-iso.sh
+          sh -n debian-live/auto/config debian-live/config/hooks/live/0100-chase.hook.chroot
+          for f in debian-live/config/includes.chroot/usr/local/bin/*; do sh -n "$f"; done
+          sh -n debian-live/config/includes.chroot/etc/profile.d/chaseos-idioma.sh
+      - name: Parches de seguridad Debian y pin de Chase coherentes
+        run: |
+          grep -q -- '--security true' debian-live/auto/config
+          ! grep -q 'http://deb.debian.org' debian-live/auto/config
+          PIN_MANIFIESTO=$(grep '^CHASE_TARBALL_SHA256=' manifiesto.env | cut -d= -f2)
+          PIN_HOOK=$(grep '^CHASE_EXPECTED_SHA256=' debian-live/config/hooks/live/0100-chase.hook.chroot | cut -d= -f2)
+          test -n "$PIN_MANIFIESTO" && test "$PIN_MANIFIESTO" = "$PIN_HOOK"
+          grep -q '"Modelo local (segun tu equipo)")' debian-live/config/includes.chroot/usr/local/bin/chaseos-centro
+          echo "security true, espejos https y pin Chase $PIN_HOOK coherentes."
       - name: Coherencia latest.json / manifiesto / pagina / docs
         # latest.json se genera desde manifiesto.env; si difiere del
         # guardado, o pagina/docs nombran otra version (tests), CI
