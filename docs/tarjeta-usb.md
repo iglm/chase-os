@@ -2,20 +2,21 @@
 
 [Español](tarjeta-usb.md) · [English](usb-card.en.md)
 
-> Versión honesta al 2026-12-18: la ISO publicada vigente es
-> **ChaseOS v0.54** con Chase v0.54 precargado (escritorio liviano
-> recomendado y solo terminal, cada una con su `.sha256`, en las
-> releases de `iglm/chase-os`). La variante `-secureboot` no viene como
-> archivo en esa release: se construye en local. La prueba en hardware
-> real de cada modelo sigue pendiente; esta tarjeta no la promete.
+> Versión honesta al 2026-12-23: la ISO publicada vigente es
+> **ChaseOS v0.57-debian** con Chase v0.57 precargado (una sola ISO
+> Debian liviana con su `.sha256`, en las releases de `iglm/chase-os`);
+> el agente suelto vigente es Chase v0.58. No viene asset firmado: si
+> el PC exige Secure Boot, la guía Rufus de la vitrina explica
+> desactivarlo (en HP, Esc+F10 y luego Esc+F9). La prueba en hardware
+> real de esta ISO sigue pendiente; esta tarjeta no la promete.
 
 ## Para quien prepara la USB
 
-1. **Una sola edición recomendada:** escritorio liviano
-   (`chaseos-0.54-x86_64.iso`). No le des a elegir entre varias ISO a
-   quien no sabe qué es Secure Boot; solo terminal
-   (`chaseos-0.54-terminal-x86_64.iso`) es para PCs muy viejos o con
-   poca RAM.
+1. **Una sola edición recomendada:** la ISO Debian liviana
+   (`chaseos-0.57-debian-x86_64.iso`, 1.692.086.272 bytes, trae Chase
+   v0.57 precargado). No le des a elegir entre varias ISO a quien no
+   sabe qué es Secure Boot; no hay edición solo terminal en esta
+   release.
 2. **Grabar borra la USB, no el disco, si eliges bien:** desconecta las
    demás USB, confirma tamaño y nombre en voz alta y verifica el
    SHA-256 tú antes de grabar.

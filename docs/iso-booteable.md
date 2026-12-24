@@ -4,12 +4,15 @@
 
 Autor: Lucas Mateo Tabares Franco · Licencia MIT · 2026-12-16
 
-> ✅ **ISO publicada vigente (2026-12-18):** los archivos de abajo
-> traen Chase v0.54 y coinciden con `manifiesto.env` (caduca
-> 2026-12-29), en la [release ChaseOS v0.54](https://github.com/iglm/chase-os/releases/tag/v0.54).
-> Construida y publicada por CI; la prueba en hardware real sigue
-> pendiente. La variante `-secureboot` se construye en local con
-> `--secure-boot` y no viene como asset en esta release.
+> ✅ **ISO publicada vigente (2026-12-23):** `chaseos-0.57-debian-x86_64.iso`
+> trae Chase v0.57 precargado y coincide con `manifiesto.env` (caduca
+> 2026-12-30), en la [release ChaseOS v0.57-debian](https://github.com/iglm/chase-os/releases/tag/v0.57-debian).
+> El agente suelto vigente es Chase v0.58: declarado sin maquillar, la
+> próxima ISO fijará esa versión. Construida y publicada por CI con
+> arranque verificado en QEMU UEFI; la prueba de esta ISO en hardware
+> real y VirtualBox sigue pendiente. No viene asset firmado: si el PC
+> exige Secure Boot, la guía Rufus de la vitrina explica desactivarlo
+> (en HP, Esc+F10 y luego Esc+F9).
 
 La ISO de ChaseOS es **el instalador que se enchufa**: la grabas en una
 USB, arrancas el computador desde esa USB y ChaseOS aparece funcionando
@@ -21,14 +24,15 @@ listo para grabar, sin armar la USB a mano.
 
 | Archivo | Qué es |
 |---|---|
-| `chaseos-0.54-x86_64.iso` | **Edición escritorio liviano** (la recomendada, 744.488.960 bytes): arranca en vivo a un escritorio gráfico ligero con Chase visible; el menú de arranque también ofrece solo terminal |
-| `chaseos-0.54-terminal-x86_64.iso` | **Edición solo terminal** (638.582.784 bytes): la misma base sin escritorio, para PCs muy viejos o con poca RAM |
+| `chaseos-0.57-debian-x86_64.iso` | **ISO Debian liviana estilo Puppy** (la única recomendada, 1.692.086.272 bytes): arranca en vivo a Xfce en español con Chase v0.57 visible, teclado latinoamericano, WiFi gráfico y Go preinstalado, sin modelo precargado y sin LibreOffice; no hay edición solo terminal en esta release |
 | `*.iso.sha256` | Huella SHA-256 de cada ISO para verificar que la descarga llegó íntegra |
 
-Las dos son booteables UEFI y BIOS (PC Intel/AMD 64 bits), base Alpine
-Linux 3.25.1 diskless + Chase v0.54. **Si tu PC muestra «Secure Boot
+Es booteable UEFI y BIOS (PC Intel/AMD 64 bits), base Debian trixie
+live liviana estilo Puppy + Chase v0.57 precargado, Go preinstalado,
+WiFi gráfico y teclado latinoamericano, sin modelo precargado y sin
+LibreOffice. **Si tu PC muestra «Secure Boot
 Violation» con la ISO normal, construye en local la variante
-`-secureboot`** (sección 6; no viene en la release v0.54): trae la
+`-secureboot`** (sección 6; no viene en la release v0.57-debian): trae la
 cadena firmada estándar de Linux (shim firmado por Microsoft → GRUB
 firmado por Canonical → kernel Ubuntu 7.0.0-44 firmado por Canonical,
 con módulos firmados) y arranca con Secure Boot activado, sin
@@ -37,7 +41,7 @@ siendo ChaseOS sobre Alpine; solo cambian el cargador y el kernel. **RAM honesta
 liviano desde 2 GB (recomendado 4 GB si además descargas un modelo
 local); solo terminal desde 1 GB.
 
-Necesitas una USB de **2 GB o más** (8 GB o más si además guardarás tu
+Necesitas una USB de **8 GB o más** (la ISO pesa 1.692.086.272 bytes; 8 GB o más si además guardarás tu
 persistencia en la misma USB). **Grabar la ISO borra todo el contenido
 de la USB**: respalda antes lo que tenga.
 
@@ -46,9 +50,9 @@ de la USB**: respalda antes lo que tenga.
 Antes de grabar, comprueba que el archivo es exactamente el publicado:
 
 - **Windows (PowerShell):**
-  `Get-FileHash .\chaseos-0.54-x86_64.iso -Algorithm SHA256`
-- **Linux:** `sha256sum -c chaseos-0.54-x86_64.iso.sha256`
-- **macOS:** `shasum -a 256 chaseos-0.54-x86_64.iso`
+  `Get-FileHash .\chaseos-0.57-debian-x86_64.iso -Algorithm SHA256`
+- **Linux:** `sha256sum -c chaseos-0.57-debian-x86_64.iso.sha256`
+- **macOS:** `shasum -a 256 chaseos-0.57-debian-x86_64.iso`
 
 El resultado debe coincidir carácter por carácter con el `.sha256`
 publicado junto a la ISO. Si no coincide, no grabes: vuelve a descargar.
@@ -61,7 +65,7 @@ publicado junto a la ISO. Si no coincide, no grabes: vuelve a descargar.
    [balenaEtcher](https://etcher.balena.io).
 2. Elige la USB correcta — revisa dos veces la letra y el tamaño,
    porque se borra completa.
-3. Selecciona `chaseos-0.54-x86_64.iso`. Si Rufus pregunta el modo,
+3. Selecciona `chaseos-0.57-debian-x86_64.iso`. Si Rufus pregunta el modo,
    elige **modo DD** (imagen de disco): es el modo probado para esta
    ISO híbrida. En balenaEtcher no hay que elegir nada.
 4. Graba y espera a que termine y verifique.
@@ -71,7 +75,7 @@ publicado junto a la ISO. Si no coincide, no grabes: vuelve a descargar.
 Con `dd` (sustituye `/dev/sdX` por tu USB, verifícala con `lsblk`):
 
 ```sh
-sudo dd if=chaseos-0.54-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=chaseos-0.57-debian-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 O con [Ventoy](https://www.ventoy.net): instala Ventoy en la USB una
@@ -84,7 +88,7 @@ guardar otros archivos en la misma USB.
 Usa balenaEtcher igual que en Windows, o por terminal:
 `diskutil list` para identificar la USB (por ejemplo `/dev/disk4`),
 `diskutil unmountDisk /dev/disk4` y luego
-`sudo dd if=chaseos-0.54-x86_64.iso of=/dev/rdisk4 bs=4m`.
+`sudo dd if=chaseos-0.57-debian-x86_64.iso of=/dev/rdisk4 bs=4m`.
 
 ## 3. Arrancar desde la USB y probar en vivo
 
@@ -179,7 +183,7 @@ prometer lo no probado.
   shim/GRUB/kernel firmados) y un PC con Secure Boot activado la
   rechaza con «Secure Boot Violation». Para esos equipos está la
   variante `-secureboot` construida en local (no es asset de la
-  release v0.54): cadena firmada de Ubuntu 24.04
+  release v0.57-debian): cadena firmada de Ubuntu 24.04
   LTS (shim-signed 1.58+15.8-0ubuntu1 firmado por Microsoft UEFI CA
   2011, grub-efi-amd64-signed 1.202.5+2.12-1ubuntu7.3 y kernel
   7.0.0-44-generic firmados por Canonical), probada en QEMU/OVMF con
@@ -210,11 +214,11 @@ scripts/build-iso.sh                       # edicion escritorio liviano
 scripts/build-iso.sh --edition terminal    # edicion solo terminal
 scripts/build-iso.sh --secure-boot         # escritorio con Secure Boot
 scripts/build-iso.sh --edition terminal --secure-boot
-scripts/build-iso.sh --test-qemu chaseos-0.54-x86_64.iso
-scripts/build-iso.sh --test-qemu-secureboot chaseos-0.54-secureboot-x86_64.iso
+scripts/build-iso.sh --test-qemu chaseos-0.57-debian-x86_64.iso
+scripts/build-iso.sh --test-qemu-secureboot chaseos-0.57-debian-secureboot-x86_64.iso
 ```
 
-El script lee Alpine 3.25.1 y Chase v0.54 de `manifiesto.env`
+El script lee el manifiesto (base Debian, pin Chase v0.58; la ISO publicada trae Chase v0.57) de `manifiesto.env`
 (fuente única con fecha y caducidad) y los fija por versión y SHA-256,
 reconstruye el apkovl desde `rootfs/` (incluye `chase-install`) con el
 binario Chase verificado de la release; la edición escritorio suma los

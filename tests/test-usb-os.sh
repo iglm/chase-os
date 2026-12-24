@@ -75,6 +75,7 @@ manifiesto_valor() { # clave
 }
 M_CHASE=$(manifiesto_valor CHASE_VERSION)
 M_ISO=$(manifiesto_valor ISO_PUBLICADA_CHASE_VERSION)
+M_APK=$(manifiesto_valor CHASE_APK_VERSION)
 M_FECHA=$(manifiesto_valor MANIFIESTO_FECHA)
 M_CADUCA=$(manifiesto_valor MANIFIESTO_CADUCA)
 printf '%s\n' "$M_CHASE" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$'
@@ -254,8 +255,11 @@ for doc in README.md README.en.md docs/iso-booteable.md \
     fi
   done
 done
-grep -q "chaseos-$M_ISO-x86_64.iso" "$ROOT/docs/iso-booteable.md"
-grep -q "chaseos-$M_ISO-x86_64.iso" "$ROOT/docs/iso-booteable.en.md"
+grep -Eq "chaseos-$M_ISO(-debian)?-x86_64\\.iso" "$ROOT/docs/iso-booteable.md"
+grep -Eq "chaseos-$M_ISO(-debian)?-x86_64\\.iso" "$ROOT/docs/iso-booteable.en.md"
+# Anti-desfase vitrina M-386: la pagina nombra el agente del manifiesto
+# (CHASE_APK_VERSION) y la ISO publicada, y declara el precargado.
+grep -q "Chase v$M_APK" "$ROOT/site/index.html"
 if grep -qi 'no publica releases propias\|publishes no releases of its own' \
   "$ROOT/README.md" "$ROOT/README.en.md"; then
   echo "README niega la release propia de ISO que si existe" >&2; exit 1
@@ -296,7 +300,6 @@ grep -q 'data-chase-asset' "$ROOT/site/index.html"
 grep -q 'aviso-desfase' "$ROOT/site/index.html"
 if grep -q 'releases/latest/download/Chase.apk' "$ROOT/site/index.html"; then
   echo "pagina enlaza el APK de latest que da 404" >&2; exit 1; fi
-M_APK=$(manifiesto_valor CHASE_APK_VERSION)
 grep -q "releases/download/v$M_APK/Chase.apk" "$ROOT/site/index.html"
 grep -q "\"version\": \"$M_APK\"" "$ROOT/site/latest.json"
 for doc in site/index.html docs/tarjeta-usb.md docs/usb-card.en.md; do
