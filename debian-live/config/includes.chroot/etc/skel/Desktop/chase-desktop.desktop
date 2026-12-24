@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Chase Desktop
+Comment=Habla con Chase en una ventana grafica, sin terminal
+Exec=/usr/local/bin/chase-desktop-grafico
+Icon=applications-internet
+Categories=Utility;
+Terminal=false

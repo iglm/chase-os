@@ -9,7 +9,8 @@ done
 CH=$(cat /etc/chaseos-chase-version 2>/dev/null || /usr/local/bin/chase --version 2>/dev/null)
 GO=$(go version 2>/dev/null | awk '{print $3}')
 if systemctl is-active --quiet lightdm; then
-  MSG="CHASEOS_LISTO chase=$CH go=$GO escritorio=lightdm-xfce teclado=latam idioma=es_CO"
+  CUPS=no; systemctl is-active --quiet cups && CUPS=si
+  MSG="CHASEOS_LISTO chase=$CH go=$GO escritorio=lightdm-xfce teclado=latam idioma=es_CO cups=$CUPS desktop=preinstalado"
 else
   MSG="CHASEOS_FALLO lightdm-no-activo chase=$CH go=$GO"
 fi

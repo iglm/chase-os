@@ -17,8 +17,7 @@ aserciones; si no llega al escritorio, no se publica):
   `chase-linux-amd64.tar.gz` de su release real y verificado contra
   `SHA256SUMS.txt` en tiempo de construcción; el hook comprueba
   `chase --version` y `chase doctor`, y la construcción falla si no
-  coinciden. Cuando Chase publique una versión nueva (v0.57 en
-  preparación), la ISO se reconstruye fijando esa versión.
+  coinciden. Cuando Chase publique una versión nueva (v0.57 ya publicado y fijado en esta ISO).
 - Go (`golang-go`) con gcc, g++, make, git, ca-certificates,
   pkg-config y librerías de compilación preinstalados; el hook compila
   un programa Go de prueba dentro de la imagen.
@@ -37,6 +36,18 @@ aserciones; si no llega al escritorio, no se publica):
   brcm80211, misc-nonfree, linux), microcódigo Intel/AMD y vídeo
   (intel, nouveau, amdgpu y xserver-xorg-video-all). Arranque seguro
   firmado con shim de Debian.
+- Drivers precargados con licencias verificadas una por una en
+  [drivers-licencias.md](drivers-licencias.md): firmware WiFi/vídeo/
+  audio privativo redistribuible de non-free-firmware, Mesa y vídeo
+  libre, impresoras completo (CUPS, HPLIP, Gutenprint, Foomatic,
+  escáner SANE/AirScan). El driver privativo completo de NVIDIA no va
+  en la ISO y se declara el porqué.
+- Chase Desktop preinstalado: autostart gráfico que abre la interfaz
+  local de Chase en el navegador, sin terminal.
+- Modelo local tipo Llama configurado: motor llama.cpp (MIT) y modelo
+  Qwen2.5 GGUF (Apache-2.0) con descarga guiada verificada por
+  SHA-256 desde el asistente o el Centro; no precargado por tamaño,
+  declarado sin fingir.
 - Centro ChaseOS gráfico: WiFi, configuración, instalador, tienda de
   aplicaciones en español (GNOME Software), respaldo de la carpeta
   personal (Deja Dup, rsync, Timeshift), actualización de Chase

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Chase Desktop preinstalado: interfaz grafica local de Chase
+# (127.0.0.1, solo este equipo) abierta en el navegador, sin terminal.
+# Autor: Lucas Mateo Tabares Franco - Licencia MIT
+export LANG=es_CO.UTF-8
+LOG="$HOME/.cache/chase-desktop.log"; mkdir -p "$HOME/.cache"
+if ! pgrep -f "chase desktop" >/dev/null 2>&1; then
+  umask 077; : > "$LOG"; chmod 600 "$LOG"
+  nohup chase desktop >>"$LOG" 2>&1 &
+fi
+i=0; URL=""
+while [ $i -lt 30 ]; do
+  URL=$(grep -o 'http://127.0.0.1:[0-9]*/[^ ]*' "$LOG" 2>/dev/null | head -1)
+  [ -n "$URL" ] && break
+  i=$((i+1)); sleep 1
+done
+if [ -n "$URL" ]; then
+  firefox-esr "$URL" >/dev/null 2>&1 &
+else
+  zenity --error --title="Chase Desktop" --width=520 \
+    --text="Chase Desktop no arranco. El detalle quedo en $LOG." 2>/dev/null
+  exit 1
+fi

@@ -69,7 +69,7 @@ jobs:
           grep -Eq "usr/lib/go-[0-9.]+/bin/go$|usr/bin/go$" /tmp/iso-x/lista.txt \
             || { echo "FALTA Go en la ISO"; exit 1; }
           echo "OK en ISO: Go preinstalado"
-          for bin in zenity nmcli calamares; do
+          for bin in zenity nmcli calamares cupsd hp-setup system-config-printer simple-scan; do
             grep -E "/bin/$bin$" /tmp/iso-x/lista.txt || { echo "FALTA binario en la ISO: $bin"; grep -i "$bin" /tmp/iso-x/lista.txt | head -5; exit 1; }
           done
           echo "--- etc/default/keyboard:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard || true
@@ -79,13 +79,28 @@ jobs:
           unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/environment | grep -q "es_CO.UTF-8" || { echo "FALLO locale es_CO"; exit 1; }
           unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/profile.d/chaseos-idioma.sh | grep -q "es_CO.UTF-8"
           unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/chaseos-chase-version | grep -qx "${{ inputs.chase_version }}" || { echo "FALLO version Chase en ISO"; exit 1; }
+          for ruta in usr/local/bin/chase-desktop-grafico usr/local/bin/chase-modelo-local \
+              etc/chaseos/modelo-local.txt usr/share/applications/chase-desktop.desktop; do
+            grep -q "$ruta" /tmp/iso-x/lista.txt || { echo "FALTA en la ISO: $ruta"; exit 1; }
+            echo "OK en ISO: $ruta"
+          done
+          grep -q "lib/firmware/iwlwifi" /tmp/iso-x/lista.txt && echo "OK firmware WiFi Intel"
+          grep -q "lib/firmware/amdgpu" /tmp/iso-x/lista.txt && echo "OK firmware AMD"
+          grep -q "lib/firmware/nvidia" /tmp/iso-x/lista.txt && echo "OK firmware NVIDIA (nouveau)"
+          grep -Eq "usr/lib/cups|etc/cups" /tmp/iso-x/lista.txt && echo "OK CUPS impresoras"
           echo "Contenido verificado: Chase ${{ inputs.chase_version }}, Go, latam, es_CO, asistente grafico, NetworkManager, Calamares."
       - name: Arranque QEMU UEFI con aserciones (falla si no llega al escritorio)
         run: |
           ISO="debian-live/chaseos-${{ inputs.version }}-debian-x86_64.iso"
           rm -f qemu-serial.log /tmp/pantalla.ppm
+          OVMF=""
+          for cand in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd /usr/share/qemu/OVMF.fd; do
+            [ -f "$cand" ] && OVMF="$cand" && break
+          done
+          [ -n "$OVMF" ] || OVMF=$(find /usr/share -iname 'OVMF_CODE*.fd' ! -iname '*.ms.fd' ! -iname '*secboot*' | head -1)
+          echo "OVMF usado: $OVMF"; test -n "$OVMF"
           timeout 600 qemu-system-x86_64 -m 4096 -smp 2 -cdrom "$ISO" \
-            -bios "$(find /usr/share -iname 'OVMF_CODE*.fd' | head -1)" -display none \
+            -bios "$OVMF" -display none \
             -serial file:qemu-serial.log \
             -monitor unix:/tmp/mon,server,nowait &
           QPID=$!
@@ -107,6 +122,8 @@ jobs:
           grep -q "go=go1" qemu-serial.log
           grep -q "escritorio=lightdm-xfce" qemu-serial.log
           grep -q "teclado=latam" qemu-serial.log
+          grep -q "cups=si" qemu-serial.log
+          grep -q "desktop=preinstalado" qemu-serial.log
           echo "QEMU OK: $(grep CHASEOS_LISTO qemu-serial.log | head -1)"
       - uses: actions/upload-artifact@v4
         with:

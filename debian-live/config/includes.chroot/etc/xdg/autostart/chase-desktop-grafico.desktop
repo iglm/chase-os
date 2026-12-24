@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Chase Desktop
+Comment=Chase Desktop listo al entrar, sin terminal
+Exec=/bin/sh -c "sleep 8; /usr/local/bin/chase-desktop-grafico"
+X-GNOME-Autostart-enabled=true

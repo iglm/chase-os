@@ -1,0 +1,7 @@
+Modelo local de ChaseOS (configurado, descarga guiada verificada)
+Motor: llama.cpp (licencia MIT), lo descarga y verifica Chase.
+Modelo: Qwen2.5 Instruct GGUF segun RAM (0.5B o 1.5B, Q4_K_M),
+licencia Apache-2.0, huella SHA-256 comprobada por Chase antes de usar.
+Precargado en la ISO: NO (0,4-1,1 GB segun equipo; se declara, no se
+finge). Primera descarga con internet desde el asistente grafico o el
+Centro ChaseOS; despues trabaja sin internet.

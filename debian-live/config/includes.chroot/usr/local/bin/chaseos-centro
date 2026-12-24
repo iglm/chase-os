@@ -8,6 +8,9 @@ OP=$(zenity --list --title="Centro ChaseOS" --width=640 --height=520 \
   "Configura Chase" "Modelo local, API en la nube o solo herramientas" \
   "Instalar ChaseOS en el disco" "Instalador grafico Calamares (borra el disco que elijas)" \
   "Tienda de aplicaciones" "Instalar programas con GNOME Software, en espanol" \
+  "Impresoras y escaner" "Agregar tu impresora (CUPS, HP y mas) y escanear" \
+  "Modelo local (llama.cpp)" "Descargar el modelo verificado y pensar sin internet" \
+  "Chase Desktop" "Hablar con Chase en una ventana grafica" \
   "Respaldo de mi carpeta" "Copiar tus archivos a otra USB o disco (Deja Dup)" \
   "Actualizar Chase (reversible)" "Descarga la version nueva verificada y guarda la anterior" \
   "Accesibilidad" "Letra grande, lector de pantalla Orca y teclado en pantalla" \
@@ -22,6 +25,9 @@ case "$OP" in
     zenity --question --title="Instalar ChaseOS" --width=540 --text="El instalador grafico Calamares te guiara paso a paso.\n\nOjo: instalar puede borrar el disco que elijas. Si solo quieres probar, cierra esto y sigue en modo vivo: no toca tu disco." --ok-label="Abrir instalador" --cancel-label="Cancelar" 2>/dev/null && \
     (pkexec calamares >/dev/null 2>&1 || calamares >/dev/null 2>&1 || zenity --error --title="Instalador" --text="Calamares no abrio. Revisa la ayuda visual o sigue en modo vivo con persistencia." 2>/dev/null) ;;
   "Tienda de aplicaciones") gnome-software >/dev/null 2>&1 & ;;
+  "Impresoras y escaner") system-config-printer >/dev/null 2>&1 & ;;
+  "Modelo local (llama.cpp)") /usr/local/bin/chase-modelo-local ;;
+  "Chase Desktop") /usr/local/bin/chase-desktop-grafico ;;
   "Respaldo de mi carpeta") deja-dup >/dev/null 2>&1 & ;;
   "Actualizar Chase (reversible)") /usr/local/bin/chase-actualizar ;;
   "Accesibilidad")

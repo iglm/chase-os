@@ -3,7 +3,7 @@
 # ISO. Nada de esto se descarga al arrancar: todo queda precargado.
 # Autor: Lucas Mateo Tabares Franco - Licencia MIT
 set -eu
-CHASE_VERSION=0.56
+CHASE_VERSION=0.57
 BASE="https://github.com/iglm/chase/releases/download/v${CHASE_VERSION}"
 cd /tmp
 curl -fsSL "${BASE}/chase-linux-amd64.tar.gz" -o chase-linux-amd64.tar.gz
@@ -19,8 +19,9 @@ install -m 0755 /tmp/chase-x/chase/chase /usr/local/bin/chase
 VER=$(/usr/local/bin/chase --version)
 echo "Chase instalado: $VER"
 case "$VER" in *"$CHASE_VERSION"*) ;; *) echo "ERROR: Chase $VER no es $CHASE_VERSION"; exit 1;; esac
-HOME=/tmp /usr/local/bin/chase doctor >/tmp/chase-doctor.log 2>&1 || { cat /tmp/chase-doctor.log; echo "ERROR: chase doctor fallo"; exit 1; }
-head -5 /tmp/chase-doctor.log
+HOME=/tmp /usr/local/bin/chase doctor --json >/tmp/chase-doctor.json 2>/tmp/chase-doctor.err || { cat /tmp/chase-doctor.err; echo "ERROR: chase doctor --json fallo"; exit 1; }
+jq -e '.ok == true and .version == "0.57"' /tmp/chase-doctor.json >/dev/null || { head -20 /tmp/chase-doctor.json; echo "ERROR: doctor --json no declara ok/version"; exit 1; }
+echo "chase doctor --json: ok=true version=0.57"
 printf '%s\n' "$CHASE_VERSION" > /etc/chaseos-chase-version
 # Go y dependencias de compilacion preinstalados: prueba compilando.
 go version
@@ -38,6 +39,7 @@ ln -sf /usr/share/zoneinfo/America/Bogota /etc/localtime
 echo "America/Bogota" > /etc/timezone
 chmod +x /usr/local/bin/chase-asistente /usr/local/bin/chase-asistente-grafico \
   /usr/local/bin/chase-wifi /usr/local/bin/chaseos-centro \
-  /usr/local/bin/chase-actualizar /usr/local/bin/chaseos-listo
-systemctl enable NetworkManager lightdm chaseos-listo chaseos-idioma
+  /usr/local/bin/chase-actualizar /usr/local/bin/chaseos-listo \
+  /usr/local/bin/chase-desktop-grafico /usr/local/bin/chase-modelo-local
+systemctl enable NetworkManager lightdm chaseos-listo chaseos-idioma cups avahi-daemon bluetooth
 rm -rf /tmp/chase-x /tmp/goprueba /tmp/chase-linux-amd64.tar.gz

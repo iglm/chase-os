@@ -1,0 +1,25 @@
+#!/bin/sh
+# Modelo local tipo Llama, configurado y honesto: Chase descarga su
+# motor llama.cpp y el modelo Qwen2.5 GGUF recomendado segun tu RAM,
+# verificando la huella SHA-256 antes de usarlo. El modelo NO viene
+# precargado en la ISO (pesa de 0,4 a 1,1 GB segun el equipo): se
+# descarga una sola vez con internet y luego trabaja sin internet.
+# Licencia del modelo Qwen2.5: Apache-2.0. Motor llama.cpp: MIT.
+# Autor: Lucas Mateo Tabares Franco - Licencia MIT
+export LANG=es_CO.UTF-8
+CFG="$HOME/.config/chase"; mkdir -p "$CFG"
+if [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; then
+  zenity --question --title="Modelo local" --width=560 \
+    --text="Chase va a descargar su motor local (llama.cpp) y el modelo recomendado para tu equipo (Qwen2.5, licencia Apache-2.0).\n\nSegun tu RAM pesa entre 0,4 y 1,1 GB, se descarga una sola vez verificando su huella SHA-256 y luego trabaja sin internet y sin costo.\n\n¿Descargar ahora?" \
+    --ok-label="Si, descargar" --cancel-label="Ahora no" 2>/dev/null || exit 0
+  ( printf '1\n' | chase modelo-local >"$CFG/modelo-local.log" 2>&1; echo $? >"$CFG/modelo-local.rc" ) | \
+    zenity --progress --pulsate --title="Modelo local" --text="Descargando motor y modelo verificados... puede tardar varios minutos." --auto-close --no-cancel 2>/dev/null
+  if [ "$(cat "$CFG/modelo-local.rc" 2>/dev/null)" = "0" ]; then
+    zenity --info --title="Chase" --text="Modelo local listo: Chase ya piensa en tu equipo, sin internet." 2>/dev/null
+  else
+    zenity --error --title="Chase" --width=540 --text="El modelo local no quedo listo. Detalle en $CFG/modelo-local.log. Revisa internet y espacio libre, y reintenta." 2>/dev/null
+    exit 1
+  fi
+else
+  chase modelo-local
+fi
