@@ -3,13 +3,13 @@
 # ISO. Nada de esto se descarga al arrancar: todo queda precargado.
 # Autor: Lucas Mateo Tabares Franco - Licencia MIT
 set -eu
-CHASE_VERSION=0.59
+CHASE_VERSION=0.60
 # Huella fijada en el repo (no se confia en el SHA256SUMS.txt de la
 # misma release: si la release se compromete, cambian binario y suma
 # a la vez). Debe coincidir con CHASE_TARBALL_SHA256 de manifiesto.env;
 # CI comprueba que ambos pines son el mismo. Verificada descargando
-# el tarball real de v0.59 y calculando sha256sum (2026-12-23).
-CHASE_EXPECTED_SHA256=0f1c7616d4868f4c2cbaf4fdd2f8499567cac6987a0d482faae7725923477ffa
+# el tarball real de v0.60 y calculando sha256sum (2026-12-23).
+CHASE_EXPECTED_SHA256=8a4499bcf05cb319eab08f7e4fea2f80e846d9425d7ed275a1b8276b69ec4c5f
 BASE="https://github.com/iglm/chase/releases/download/v${CHASE_VERSION}"
 cd /tmp
 curl -fsSL "${BASE}/chase-linux-amd64.tar.gz" -o chase-linux-amd64.tar.gz
@@ -24,8 +24,8 @@ VER=$(/usr/local/bin/chase --version)
 echo "Chase instalado: $VER"
 case "$VER" in *"$CHASE_VERSION"*) ;; *) echo "ERROR: Chase $VER no es $CHASE_VERSION"; exit 1;; esac
 HOME=/tmp /usr/local/bin/chase doctor --json >/tmp/chase-doctor.json 2>/tmp/chase-doctor.err || { cat /tmp/chase-doctor.err; echo "ERROR: chase doctor --json fallo"; exit 1; }
-jq -e '.ok == true and .version == "0.59"' /tmp/chase-doctor.json >/dev/null || { head -20 /tmp/chase-doctor.json; echo "ERROR: doctor --json no declara ok/version"; exit 1; }
-echo "chase doctor --json: ok=true version=0.59"
+jq -e '.ok == true and .version == "0.60"' /tmp/chase-doctor.json >/dev/null || { head -20 /tmp/chase-doctor.json; echo "ERROR: doctor --json no declara ok/version"; exit 1; }
+echo "chase doctor --json: ok=true version=0.60"
 printf '%s\n' "$CHASE_VERSION" > /etc/chaseos-chase-version
 # Go y dependencias de compilacion preinstalados: prueba compilando.
 go version
