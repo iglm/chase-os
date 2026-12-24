@@ -70,7 +70,7 @@ jobs:
             || { echo "FALTA Go en la ISO"; exit 1; }
           echo "OK en ISO: Go preinstalado"
           for bin in zenity nmcli calamares cupsd hp-setup system-config-printer simple-scan; do
-            grep -E "/bin/$bin$" /tmp/iso-x/lista.txt || { echo "FALTA binario en la ISO: $bin"; grep -i "$bin" /tmp/iso-x/lista.txt | head -5; exit 1; }
+            grep -E "/s?bin/$bin$" /tmp/iso-x/lista.txt || { echo "FALTA binario en la ISO: $bin"; grep -i "$bin" /tmp/iso-x/lista.txt | head -5; exit 1; }
           done
           echo "--- etc/default/keyboard:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard || true
           echo "--- etc/default/locale:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/locale || true
