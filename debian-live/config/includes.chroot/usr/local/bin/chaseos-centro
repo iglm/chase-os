@@ -11,7 +11,7 @@ OP=$(zenity --list --title="Centro ChaseOS" --width=640 --height=520 \
   "Impresoras y escaner" "Agregar tu impresora (CUPS, HP y mas) y escanear" \
   "Modelo local (segun tu equipo)" "Chase sugiere el modelo segun tu RAM/CPU, con tamano y huella, o pega tu API" \
   "Chase Desktop" "Hablar con Chase en una ventana grafica" \
-  "Respaldo de mi carpeta" "Copiar tus archivos a otra USB o disco (Deja Dup)" \
+  "Respaldo de mi carpeta" "Copiar tus archivos a otra USB o disco con rsync" \
   "Actualizar Chase (reversible)" "Descarga la version nueva verificada y guarda la anterior" \
   "Accesibilidad" "Letra grande, lector de pantalla Orca y teclado en pantalla" \
   "Cifrado y discos" "Ver discos y cifrar una USB o particion (Discos de GNOME)" \
@@ -28,7 +28,15 @@ case "$OP" in
   "Impresoras y escaner") system-config-printer >/dev/null 2>&1 & ;;
   "Modelo local (llama.cpp)") /usr/local/bin/chase-modelo-local ;;
   "Chase Desktop") /usr/local/bin/chase-desktop-grafico ;;
-  "Respaldo de mi carpeta") deja-dup >/dev/null 2>&1 & ;;
+  "Respaldo de mi carpeta")
+    DEST=$(zenity --file-selection --directory --title="Elige donde guardar el respaldo (otra USB o disco)" 2>/dev/null)
+    if [ -n "$DEST" ]; then
+      (rsync -a --exclude=.cache "$HOME/" "$DEST/respaldo-chaseos/" >"$HOME/.cache/respaldo.log" 2>&1; echo $? >"$HOME/.cache/respaldo.rc") | \
+        zenity --progress --pulsate --title="Respaldo" --text="Copiando tu carpeta personal..." --auto-close --no-cancel 2>/dev/null
+      [ "$(cat "$HOME/.cache/respaldo.rc" 2>/dev/null)" = "0" ] && \
+        zenity --info --title="Respaldo" --text="Respaldo listo en $DEST/respaldo-chaseos" 2>/dev/null || \
+        zenity --error --title="Respaldo" --text="El respaldo no termino. Detalle en $HOME/.cache/respaldo.log" 2>/dev/null
+    fi ;;
   "Actualizar Chase (reversible)") /usr/local/bin/chase-actualizar ;;
   "Accesibilidad")
     A=$(zenity --list --title="Accesibilidad" --width=560 --height=340 --text="Elige una ayuda:" --column="Opcion" \
@@ -40,8 +48,7 @@ case "$OP" in
       "Teclado en pantalla (Onboard)") onboard >/dev/null 2>&1 & ;;
     esac ;;
   "Cifrado y discos")
-    zenity --info --title="Cifrado opcional" --width=560 --text="En Discos de GNOME puedes formatear una USB o particion con cifrado LUKS y clave propia.\n\nEl cifrado del disco interno se elige durante la instalacion con Calamares. Sin tu clave no hay forma de recuperar los datos cifrados: guardala bien." 2>/dev/null
-    gnome-disks >/dev/null 2>&1 & ;;
+    zenity --info --title="Cifrado opcional" --width=560 --text="El cifrado del disco interno se elige durante la instalacion con Calamares (LUKS con tu clave).\n\nPara una USB cifrada puedes instalar gnome-disk-utility desde la tienda ligera. Sin tu clave no hay forma de recuperar los datos cifrados: guardala bien." 2>/dev/null ;;
   "Persistencia USB")
     zenity --info --title="Persistencia USB" --width=580 --text="ChaseOS arranca con persistencia activada: si tu USB tiene una particion llamada persistence con el archivo persistence.conf (linea: / union), tus archivos, WiFi y configuracion se guardan entre arranques.\n\nSin esa particion, la sesion es de prueba y todo se olvida al apagar. La guia visual explica como crearla con Rufus o GParted." 2>/dev/null ;;
   "Ayuda visual") firefox-esr /usr/share/chaseos/ayuda.html >/dev/null 2>&1 & ;;

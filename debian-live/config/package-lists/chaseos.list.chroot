@@ -38,11 +38,8 @@ xserver-xorg-video-all
 orca
 onboard
 cryptsetup
-deja-dup
-socat
 pciutils
 usbutils
-smartmontools
 rsync
 polkitd
 pkexec
@@ -53,7 +50,6 @@ grub-efi-amd64-signed
 efibootmgr
 intel-microcode
 amd64-microcode
-gnome-disk-utility
 calamares-settings-debian
 speech-dispatcher
 at-spi2-core
@@ -66,12 +62,10 @@ libgl1-mesa-dri
 firmware-amd-graphics
 firmware-nvidia-graphics
 firmware-sof-signed
-mesa-vulkan-drivers
 intel-media-va-driver
 cups
 cups-client
 cups-browsed
-hplip
 printer-driver-gutenprint
 printer-driver-foo2zjs
 sane-utils

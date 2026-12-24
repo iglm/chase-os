@@ -10,7 +10,8 @@ CH=$(cat /etc/chaseos-chase-version 2>/dev/null || /usr/local/bin/chase --versio
 GO=$(go version 2>/dev/null | awk '{print $3}')
 if systemctl is-active --quiet lightdm; then
   CUPS=no; systemctl is-active --quiet cups && CUPS=si
-  MSG="CHASEOS_LISTO chase=$CH go=$GO escritorio=lightdm-xfce teclado=latam idioma=es_CO cups=$CUPS desktop=preinstalado"
+  RAM_MB=$(awk '/MemAvailable/{printf "%d", $2/1024}' /proc/meminfo)
+  MSG="CHASEOS_LISTO chase=$CH go=$GO escritorio=lightdm-xfce teclado=latam idioma=es_CO cups=$CUPS desktop=preinstalado ram_disponible_mb=$RAM_MB"
 else
   MSG="CHASEOS_FALLO lightdm-no-activo chase=$CH go=$GO"
 fi

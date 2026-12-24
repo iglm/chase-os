@@ -85,3 +85,18 @@ instalado y corriendo en el equipo, o API pegando la clave. Sin
 modelo precargado: la ISO sigue liviana. Chase aporta las manos con
 sus herramientas locales (goroutines y scripts a 0 tokens), así que
 el modelo no necesita capacidades agénticas propias: solo piensa.
+
+## Recorte Puppy-style, RAM baja (Lucas, 2026-12-23 19:34)
+
+Xfce mínimo en español, servicios mínimos, sin LibreOffice ni modelo
+precargado, Firefox ESR liviano, drivers básicos funcionales e
+impresora básica (CUPS, Gutenprint, foo2zjs, escáner AirScan; fuera
+HPLIP completo, GNOME Disks, Deja Dup, Mesa Vulkan y utilidades no
+esenciales; respaldo con rsync gráfico). Go va preinstalado por orden
+expresa anterior de Lucas: es el toolchain completo y su peso va
+declarado dentro del tamaño total de la ISO; si algún día manda
+recortarlo, pasará a opción instalable verificada desde la tienda.
+Meta de RAM baja: escritorio listo con la mayor memoria disponible
+posible en equipos modestos; el arranque en QEMU (4 GB) mide y
+publica `ram_disponible_mb` en el marcador CHASEOS_LISTO, y esa
+medición real es la que se reporta, sin cifras inventadas.

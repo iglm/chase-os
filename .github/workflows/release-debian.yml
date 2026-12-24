@@ -69,7 +69,7 @@ jobs:
           grep -Eq "usr/lib/go-[0-9.]+/bin/go$|usr/bin/go$" /tmp/iso-x/lista.txt \
             || { echo "FALTA Go en la ISO"; exit 1; }
           echo "OK en ISO: Go preinstalado"
-          for bin in zenity nmcli calamares cupsd hp-setup system-config-printer simple-scan; do
+          for bin in zenity nmcli calamares cupsd system-config-printer simple-scan synaptic; do
             grep -E "/s?bin/$bin$" /tmp/iso-x/lista.txt || { echo "FALTA binario en la ISO: $bin"; grep -i "$bin" /tmp/iso-x/lista.txt | head -5; exit 1; }
           done
           echo "--- etc/default/keyboard:"; unsquashfs -cat /tmp/iso-x/filesystem.squashfs etc/default/keyboard || true
@@ -92,6 +92,8 @@ jobs:
             if grep -qE "/s?bin/$pesado$" /tmp/iso-x/lista.txt; then echo "ERROR: paquete pesado en ISO ligera: $pesado"; exit 1; fi
           done
           echo "OK ISO ligera: sin LibreOffice ni paquetes pesados"
+          unsquashfs -ll /tmp/iso-x/filesystem.squashfs 2>/dev/null | grep -E "usr/lib/go-[0-9.]+/bin/go$" || true
+          echo "Go preinstalado declarado: toolchain completo en la ISO (orden de Lucas); su peso comprimido va dentro del tamano total de la ISO."
           echo "Contenido verificado: Chase ${{ inputs.chase_version }}, Go, latam, es_CO, asistente grafico, NetworkManager, Calamares."
       - name: Arranque QEMU UEFI con aserciones (falla si no llega al escritorio)
         run: |
@@ -128,6 +130,7 @@ jobs:
           grep -q "teclado=latam" qemu-serial.log
           grep -q "cups=si" qemu-serial.log
           grep -q "desktop=preinstalado" qemu-serial.log
+          grep -Eo "ram_disponible_mb=[0-9]+" qemu-serial.log | head -1
           echo "QEMU OK: $(grep CHASEOS_LISTO qemu-serial.log | head -1)"
       - uses: actions/upload-artifact@v4
         with:
