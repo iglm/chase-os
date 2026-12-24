@@ -2,16 +2,16 @@
   "generado_desde": "manifiesto.env",
   "generador": "scripts/generar-latest.sh",
   "version": "0.62",
-  "chase_version": "0.62",
+  "chase_version": "0.63",
   "chaseos_iso_version": "0.62",
   "alpine_version": "3.25.1",
-  "estado": "vigente",
+  "estado": "obsoleto",
   "manifiesto_fecha": "2026-12-24",
   "manifiesto_caduca": "2026-12-31",
-  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.62",
+  "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.63",
   "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.62-debian",
   "chaseos_tag": "v0.62-debian",
-  "chase_agente_version": "0.62",
+  "chase_agente_version": "0.63",
   "iso_sistema": "debian-trixie",
   "iso": {
     "desktop": {
@@ -26,8 +26,8 @@
     "secureboot_nota": "La ISO normal no va firmada; si el PC exige Secure Boot, la guia de la vitrina (Rufus, HP Esc+F10 y Esc+F9) explica desactivarlo. No viene asset firmado en esta release."
   },
   "apk": {
-    "version": "0.62",
-    "url": "https://github.com/iglm/chase/releases/download/v0.62/Chase.apk",
+    "version": "0.63",
+    "url": "https://github.com/iglm/chase/releases/download/v0.63/Chase.apk",
     "nota": "APK fijado a la version publicada de Chase en manifiesto.env; nunca se enlaza releases/latest/download/Chase.apk sin version."
   }
 }
