@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Hardware · Chase y ChaseOS</title>
+<meta name="description" content="Hardware para ChaseOS: requisitos x86_64, firmware incluido, qué está probado en QEMU y en un HP real y qué sigue pendiente.">
+<link rel="canonical" href="https://chase.lucasmateo.cloud/hardware.html">
+<style>:root{--bg:#0b0f0a;--panel:#131a11;--ink:#f2f7ea;--muted:#c6d6b4;--lime:#b6f09c;--lime2:#7ed957;--line:#33482a}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}main{max-width:880px;margin:auto;padding:2rem 1.2rem 4rem}a{color:var(--lime)}h1{line-height:1.15}h2{margin-top:2.2rem}p,li{color:var(--muted)}strong{color:var(--ink)}code{background:#081106;border:1px solid var(--line);border-radius:8px;padding:.1rem .45rem;word-break:break-all}footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;text-align:center}table{width:100%;border-collapse:collapse;background:var(--panel)}th,td{text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--lime)}</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← Volver a la vitrina de Chase y ChaseOS</a></p>
+
+<h1>Hardware: qué necesita ChaseOS y qué está probado</h1>
+<p>ChaseOS Debian es un sistema vivo para PC Intel/AMD de 64 bits: grabas la ISO en una USB, arrancas desde ahí y el disco interno no se toca. Esta página separa lo probado de lo pendiente para que nadie compre ni instale a ciegas.</p>
+<h2>Requisitos</h2>
+<table>
+<tr><th>Pieza</th><th>Lo que necesitas</th></tr>
+<tr><td>Procesador</td><td>x86_64 de 64 bits. No arranca en equipos de 32 bits.</td></tr>
+<tr><td>Memoria</td><td>4 GB recomendados para el escritorio en vivo; el marcador de arranque reporta la RAM disponible medida en cada prueba.</td></tr>
+<tr><td>USB</td><td>8 GB o más para grabar la ISO; grabarla borra todo su contenido.</td></tr>
+<tr><td>Arranque</td><td>UEFI o BIOS heredado. La ISO normal no va firmada para Secure Boot: si el PC la rechaza, la <a href="index.html#usb-rufus">guía Rufus y Secure Boot</a> lo resuelve paso a paso.</td></tr>
+</table>
+<h2>Firmware incluido en la ISO</h2>
+<p>La imagen trae firmware redistribuible de Debian para WiFi Intel, Realtek, Atheros y Broadcom, gráficos Intel, AMD y NVIDIA, audio SOF y microcódigo Intel y AMD, además de controladores de video Xorg amplios. Eso cubre mucho hardware común, pero no es una promesa universal: un chipset concreto puede necesitar otro firmware o fallar, y el diagnóstico <code>chaseos-diag</code> del repositorio ayuda a nombrarlo con datos.</p>
+<h2>Qué está probado</h2>
+<ul>
+<li><strong>QEMU UEFI:</strong> cada ISO publicada se construye y arranca por integración continua con aserciones de escritorio listo y RAM disponible.</li>
+<li><strong>Hardware real:</strong> la ruta USB con Rufus y Secure Boot se probó en un portátil HP con la edición anterior; de esa prueba nació la guía de la vitrina.</li>
+<li><strong>Pendiente declarado:</strong> la confirmación de la ISO vigente en VirtualBox y en hardware real, y la instalación en disco interno con Calamares de principio a fin. Hasta entonces, lo seguro es el modo vivo.</li>
+</ul>
+<h2>Perfiles según el equipo</h2>
+<p>La ISO vigente es la completa, con compiladores e impresora/escáner incluidos. En el repositorio ya están listas las listas de paquetes <strong>Lite</strong> (sin compiladores ni impresión, meta menor de 1 GB para equipos humildes), <strong>Dev</strong> y <strong>Oficina</strong> en <code>debian-live/perfiles/</code>; publicar una ISO Lite exige construirla y medirla, y todavía no se ha hecho.</p>
+<h2>Si tu equipo falla</h2>
+<p>Anota el modelo exacto, el mensaje en pantalla y en qué paso ocurrió, y repórtalo en el repositorio. Un «no arranca» con modelo y foto vale más que diez promesas de compatibilidad.</p>
+
+</main>
+<footer>Lucas Mateo Tabares Franco · Licencia MIT para el código propio · <a href="seguridad.html">Seguridad</a> · <a href="legal.html">Legal y licencias</a> · <a href="hardware.html">Hardware</a> · <a href="https://github.com/iglm/chase-os">GitHub</a></footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+#!/bin/sh
+# chaseos-autologin-vivo (M-398): el autologin de LightDM existe
+# SOLO en la sesion viva desde USB. En el sistema instalado con
+# Calamares se retira antes de que LightDM arranque, para que el
+# equipo pida la clave del usuario creado en la instalacion y
+# nunca entre solo como el usuario vivo "user".
+# Autor: Lucas Mateo Tabares Franco - Licencia MIT
+set -eu
+RAIZ="${CHASEOS_AUTOLOGIN_ROOT:-}"
+DIR="$RAIZ/etc/lightdm/lightdm.conf.d"
+AUTO="$DIR/50-chaseos-autologin.conf"
+BASE="$DIR/50-chaseos.conf"
+CMDLINE="${CHASEOS_CMDLINE:-/proc/cmdline}"
+mkdir -p "$DIR"
+if grep -qw 'boot=live' "$CMDLINE" 2>/dev/null || [ -d "$RAIZ/run/live/medium" ]; then
+  # Modo vivo: entrada directa al escritorio, como siempre.
+  printf '[Seat:*]\nautologin-user=user\nautologin-user-timeout=0\n' > "$AUTO"
+else
+  # Instalado: sin autologin, ni en el archivo vivo ni heredado en
+  # la base de una imagen anterior.
+  rm -f "$AUTO"
+  if [ -f "$BASE" ]; then
+    sed -i '/^autologin-user/d' "$BASE"
+  fi
+fi

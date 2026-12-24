@@ -1,0 +1,11 @@
+# Perfil Dev (compilacion: se suma a Lite) de ChaseOS (M-398). Lista lista para construir; NO esta
+# en config/package-lists a proposito: live-build incluye toda lista
+# *.list.chroot de esa carpeta, y la ISO vigente sigue siendo la
+# completa. Ver debian-live/perfiles/README.md.
+git
+golang-go
+gcc
+g++
+make
+pkg-config
+libc6-dev

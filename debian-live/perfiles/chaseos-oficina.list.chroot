@@ -1,0 +1,15 @@
+# Perfil Oficina (impresora/escaner: se suma a Lite) de ChaseOS (M-398). Lista lista para construir; NO esta
+# en config/package-lists a proposito: live-build incluye toda lista
+# *.list.chroot de esa carpeta, y la ISO vigente sigue siendo la
+# completa. Ver debian-live/perfiles/README.md.
+cups
+cups-client
+cups-browsed
+printer-driver-gutenprint
+printer-driver-foo2zjs
+sane-utils
+sane-airscan
+simple-scan
+system-config-printer
+avahi-daemon
+ipp-usb

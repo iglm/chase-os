@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Seguridad · Chase y ChaseOS</title>
+<meta name="description" content="Modelo de seguridad de Chase y ChaseOS: huellas SHA-256, clave WiFi sin argv, autologin solo en vivo y encabezados defensivos.">
+<link rel="canonical" href="https://chase.lucasmateo.cloud/seguridad.html">
+<style>:root{--bg:#0b0f0a;--panel:#131a11;--ink:#f2f7ea;--muted:#c6d6b4;--lime:#b6f09c;--lime2:#7ed957;--line:#33482a}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}main{max-width:880px;margin:auto;padding:2rem 1.2rem 4rem}a{color:var(--lime)}h1{line-height:1.15}h2{margin-top:2.2rem}p,li{color:var(--muted)}strong{color:var(--ink)}code{background:#081106;border:1px solid var(--line);border-radius:8px;padding:.1rem .45rem;word-break:break-all}footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;text-align:center}table{width:100%;border-collapse:collapse;background:var(--panel)}th,td{text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--lime)}</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← Volver a la vitrina de Chase y ChaseOS</a></p>
+
+<h1>Seguridad de Chase y ChaseOS</h1>
+<p>Esta página dice qué protecciones existen hoy, cuáles son sus límites y cómo reportar un problema. Nada de promesas: cada afirmación se puede comprobar en el código público de <a href="https://github.com/iglm/chase">iglm/chase</a> e <a href="https://github.com/iglm/chase-os">iglm/chase-os</a>.</p>
+<h2>Descargas verificables</h2>
+<p>Cada ISO se publica con su archivo <code>.sha256</code> y la vitrina enlaza siempre archivos versionados, nunca <code>releases/latest/download/...</code>. Dentro de la ISO, Chase se instala fijado por versión y huella SHA-256 escrita en el repositorio: si la huella del tarball descargado al construir no coincide, la construcción falla y no se publica una ISO dudosa. Antes de grabar tu USB, compara la huella como explica la <a href="index.html#verificacion">verificación de la descarga</a>; si no coincide, no arranques esa copia.</p>
+<h2>La clave WiFi no viaja en la línea de comandos</h2>
+<p>En ChaseOS Debian, <code>chase-wifi</code> pide la clave oculta y la entrega a NetworkManager por la entrada estándar (<code>passwd-file /dev/stdin</code>), nunca como argumento: los argumentos de un proceso son visibles para cualquier usuario local en <code>/proc/&lt;pid&gt;/cmdline</code>. La clave no se imprime. Si la conexión falla y la conexión se había creado en ese intento, se borra para no dejar guardada una clave que no sirvió.</p>
+<h2>Autologin solo en modo vivo</h2>
+<p>Al arrancar desde la USB, ChaseOS entra directo al escritorio para que probar sea fácil. Ese autologin no viene escrito en la imagen: lo crea al arrancar un servicio que comprueba que el sistema es el vivo, y el mismo servicio lo retira en el sistema instalado con Calamares antes de que arranque la pantalla de entrada. En el disco instalado, el equipo pide la clave del usuario creado durante la instalación; nunca entra solo como el usuario vivo.</p>
+<h2>Servicios mínimos y endurecidos</h2>
+<p>En vivo, el descubrimiento de impresoras en red, Avahi y Bluetooth vienen desactivados por defecto; la impresión local sí funciona. Los servicios propios de ChaseOS corren con <code>NoNewPrivileges</code>, <code>ProtectSystem=strict</code>, <code>ProtectHome</code> y <code>PrivateTmp</code>, con escritura permitida solo donde la necesitan.</p>
+<h2>Este sitio</h2>
+<p>La vitrina es HTML estático sin rastreadores propios. Al abrirse consulta <code>latest.json</code> y la API pública de GitHub para avisar si salió una versión más nueva; los avisos se construyen con nodos de texto, sin <code>innerHTML</code>, para que un dato externo nunca se interprete como HTML. Las páginas llevan política de seguridad de contenido (CSP) y el servidor debe emitir además <code>X-Frame-Options: DENY</code> y <code>Referrer-Policy</code> con el fragmento <code>site/headers-seguridad.nginx.conf</code> del repositorio.</p>
+<h2>Límites honestos</h2>
+<ul>
+<li>La ISO normal no va firmada para Secure Boot: un PC con arranque seguro puede rechazarla y la guía explica cómo desactivarlo entendiendo el riesgo.</li>
+<li>La persistencia de la USB no va cifrada: trátala como una llave y no guardes ahí secretos sin respaldo cifrado.</li>
+<li>Instalar junto a Windows sigue sin declararse ruta segura hasta probarlo con respaldo en hardware real; hoy lo seguro es el modo vivo.</li>
+</ul>
+<h2>Reportar un problema</h2>
+<p>Reporta vulnerabilidades en privado al mantenedor por GitHub, sin publicar secretos ni claves. Incluye la versión exacta, el archivo y los pasos para reproducirlo.</p>
+
+</main>
+<footer>Lucas Mateo Tabares Franco · Licencia MIT para el código propio · <a href="seguridad.html">Seguridad</a> · <a href="legal.html">Legal y licencias</a> · <a href="hardware.html">Hardware</a> · <a href="https://github.com/iglm/chase-os">GitHub</a></footer>
+</body>
+</html>

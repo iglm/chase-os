@@ -7,6 +7,11 @@ Wants=lightdm.service
 Type=oneshot
 ExecStart=/usr/local/bin/chaseos-listo
 RemainAfterExit=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run /dev/ttyS0
 
 [Install]
 WantedBy=graphical.target

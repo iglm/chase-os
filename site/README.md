@@ -21,5 +21,9 @@ Chase/ChaseOS (ISO, capa USB `chaseusb.apkovl.tar.gz`, USB portable,
 guía Alpine + overlay + `CHASEDATA`, `chase-install` sin encoger
 Windows, semáforo `chase-semaforo`, esta vitrina y
 `scripts/build-overlay.sh`) va visible sin recortar filas.
-`latest.json` se genera desde `manifiesto.env` con
+Páginas hermanas: `seguridad.html`, `legal.html` y `hardware.html`
+(M-398), con CSP en cada página y el fragmento de encabezados
+defensivos para nginx en `headers-seguridad.nginx.conf` (se incluye
+en el `server { }` de producción; sin aplicarlo allí, los
+encabezados de servidor no cambian). `latest.json` se genera desde `manifiesto.env` con
 `scripts/generar-latest.sh`; nadie lo edita a mano.

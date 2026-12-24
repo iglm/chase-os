@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Chase — el agente liviano · ChaseOS, sistema operativo agéntico</title>
 <meta name="description" content="Chase es el agente personal liviano de Lucas Mateo Tabares Franco: herramientas locales primero, IA extremadamente eficiente, modelo local propio sin Ollama, desktop, Telegram, WhatsApp, USB portable y ChaseOS sobre Debian y núcleo Rust. Open source MIT, para equipos humildes y de alta gama.">
 <link rel="canonical" href="https://chase.lucasmateo.cloud/">
@@ -434,7 +436,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 <p>Esta sección es solo para quien quiera comprobar que la ISO descargada llegó íntegra, byte por byte. <strong>Ninguno de estos archivos se usa para arrancar ChaseOS</strong>: por eso están al final y no en el camino principal de descarga. El archivo que se usa es la ISO del botón grande.</p>
 <div class="tabla-wrap"><table>
 <tr><th>Archivo de verificación</th><th>Para qué sirve</th><th>Tamaño</th></tr>
-<tr><td><a data-latest-iso-desktop-sha href="https://github.com/iglm/chase-os/releases/download/v0.58-debian/chaseos-0.58-debian-x86_64.iso.sha256">chaseos-0.58-debian-x86_64.iso.sha256</a></td><td>Huella SHA-256 de la ISO Debian recomendada: <code>af9cc0453d94cf8b3afb7a04fbd0ca52aa45a64b260f99fb213f093f02d9ade1</code></td><td>97 bytes</td></tr>
+<tr><td><a data-latest-iso-desktop-sha href="https://github.com/iglm/chase-os/releases/download/v0.58-debian/chaseos-0.58-debian-x86_64.iso.sha256">chaseos-0.58-debian-x86_64.iso.sha256</a></td><td>Huella SHA-256 de la ISO Debian recomendada: <code data-latest-iso-desktop-sha-valor>af9cc0453d94cf8b3afb7a04fbd0ca52aa45a64b260f99fb213f093f02d9ade1</code></td><td>97 bytes</td></tr>
 <tr><td><a href="latest.json">latest.json</a></td><td>Manifiesto en formato máquina de esta vitrina, generado desde <code>manifiesto.env</code>: versiones, tamaños y huellas de Chase v0.58 y ChaseOS v0.58-debian</td><td>se genera al publicar</td></tr>
 </table></div>
 <p>Cómo comprobar la ISO: en Windows (PowerShell) ejecuta <code>Get-FileHash .\chaseos-0.58-debian-x86_64.iso -Algorithm SHA256</code>; en Linux, <code>sha256sum -c chaseos-0.58-debian-x86_64.iso.sha256</code> con ambos archivos en la misma carpeta; en macOS, <code>shasum -a 256 chaseos-0.58-debian-x86_64.iso</code>. El resultado debe coincidir carácter por carácter con el contenido del <code>.sha256</code> publicado. Si no coincide, no grabes ni arranques esa copia: vuelve a descargar la ISO.</p>
@@ -453,7 +455,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 </section>
 
 </main>
-<footer>Chase v0.58 · ChaseOS v0.58-debian (Debian, con Chase v0.58 precargado) — Lucas Mateo Tabares Franco · Licencia MIT · Página actualizada el 2026-12-23 · <a href="https://lucasmateo.cloud/">lucasmateo.cloud</a> · <a href="https://github.com/iglm/chase">GitHub</a> · <a href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">Tutoriales</a></footer>
+<footer>Chase v0.58 · ChaseOS v0.58-debian (Debian, con Chase v0.58 precargado) — Lucas Mateo Tabares Franco · Licencia MIT · Página actualizada el 2026-12-23 · <a href="https://lucasmateo.cloud/">lucasmateo.cloud</a> · <a href="https://github.com/iglm/chase">GitHub</a> · <a href="https://www.youtube.com/playlist?list=PLGD10OvYCAM4">Tutoriales</a> · <a href="seguridad.html">Seguridad</a> · <a href="legal.html">Legal y licencias</a> · <a href="hardware.html">Hardware</a></footer>
 <script>
 // Anti-desfase M-386: la fuente unica es manifiesto.env -> latest.json
 // (CI falla si pagina/manifiesto/latest.json difieren). Ademas la pagina
@@ -461,12 +463,13 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;t
 // estatica, avisa visible y recablea los enlaces a los assets reales.
 (function(){
 var ESTATICO={chase:"v0.58",chaseos:"v0.58-debian"};
-function aviso(txt){var e=document.getElementById('aviso-desfase');if(e){e.style.display='block';e.innerHTML=txt;}}
+function aviso(partes){var e=document.getElementById('aviso-desfase');if(!e)return;e.textContent='';var f=document.createElement('strong');f.textContent=partes.titulo;e.appendChild(f);e.appendChild(document.createTextNode(' GitHub ya publicó '));var a=document.createElement('a');a.href=partes.url;a.textContent=partes.nombre;e.appendChild(a);e.appendChild(document.createTextNode(partes.resto));e.style.display='block';}
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+$)/g,'.');}
 fetch('latest.json').then(function(r){return r.ok?r.json():null}).then(function(d){
   if(!d||!d.iso||!d.iso.desktop) return;
   document.querySelectorAll('[data-latest-iso-desktop]').forEach(function(e){e.href=d.iso.desktop.url});
   document.querySelectorAll('[data-latest-iso-desktop-sha]').forEach(function(e){e.href=d.iso.desktop.sha256_url});
+  if(d.iso.desktop.sha256) document.querySelectorAll('[data-latest-iso-desktop-sha-valor]').forEach(function(e){e.textContent=d.iso.desktop.sha256});
   if(d.apk) document.querySelectorAll('[data-latest-apk]').forEach(function(e){e.href=d.apk.url});
 }).catch(function(){});
 fetch('https://api.github.com/repos/iglm/chase/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(rel){
@@ -475,7 +478,7 @@ fetch('https://api.github.com/repos/iglm/chase/releases/latest').then(function(r
     var porNombre={}; (rel.assets||[]).forEach(function(a){porNombre[a.name]=a;});
     document.querySelectorAll('[data-chase-asset]').forEach(function(e){var a=porNombre[e.getAttribute('data-chase-asset')]; if(a) e.href=a.browser_download_url;});
     document.querySelectorAll('[data-chase-size]').forEach(function(e){var a=porNombre[e.getAttribute('data-chase-size')]; if(a) e.textContent=fmt(a.size)+' bytes';});
-    aviso('<strong>⚠️ Hay una versión de Chase más nueva que la de esta página:</strong> GitHub ya publicó <a href="'+rel.html_url+'">Chase '+rel.tag_name+'</a> y la página se publicó con Chase '+ESTATICO.chase+'. Los enlaces de instaladores de esta página ya apuntan a los archivos reales de '+rel.tag_name+'; el texto se actualizará en la próxima publicación de la vitrina.');
+    aviso({titulo:'⚠️ Hay una versión de Chase más nueva que la de esta página:',url:rel.html_url,nombre:'Chase '+rel.tag_name,resto:' y la página se publicó con Chase '+ESTATICO.chase+'. Los enlaces de instaladores de esta página ya apuntan a los archivos reales de '+rel.tag_name+'; el texto se actualizará en la próxima publicación de la vitrina.'});
   }
 }).catch(function(){});
 fetch('https://api.github.com/repos/iglm/chase-os/releases?per_page=10').then(function(r){return r.ok?r.json():null}).then(function(rels){
@@ -488,7 +491,9 @@ fetch('https://api.github.com/repos/iglm/chase-os/releases?per_page=10').then(fu
   });
   if(vigente&&vigente.rel.tag_name!==ESTATICO.chaseos){
     document.querySelectorAll('[data-latest-iso-desktop]').forEach(function(e){e.href=vigente.iso.browser_download_url;});
-    aviso('<strong>⚠️ Hay una ISO de ChaseOS más nueva que la de esta página:</strong> GitHub ya publicó <a href="'+vigente.rel.html_url+'">ChaseOS '+vigente.rel.tag_name+'</a> ('+vigente.iso.name+', '+fmt(vigente.iso.size)+' bytes) y la página se publicó con ChaseOS '+ESTATICO.chaseos+'. El botón grande de descarga ya apunta a la ISO nueva; el texto se actualizará en la próxima publicación de la vitrina.');
+    var sha=(vigente.rel.assets||[]).filter(function(a){return a.name===vigente.iso.name+'.sha256';})[0];
+    if(sha){document.querySelectorAll('[data-latest-iso-desktop-sha]').forEach(function(e){e.href=sha.browser_download_url;});document.querySelectorAll('[data-latest-iso-desktop-sha-valor]').forEach(function(e){e.textContent='ver el archivo .sha256 de la release nueva';});}
+    aviso({titulo:'⚠️ Hay una ISO de ChaseOS más nueva que la de esta página:',url:vigente.rel.html_url,nombre:'ChaseOS '+vigente.rel.tag_name,resto:' ('+vigente.iso.name+', '+fmt(vigente.iso.size)+' bytes) y la página se publicó con ChaseOS '+ESTATICO.chaseos+'. El botón grande de descarga y su huella .sha256 ya apuntan a la ISO nueva; el texto se actualizará en la próxima publicación de la vitrina.'});
   }
 }).catch(function(){});
 })();

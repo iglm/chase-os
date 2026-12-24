@@ -23,6 +23,32 @@ jobs:
           test -n "$PIN_MANIFIESTO" && test "$PIN_MANIFIESTO" = "$PIN_HOOK"
           grep -q '"Modelo local (segun tu equipo)")' debian-live/config/includes.chroot/usr/local/bin/chaseos-centro
           echo "security true, espejos https y pin Chase $PIN_HOOK coherentes."
+      - name: Seguridad M-398 (wifi sin argv, autologin vivo, perfiles, sitio)
+        run: |
+          ! grep -q 'password "$CLAVE"' debian-live/config/includes.chroot/usr/local/bin/chase-wifi
+          grep -q 'passwd-file /dev/stdin' debian-live/config/includes.chroot/usr/local/bin/chase-wifi
+          ! grep -q '^autologin-user' debian-live/config/includes.chroot/etc/lightdm/lightdm.conf.d/50-chaseos.conf
+          grep -q 'Before=lightdm.service' debian-live/config/includes.chroot/etc/systemd/system/chaseos-autologin-vivo.service
+          test -L debian-live/config/includes.chroot/etc/systemd/system/graphical.target.wants/chaseos-autologin-vivo.service
+          T=$(mktemp -d); mkdir -p "$T/etc/lightdm/lightdm.conf.d"
+          printf '[Seat:*]\nautologin-user=user\n' > "$T/etc/lightdm/lightdm.conf.d/50-chaseos.conf"
+          printf 'boot=live quiet\n' > "$T/cmdline-vivo"; printf 'quiet\n' > "$T/cmdline-instalado"
+          CHASEOS_AUTOLOGIN_ROOT="$T" CHASEOS_CMDLINE="$T/cmdline-vivo" sh debian-live/config/includes.chroot/usr/local/bin/chaseos-autologin-vivo
+          grep -q '^autologin-user=user' "$T/etc/lightdm/lightdm.conf.d/50-chaseos-autologin.conf"
+          CHASEOS_AUTOLOGIN_ROOT="$T" CHASEOS_CMDLINE="$T/cmdline-instalado" sh debian-live/config/includes.chroot/usr/local/bin/chaseos-autologin-vivo
+          test ! -e "$T/etc/lightdm/lightdm.conf.d/50-chaseos-autologin.conf"
+          ! grep -q '^autologin-user' "$T/etc/lightdm/lightdm.conf.d/50-chaseos.conf"
+          for k in NoNewPrivileges=yes PrivateTmp=yes ProtectSystem=strict ProtectHome=yes 'ReadWritePaths=/run /dev/ttyS0'; do grep -q "^$k" debian-live/config/includes.chroot/etc/systemd/system/chaseos-listo.service; done
+          sort debian-live/config/package-lists/chaseos.list.chroot > "$T/completa"
+          grep -hv '^#' debian-live/perfiles/chaseos-lite.list.chroot debian-live/perfiles/chaseos-dev.list.chroot debian-live/perfiles/chaseos-oficina.list.chroot | grep -v '^$' | sort > "$T/perfiles"
+          cmp "$T/completa" "$T/perfiles"
+          ! grep -q 'innerHTML' site/index.html
+          test "$(grep -c 'data-latest-iso-desktop-sha' site/index.html)" -ge 4
+          for f in site/seguridad.html site/legal.html site/hardware.html site/headers-seguridad.nginx.conf; do test -s "$f"; done
+          grep -q 'X-Frame-Options' site/headers-seguridad.nginx.conf
+          grep -q 'Referrer-Policy' site/headers-seguridad.nginx.conf
+          grep -q 'Content-Security-Policy' site/headers-seguridad.nginx.conf
+          echo "M-398: wifi sin argv, autologin solo vivo, hardening, perfiles y sitio coherentes."
       - name: Coherencia latest.json / manifiesto / pagina / docs
         # latest.json se genera desde manifiesto.env; si difiere del
         # guardado, o pagina/docs nombran otra version (tests), CI

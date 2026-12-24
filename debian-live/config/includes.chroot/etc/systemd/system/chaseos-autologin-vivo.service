@@ -1,0 +1,17 @@
+[Unit]
+Description=ChaseOS autologin solo en modo vivo (retirado al instalar)
+After=local-fs.target
+Before=lightdm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/chaseos-autologin-vivo
+RemainAfterExit=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/etc/lightdm/lightdm.conf.d
+
+[Install]
+WantedBy=graphical.target

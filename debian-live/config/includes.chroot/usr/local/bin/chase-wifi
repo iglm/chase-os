@@ -1,7 +1,7 @@
 #!/bin/sh
 # chase-wifi en Debian: NetworkManager (nmcli) con ventanas zenity si
 # hay escritorio; sin escritorio, lista en texto. La clave va oculta
-# y nunca se imprime. Autor: Lucas Mateo Tabares Franco - MIT
+# y nunca se imprime ni viaja en argv. Autor: Lucas Mateo Tabares Franco - MIT
 export LANG=es_CO.UTF-8
 grafico() { [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
 command -v nmcli >/dev/null 2>&1 || { echo "Falta NetworkManager (nmcli). Conecta un cable de red."; exit 1; }
@@ -28,7 +28,28 @@ else
   stty -echo 2>/dev/null; read -r CLAVE; stty echo 2>/dev/null; echo
 fi
 if [ -n "$CLAVE" ]; then
-  nmcli dev wifi connect "$RED" password "$CLAVE" >/dev/null 2>&1; RC=$?
+  # La clave NUNCA viaja en argv (visible en /proc/<pid>/cmdline para
+  # cualquier usuario local): se crea o reutiliza la conexion sin
+  # secreto, la clave entra por stdin con passwd-file y recien
+  # entonces se levanta la conexion por su UUID.
+  UUID=$(nmcli -g UUID con show id "$RED" 2>/dev/null | head -n 1)
+  CREADA=0
+  if [ -z "$UUID" ]; then
+    nmcli con add type wifi con-name "$RED" ssid "$RED" >/dev/null 2>&1
+    UUID=$(nmcli -g UUID con show id "$RED" 2>/dev/null | head -n 1)
+    CREADA=1
+  fi
+  RC=1
+  if [ -n "$UUID" ]; then
+    nmcli con modify "$UUID" wifi-sec.key-mgmt wpa-psk >/dev/null 2>&1
+    printf '802-11-wireless-security.psk:%s\n' "$CLAVE" | \
+      nmcli con modify "$UUID" passwd-file /dev/stdin >/dev/null 2>&1 && \
+      nmcli con up uuid "$UUID" >/dev/null 2>&1
+    RC=$?
+    # Si no conecto y la conexion la creamos nosotros, se borra para
+    # no dejar guardada una clave que no sirvio.
+    [ $RC -eq 0 ] || [ $CREADA -eq 0 ] || nmcli con delete uuid "$UUID" >/dev/null 2>&1
+  fi
 else
   nmcli dev wifi connect "$RED" >/dev/null 2>&1; RC=$?
 fi

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://raw.githubusercontent.com data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Legal y licencias · Chase y ChaseOS</title>
+<meta name="description" content="Licencias de Chase y ChaseOS: código propio MIT, paquetes Debian con sus licencias, oferta de fuentes GPL y firmware redistribuible.">
+<link rel="canonical" href="https://chase.lucasmateo.cloud/legal.html">
+<style>:root{--bg:#0b0f0a;--panel:#131a11;--ink:#f2f7ea;--muted:#c6d6b4;--lime:#b6f09c;--lime2:#7ed957;--line:#33482a}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}main{max-width:880px;margin:auto;padding:2rem 1.2rem 4rem}a{color:var(--lime)}h1{line-height:1.15}h2{margin-top:2.2rem}p,li{color:var(--muted)}strong{color:var(--ink)}code{background:#081106;border:1px solid var(--line);border-radius:8px;padding:.1rem .45rem;word-break:break-all}footer{border-top:1px solid var(--line);color:var(--muted);padding:2rem 1.2rem;text-align:center}table{width:100%;border-collapse:collapse;background:var(--panel)}th,td{text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--lime)}</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← Volver a la vitrina de Chase y ChaseOS</a></p>
+
+<h1>Legal y licencias</h1>
+<p>Chase y ChaseOS son de <strong>Lucas Mateo Tabares Franco</strong>. Esta página resume qué licencia cubre cada pieza; el detalle por componente vive en <code>THIRD_PARTY_NOTICES.md</code> del repositorio <a href="https://github.com/iglm/chase-os">iglm/chase-os</a> y, dentro de la ISO, en <code>/usr/share/chaseos/FUENTES-Y-LICENCIAS.md</code> con el inventario exacto de paquetes instalados.</p>
+<h2>Código propio: MIT</h2>
+<p>El código propio de Chase y ChaseOS se publica bajo licencia MIT: puedes usarlo, copiarlo, modificarlo y redistribuirlo conservando el aviso de copyright y la licencia. Se entrega <strong>sin garantía de ningún tipo</strong>: pruébalo en vivo antes de instalarlo y respalda tus datos antes de tocar un disco.</p>
+<h2>Paquetes Debian dentro de la ISO</h2>
+<p>La ISO redistribuye paquetes binarios de Debian trixie (main, contrib y non-free-firmware). Cada paquete conserva su licencia —el kernel Linux y buena parte del sistema son GPL, Xfce es GPL/LGPL, Firefox ESR es MPL-2.0, Calamares es GPL-3.0-or-later, entre otras— y el texto completo de cada una viaja dentro de la ISO en <code>/usr/share/doc/&lt;paquete&gt;/copyright</code>.</p>
+<h2>Oferta de fuentes (GPL/LGPL)</h2>
+<p>El código fuente correspondiente de los componentes GPL/LGPL son los paquetes fuente oficiales de Debian trixie en <a href="https://deb.debian.org/debian/">deb.debian.org</a> y <a href="https://snapshot.debian.org/">snapshot.debian.org</a>, buscando el paquete fuente y la versión exactos del inventario incluido en la ISO, además de cada proyecto original. Quien venda una USB precargada debe entregar con el medio estos avisos, los copyright de la ISO y esta oferta de fuentes.</p>
+<h2>Firmware y microcódigo</h2>
+<p>Los firmware de WiFi y gráficos y el microcódigo de CPU son componentes <strong>non-free-firmware</strong>: se redistribuyen sin modificar bajo los términos de cada fabricante, tal como los empaqueta Debian. No son código abierto y no se presentan como tal.</p>
+<h2>Modelos y servicios de terceros</h2>
+<p>Chase puede descargar, solo si tú lo pides, pesos de modelos con su propia licencia (por ejemplo Qwen2.5 Instruct bajo Apache-2.0) y puede conectarse a servicios externos con tu clave y bajo los términos de cada servicio. Nada de eso se precarga ni se activa sin tu decisión.</p>
+<h2>Privacidad de este sitio</h2>
+<p>Este sitio es estático y no usa rastreadores propios. Tu navegador consulta la API pública de GitHub para comprobar versiones y descarga los archivos desde GitHub; esos servicios aplican sus propias políticas. Las donaciones se hacen por las redes y direcciones publicadas en la vitrina, bajo tu responsabilidad de verificar la dirección antes de enviar.</p>
+
+</main>
+<footer>Lucas Mateo Tabares Franco · Licencia MIT para el código propio · <a href="seguridad.html">Seguridad</a> · <a href="legal.html">Legal y licencias</a> · <a href="hardware.html">Hardware</a> · <a href="https://github.com/iglm/chase-os">GitHub</a></footer>
+</body>
+</html>
