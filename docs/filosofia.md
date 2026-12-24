@@ -53,3 +53,7 @@ a paso en GitHub, señalando riesgos con criterio independiente.
 
 Después, con el proyecto sólido y maduro. Primero utilidad probada en
 manos reales; el dinero sigue a la utilidad, sin cerrar el núcleo abierto.
+
+## Actualización 2026-12-23: kernel básico, controladores bajo demanda
+
+La filosofía completa registrada por orden de Lucas (kernel solo básico, lo pesado lo hace Chase por API/modelo local, solo WiFi/discos/pantalla/teclado/impresora/audio por defecto, controladores bajo demanda transformados a Go/Rust en el momento, precarga empresarial solo pagada, liviano como ley y no quemar API externa innecesaria) vive en [filosofia-kernel-controladores-2026-12-23.md](filosofia-kernel-controladores-2026-12-23.md) y su fuente canónica es `docs/FILOSOFIA.md` en https://github.com/iglm/chaseos-kernel, con código en `controladores-go/`.
