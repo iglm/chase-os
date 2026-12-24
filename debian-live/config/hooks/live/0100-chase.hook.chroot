@@ -9,7 +9,7 @@ CHASE_VERSION=0.62
 # a la vez). Debe coincidir con CHASE_TARBALL_SHA256 de manifiesto.env;
 # CI comprueba que ambos pines son el mismo. Verificada descargando
 # el tarball real de v0.62 y calculando sha256sum (2026-12-24).
-CHASE_EXPECTED_SHA256=541c56ee31ea02973401d3e7d322712165d114edfe4eaf619380a0080d5d9a
+CHASE_EXPECTED_SHA256=541c56ee31ea02973401d3e7d8d322712165d114edfe4eaf619380a0080d5d9a
 BASE="https://github.com/iglm/chase/releases/download/v${CHASE_VERSION}"
 cd /tmp
 curl -fsSL "${BASE}/chase-linux-amd64.tar.gz" -o chase-linux-amd64.tar.gz
