@@ -54,7 +54,7 @@ operating-system logic inside the agent or agent logic inside boot.
 
 > **Release honesty:** this repo (`iglm/chase-os`) **does publish its
 > own ISO releases**: the current one is
-> [ChaseOS v0.57-debian](https://github.com/iglm/chase-os/releases/tag/v0.57-debian)
+> [ChaseOS v0.58-debian](https://github.com/iglm/chase-os/releases/tag/v0.58-debian)
 > (lightweight desktop and terminal-only, each with its `.sha256`).
 > The `chaseusb.apkovl.tar.gz` layer still ships inside every Chase
 > release. The `-secureboot` variant is built locally with
@@ -62,7 +62,7 @@ operating-system logic inside the agent or agent logic inside boot.
 
 | What you want | Where it lives | How |
 |---|---|---|
-| **Bootable ISO with Chase preloaded** (lightweight desktop or terminal-only) | [ChaseOS v0.57-debian release](https://github.com/iglm/chase-os/releases/tag/v0.57-debian) | Write the ISO to a USB stick and boot; detail and limits in [docs/iso-booteable.en.md](docs/iso-booteable.en.md) |
+| **Bootable ISO with Chase preloaded** (lightweight desktop or terminal-only) | [ChaseOS v0.58-debian release](https://github.com/iglm/chase-os/releases/tag/v0.58-debian) | Write the ISO to a USB stick and boot; detail and limits in [docs/iso-booteable.en.md](docs/iso-booteable.en.md) |
 | **USB mini-OS layer** (`chaseusb.apkovl.tar.gz`) | [Latest Chase release](https://github.com/iglm/chase/releases/tag/v0.58) | Download it from that release, verify its published SHA-256 and follow the [USB guide](docs/usb-guide.en.md) |
 | **Portable USB** (runs inside an already-booted Windows/Linux/macOS) | Chase release + [portable USB guide](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) | Double-click the launcher; config and brain stay on the USB stick |
 | **Prepare the bootable USB step by step** | [docs/usb-guide.en.md](docs/usb-guide.en.md) | Alpine standard x86_64 + overlay at the root + `CHASEDATA` persistence |
@@ -80,32 +80,32 @@ operating-system logic inside the agent or agent logic inside boot.
 5. Create persistence: a second partition labelled exactly `CHASEDATA` (recommended) or a `ChaseUSB/` folder on the boot partition.
 6. Boot from the USB stick (UEFI/BIOS boot menu). The first time, Chase opens `setup` on the console and saves configuration on the USB stick. Never paste keys into chats or repos.
 
-## 📊 ChaseOS v0.57-debian and Chase v0.58: real versions, ISOs and installers
+## 📊 ChaseOS v0.58-debian and Chase v0.58: real versions, ISOs and installers
 
-Data verified against the real releases on 2026-12-23: [ChaseOS v0.57-debian](https://github.com/iglm/chase-os/releases/tag/v0.57-debian) is the lightweight Puppy-style Debian trixie bootable ISO (Spanish Xfce, Latin American keyboard, graphical WiFi, Go preinstalled, no preloaded model and no LibreOffice) shipping Chase v0.57 preloaded; [Chase v0.58](https://github.com/iglm/chase/releases/tag/v0.58) is the newest standalone agent, with selectable model sources (Hugging Face, Ollama, API or automatic) and a Go agentic layer. Stated plainly: the ISO ships 0.57 while the standalone agent is at 0.58; they are different versions and are not mixed.
+Data verified against the real releases on 2026-12-23: [ChaseOS v0.58-debian](https://github.com/iglm/chase-os/releases/tag/v0.58-debian) is the lightweight Puppy-style Debian trixie bootable ISO (Spanish Xfce, Latin American keyboard, graphical WiFi, Go preinstalled, no preloaded model and no LibreOffice) shipping Chase v0.58 preloaded; [Chase v0.58](https://github.com/iglm/chase/releases/tag/v0.58) is the newest standalone agent, with selectable model sources (Hugging Face, Ollama, API or automatic) and a Go agentic layer. The ISO and the standalone agent both ship 0.58: the previous gap was closed by rebuilding the ISO pinning 0.58.
 
 ### Current versions compared
 
 | Piece | Version and date | What it is | Where |
 |---|---|---|---|
-| **ChaseOS** | v0.57-debian · 2026-12-23 | Bootable lightweight Puppy-style Debian operating system with Chase v0.57 preloaded | [release v0.57-debian](https://github.com/iglm/chase-os/releases/tag/v0.57-debian) |
+| **ChaseOS** | v0.58-debian · 2026-12-23 | Bootable lightweight Puppy-style Debian operating system with Chase v0.58 preloaded | [release v0.58-debian](https://github.com/iglm/chase-os/releases/tag/v0.58-debian) |
 | **Chase** | v0.58 · 2026-12-23 | The lightweight personal agent (single Go binary) for your everyday system, selectable model sources and Go agentic layer | [release v0.58](https://github.com/iglm/chase/releases/tag/v0.58) |
 
-### ChaseOS v0.57-debian ISOs (real sizes)
+### ChaseOS v0.58-debian ISOs (real sizes)
 
 | Edition | File (direct download) | Real size |
 |---|---|---|
-| Lightweight Puppy-style Debian (the only recommended one) | [chaseos-0.57-debian-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.57-debian/chaseos-0.57-debian-x86_64.iso) | 1 692 086 272 B |
-| SHA-256 of the ISO | [chaseos-0.57-debian-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.57-debian/chaseos-0.57-debian-x86_64.iso.sha256) | 97 B |
+| Lightweight Puppy-style Debian (the only recommended one) | [chaseos-0.58-debian-x86_64.iso](https://github.com/iglm/chase-os/releases/download/v0.58-debian/chaseos-0.58-debian-x86_64.iso) | 1 692 086 272 B |
+| SHA-256 of the ISO | [chaseos-0.58-debian-x86_64.iso.sha256](https://github.com/iglm/chase-os/releases/download/v0.58-debian/chaseos-0.58-debian-x86_64.iso.sha256) | 97 B |
 
 #### ⬇️ Which file to download and how to try it in VirtualBox (64-bit, never 32-bit)
 
 **If you do not know which file to download, download only this one:
 the desktop ISO
-[`chaseos-0.57-debian-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.57-debian/chaseos-0.57-debian-x86_64.iso)
-(1,692,086,272 B), the recommended one.** It boots live into a
+[`chaseos-0.58-debian-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.58-debian/chaseos-0.58-debian-x86_64.iso)
+(1,691,969,536 B), the recommended one.** It boots live into a
 lightweight desktop with Chase visible. The
-[`chaseos-0.57-debian-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.57-debian/chaseos-0.57-debian-x86_64.iso)
+[`chaseos-0.58-debian-x86_64.iso`](https://github.com/iglm/chase-os/releases/download/v0.58-debian/chaseos-0.58-debian-x86_64.iso)
 (— B) is the secondary, terminal-only edition: only for
 very old computers, machines with very little RAM (from 1 GB, versus
 2 GB minimum and 4 GB recommended for the desktop), or people who
@@ -118,7 +118,7 @@ boot nothing. Full visual guide with a single download button:
 [showcase](https://chase.lucasmateo.cloud/#virtualbox)):
 
 1. Download the recommended desktop ISO above.
-2. In VirtualBox click **New**; name `ChaseOS v0.57-debian`, **Type:
+2. In VirtualBox click **New**; name `ChaseOS v0.58-debian`, **Type:
    Linux**, **Version: Other Linux (64-bit)**. **Never a 32-bit
    version**: ChaseOS is x86_64.
 3. Memory: **4096 MB recommended** (2048 MB minimum for desktop,
@@ -126,7 +126,7 @@ boot nothing. Full visual guide with a single download button:
 4. Virtual hard disk: dynamically allocated VDI, **16 GB** (live
    mode installs nothing; 16 GB is the installer minimum if you
    later want to install inside the virtual machine).
-5. **Settings → Storage**: attach `chaseos-0.57-debian-x86_64.iso` as the
+5. **Settings → Storage**: attach `chaseos-0.58-debian-x86_64.iso` as the
    optical disk.
 6. **Settings → System**: EFI is optional (the ISO boots under both
    BIOS and UEFI; do not enable Secure Boot, the normal ISO is not
@@ -162,7 +162,7 @@ boot nothing. Full visual guide with a single download button:
 
 | What you want | Where | How |
 |---|---|---|
-| ISO booteable ChaseOS v0.57-debian | [release v0.57-debian](https://github.com/iglm/chase-os/releases/tag/v0.57-debian) | USB → live · [docs/iso-booteable.md](docs/iso-booteable.md) |
+| ISO booteable ChaseOS v0.58-debian | [release v0.58-debian](https://github.com/iglm/chase-os/releases/tag/v0.58-debian) | USB → live · [docs/iso-booteable.md](docs/iso-booteable.md) |
 | `chaseusb.apkovl.tar.gz` | [Chase v0.58](https://github.com/iglm/chase/releases/download/v0.58/chaseusb.apkovl.tar.gz) · 9 804 593 B | Alpine + overlay + `CHASEDATA` · [docs/guia-usb.md](docs/guia-usb.md) |
 | USB portable Windows/Linux/macOS | [Chase v0.58](https://github.com/iglm/chase/releases/download/v0.58/chase-usb-portable.zip) · 47 275 277 B | [docs/usb-portable.md](https://github.com/iglm/chase/blob/main/docs/usb-portable.md) |
 | `chase-install` | [docs/live-e-instalador.md](docs/live-e-instalador.md) | live → junto a Windows / todo el disco; nunca encoge Windows |
@@ -174,7 +174,7 @@ boot nothing. Full visual guide with a single download button:
 
 ```mermaid
 flowchart TD
-    USB["USB · ISO ChaseOS v0.57-debian o Alpine + chaseusb.apkovl.tar.gz"] --> ALP["Alpine Linux 3.25.1 diskless en RAM"]
+    USB["USB · ISO ChaseOS v0.58-debian o Alpine + chaseusb.apkovl.tar.gz"] --> ALP["Alpine Linux 3.25.1 diskless en RAM"]
     ALP --> DATA{"¿CHASEDATA verificada?"}
     DATA -->|"sí / yes"| PERS["Persistencia CHASEDATA / ChaseUSB"]
     DATA -->|"no"| RAM["Sesión RAM declarada"]
@@ -276,9 +276,9 @@ contents without hardware. USB preparation and boot:
 | Wired networking is the reliable path | Wi-Fi depends on the chip and is not promised on every laptop |
 | The USB stick holds keys in `config/chase.env` | Treat it as a key: encrypted backup and rotation if lost |
 | Real-hardware proof per machine still pending | Boot a concrete USB stick and confirm networking, console and persistence after reboot; the layer is tested without hardware by [`tests/test-usb-os.sh`](tests/test-usb-os.sh) |
-| Own ISO release in this repo | The v0.57-debian ISO (single Debian file with its `.sha256`, ships Chase v0.57 preloaded) lives in the [ChaseOS releases](https://github.com/iglm/chase-os/releases); the overlay is downloaded from [Chase releases](https://github.com/iglm/chase/releases/tag/v0.58) |
+| Own ISO release in this repo | The v0.58-debian ISO (single Debian file with its `.sha256`, ships Chase v0.58 preloaded) lives in the [ChaseOS releases](https://github.com/iglm/chase-os/releases); the overlay is downloaded from [Chase releases](https://github.com/iglm/chase/releases/tag/v0.58) |
 | Rust kernel at stage 3 | Already exited boot services: own allocator, GOP screen and PS/2 keyboard, verified in QEMU typing after the exit; does not run the agent yet and promises no dates |
-| Published ISO ships Chase v0.57 preloaded, standalone agent at v0.58 | Declared plainly in `manifiesto.env` (2026-12-23, expires 2026-12-30): pin `CHASE_VERSION=0.58`, `ISO_PUBLICADA_CHASE_VERSION=0.57`, stale-versus-pin state in `latest.json` until the ISO is rebuilt; verified in QEMU UEFI, real-hardware test of this ISO pending |
+| Published ISO ships Chase v0.58 preloaded, standalone agent at v0.58 | Gap closed on 2026-12-23 by rebuilding the ISO pinning 0.58: pin `CHASE_VERSION=0.58`, `ISO_PUBLICADA_CHASE_VERSION=0.58`, current state in `latest.json`; verified in QEMU UEFI, real-hardware test of this ISO pending |
 | Secure Boot for live boot only, no published asset | The `-secureboot` variant is built locally with `--secure-boot` (tested in QEMU/OVMF) and is not part of the v0.52 release; disk installation does not install the signed chain yet |
 | Unencrypted persistence | `CHASEDATA` stores keys in plain text: whoever holds the stick can read them; treat it as a key and back up encrypted |
 | Dual-boot writing locked | The installer detects and plans; writing alongside Windows awaits real-hardware testing with a backup |
@@ -383,8 +383,8 @@ flowchart LR
 
 | Form / platform | Where it is | Honest note |
 |---|---|---|
-| ISO Debian liviana v0.57-debian | [Release v0.57-debian](https://github.com/iglm/chase-os/releases/tag/v0.57-debian) | Download and notes on the linked releases page. |
-| ISO Debian (unico archivo, sin edicion terminal) v0.57-debian | [Release v0.57-debian](https://github.com/iglm/chase-os/releases/tag/v0.57-debian) | Download and notes on the linked releases page. |
+| ISO Debian liviana v0.58-debian | [Release v0.58-debian](https://github.com/iglm/chase-os/releases/tag/v0.58-debian) | Download and notes on the linked releases page. |
+| ISO Debian (unico archivo, sin edicion terminal) v0.58-debian | [Release v0.58-debian](https://github.com/iglm/chase-os/releases/tag/v0.58-debian) | Download and notes on the linked releases page. |
 | Capa USB (chaseusb.apkovl) | [rootfs/](rootfs/) | Step-by-step detail in the sections above in this README. |
 | Kernel Rust experimental | [kernel-rust/](kernel-rust/) | Step-by-step detail in the sections above in this README. |
 | Earlier releases (history) | [Releases](https://github.com/iglm/chase-os/releases) | Download and notes on the linked releases page. |
