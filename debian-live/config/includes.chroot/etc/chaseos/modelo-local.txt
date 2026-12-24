@@ -5,3 +5,6 @@ licencia Apache-2.0, huella SHA-256 comprobada por Chase antes de usar.
 Precargado en la ISO: NO (0,4-1,1 GB segun equipo; se declara, no se
 finge). Primera descarga con internet desde el asistente grafico o el
 Centro ChaseOS; despues trabaja sin internet.
+Fuentes elegibles: automatico segun equipo, Hugging Face GGUF,
+Ollama ya instalado, o API con clave. Chase pone las herramientas
+locales; el modelo solo piensa, sin capacidades agenticas propias.

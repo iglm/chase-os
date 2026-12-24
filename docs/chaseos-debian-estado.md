@@ -75,3 +75,13 @@ específico WiFi/vídeo/audio sí va). Navegador: Firefox ESR en español,
 elegido por ligero, seguro y con paquete de idioma; Chromium pesaba
 más y sin ventaja clara. Básico funcional con drivers, Live USB con
 persistencia e instalable a disco con Calamares.
+
+## Fuentes de modelo (Lucas, 2026-12-23 19:27)
+
+El asistente gráfico y el Centro dejan elegir la fuente del modelo:
+automático según RAM/CPU/GPU detectados, Hugging Face GGUF con
+descarga verificada por SHA-256 (motor llama.cpp), Ollama si ya está
+instalado y corriendo en el equipo, o API pegando la clave. Sin
+modelo precargado: la ISO sigue liviana. Chase aporta las manos con
+sus herramientas locales (goroutines y scripts a 0 tokens), así que
+el modelo no necesita capacidades agénticas propias: solo piensa.

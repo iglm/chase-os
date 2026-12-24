@@ -1,25 +1,76 @@
 #!/bin/sh
-# Modelo local tipo Llama, configurado y honesto: Chase descarga su
-# motor llama.cpp y el modelo Qwen2.5 GGUF recomendado segun tu RAM,
-# verificando la huella SHA-256 antes de usarlo. El modelo NO viene
-# precargado en la ISO (pesa de 0,4 a 1,1 GB segun el equipo): se
-# descarga una sola vez con internet y luego trabaja sin internet.
-# Licencia del modelo Qwen2.5: Apache-2.0. Motor llama.cpp: MIT.
+# Modelo local en ChaseOS: el usuario elige la fuente o deja que Chase
+# detecte el equipo (RAM/CPU/GPU) y sugiera. Sin modelo precargado en
+# la ISO (liviana): descarga guiada y verificada por huella SHA-256.
+# Fuentes: automatico, Hugging Face GGUF (motor llama.cpp, MIT;
+# modelo Qwen2.5, Apache-2.0), Ollama si ya esta en el equipo, o API.
+# Chase pone las manos (goroutines y scripts locales a 0 tokens); el
+# modelo solo piensa, no necesita capacidades agenticas propias.
 # Autor: Lucas Mateo Tabares Franco - Licencia MIT
 export LANG=es_CO.UTF-8
 CFG="$HOME/.config/chase"; mkdir -p "$CFG"
-if [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; then
-  zenity --question --title="Modelo local" --width=560 \
-    --text="Chase va a descargar su motor local (llama.cpp) y el modelo recomendado para tu equipo (Qwen2.5, licencia Apache-2.0).\n\nSegun tu RAM pesa entre 0,4 y 1,1 GB, se descarga una sola vez verificando su huella SHA-256 y luego trabaja sin internet y sin costo.\n\n¿Descargar ahora?" \
-    --ok-label="Si, descargar" --cancel-label="Ahora no" 2>/dev/null || exit 0
-  ( printf '1\n' | chase modelo-local >"$CFG/modelo-local.log" 2>&1; echo $? >"$CFG/modelo-local.rc" ) | \
-    zenity --progress --pulsate --title="Modelo local" --text="Descargando motor y modelo verificados... puede tardar varios minutos." --auto-close --no-cancel 2>/dev/null
-  if [ "$(cat "$CFG/modelo-local.rc" 2>/dev/null)" = "0" ]; then
-    zenity --info --title="Chase" --text="Modelo local listo: Chase ya piensa en tu equipo, sin internet." 2>/dev/null
-  else
-    zenity --error --title="Chase" --width=540 --text="El modelo local no quedo listo. Detalle en $CFG/modelo-local.log. Revisa internet y espacio libre, y reintenta." 2>/dev/null
-    exit 1
-  fi
-else
-  chase modelo-local
+grafico() { [ -n "${DISPLAY:-}" ] && command -v zenity >/dev/null 2>&1; }
+RAM_GB=$(awk '/MemTotal/{printf "%.0f", $2/1048576}' /proc/meminfo 2>/dev/null)
+CPU_N=$(nproc 2>/dev/null || echo "?")
+GPU="sin GPU dedicada detectada"
+command -v lspci >/dev/null 2>&1 && lspci 2>/dev/null | grep -qiE "nvidia|advanced micro devices.*(vga|3d)|radeon" && GPU="GPU dedicada detectada"
+FUENTE="${1:-}"
+if [ -z "$FUENTE" ] && grafico; then
+  FUENTE=$(zenity --list --radiolist --title="Fuente del modelo" --width=660 --height=400 \
+    --text="Tu equipo: ${RAM_GB} GB de RAM, ${CPU_N} nucleos, ${GPU}.\nChase pone las manos con sus herramientas locales; el modelo solo piensa. Elige la fuente:" \
+    --column="" --column="Fuente" --column="Que significa" \
+    TRUE "Automatico segun mi equipo" "Chase detecta RAM/CPU/GPU y sugiere modelo y tamano" \
+    FALSE "Hugging Face (GGUF)" "Descarga verificada por SHA-256; motor llama.cpp ligero" \
+    FALSE "Ollama" "Usa tu Ollama si ya esta instalado y corriendo" \
+    FALSE "API en la nube" "Pega tu clave; sin descargar modelo" 2>/dev/null) || exit 0
 fi
+descargar_hf() {
+  if grafico; then
+    zenity --question --title="Modelo local" --width=560 \
+      --text="Chase descargara su motor llama.cpp y el modelo GGUF de Hugging Face recomendado para tu equipo (Qwen2.5, Apache-2.0).\n\nSegun tu RAM pesa entre 0,4 y 1,1 GB, se verifica su huella SHA-256 antes de usarlo y luego trabaja sin internet.\n\n¿Descargar ahora?" \
+      --ok-label="Si, descargar" --cancel-label="Ahora no" 2>/dev/null || return 0
+    ( printf '1\n' | chase modelo-local >"$CFG/modelo-local.log" 2>&1; echo $? >"$CFG/modelo-local.rc" ) | \
+      zenity --progress --pulsate --title="Modelo local" --text="Descargando de Hugging Face y verificando huella... puede tardar varios minutos." --auto-close --no-cancel 2>/dev/null
+    if [ "$(cat "$CFG/modelo-local.rc" 2>/dev/null)" = "0" ]; then
+      zenity --info --title="Chase" --text="Modelo local listo: Chase ya piensa en tu equipo, sin internet." 2>/dev/null
+    else
+      zenity --error --title="Chase" --width=540 --text="El modelo no quedo listo. Detalle en $CFG/modelo-local.log. Revisa internet y espacio, y reintenta." 2>/dev/null
+      return 1
+    fi
+  else
+    chase modelo-local
+  fi
+}
+case "$FUENTE" in
+  "Ollama"|ollama)
+    if command -v ollama >/dev/null 2>&1 && curl -fsS -m 3 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
+      umask 077
+      printf 'CHASE_LANG=es\nCHASE_PROVEEDOR=ollama\nOLLAMA_HOST=http://127.0.0.1:11434\n' > "$CFG/chase.env"
+      chmod 600 "$CFG/chase.env"
+      grafico && zenity --info --title="Chase" --width=540 --text="Ollama detectado y configurado. Chase usara el modelo que tengas cargado alli; sus herramientas locales siguen a 0 tokens." 2>/dev/null
+      echo "Ollama configurado."
+    else
+      grafico && zenity --error --title="Ollama" --width=560 --text="No detecto Ollama corriendo en este equipo y no viene precargado en la ISO liviana.\n\nOpciones: elige Hugging Face (GGUF) para descargar el modelo verificado, o instala Ollama tu mismo y vuelve aqui." 2>/dev/null
+      echo "Ollama no detectado; elige Hugging Face o instala Ollama."
+      exit 1
+    fi ;;
+  "API en la nube"|api)
+    if grafico; then
+      DATOS=$(zenity --forms --title="Tu API" --width=520 \
+        --text="Pega tu clave. Se guarda solo en tu equipo, archivo privado (600)." \
+        --add-entry="Proveedor (7api, openrouter...)" --add-password="Clave API" --separator="|" 2>/dev/null) || exit 0
+      [ -n "$DATOS" ] || exit 0
+      umask 077
+      printf 'CHASE_LANG=es\nCHASE_PROVEEDOR=%s\nCHASE_API_KEY=%s\n' \
+        "$(printf '%s' "$DATOS" | cut -d'|' -f1)" "$(printf '%s' "$DATOS" | cut -d'|' -f2)" > "$CFG/chase.env"
+      chmod 600 "$CFG/chase.env"
+      zenity --info --title="Chase" --text="Listo: Chase configurado con tu API." 2>/dev/null
+    else
+      chase setup
+    fi ;;
+  *)
+    # Automatico y Hugging Face: Chase detecta el equipo y sugiere el
+    # GGUF de Hugging Face adecuado; si ya hay un motor local corriendo
+    # (Ollama/llama-server), el propio Chase lo prefiere sin descargar.
+    descargar_hf ;;
+esac

@@ -25,19 +25,7 @@ OP=$(zenity --list --radiolist --title="Configura Chase" --width=620 --height=36
   FALSE "Solo herramientas" "Sin modelo, 0 tokens: archivos, cuentas y comandos locales" \
   FALSE "Salir por ahora" "Puedes volver con el icono Configura Chase" 2>/dev/null)
 case "$OP" in
-  "Modelo local")
-    if hay_internet; then
-      zenity --info --title="Modelo local" --width=520 --text="Voy a descargar el modelo local recomendado para tu equipo. Puede tardar varios minutos segun tu internet; no apagues el equipo." 2>/dev/null
-      ( printf '1\n' | chase modelo-local >"$CFG/modelo-local.log" 2>&1; echo $? >"$CFG/modelo-local.rc" ) | \
-        zenity --progress --pulsate --title="Descargando modelo local" --text="Descargando... esto puede tardar." --auto-close --no-cancel 2>/dev/null
-      if [ "$(cat "$CFG/modelo-local.rc" 2>/dev/null)" = "0" ]; then
-        zenity --info --title="Chase" --text="Modelo local listo. Chase ya puede pensar sin internet." 2>/dev/null
-      else
-        zenity --error --title="Chase" --width=520 --text="El modelo local no quedo listo. El detalle quedo en $CFG/modelo-local.log. Puedes reintentarlo desde Configura Chase o usar una API." 2>/dev/null
-      fi
-    else
-      zenity --error --title="Chase" --width=520 --text="Para descargar el modelo local la primera vez necesitas internet. Conecta el WiFi y vuelve a Configura Chase." 2>/dev/null
-    fi ;;
+  "Modelo local") /usr/local/bin/chase-modelo-local ;;
   "API en la nube")
     DATOS=$(zenity --forms --title="Tu API" --width=520 \
       --text="Pega tu clave. Se guarda solo en tu equipo, en un archivo privado (permisos 600). ChaseOS nunca la envia a nadie mas que a tu proveedor." \
