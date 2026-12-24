@@ -5,8 +5,8 @@
 Author: Lucas Mateo Tabares Franco · MIT License · 2026-12-16
 
 > ✅ **Published ISO current (2026-12-18):** the files below carry
-> Chase v0.63 preloaded and match `manifiesto.env` (expires 2026-12-30); the standalone agent is at Chase v0.63, stated plainly, in
-> the [ChaseOS v0.63-debian release](https://github.com/iglm/chase-os/releases/tag/v0.63-debian).
+> Chase v0.64 preloaded and match `manifiesto.env` (expires 2026-12-30); the standalone agent is at Chase v0.64, stated plainly, in
+> the [ChaseOS v0.64-debian release](https://github.com/iglm/chase-os/releases/tag/v0.64-debian).
 > Built and published by CI; real-hardware testing is still pending.
 > The `-secureboot` variant is built locally with `--secure-boot` and
 > is not an asset of this release.
@@ -21,11 +21,11 @@ single ready-to-write file, with no hand-assembled USB.
 
 | File | What it is |
 |---|---|
-| `chaseos-0.63-debian-x86_64.iso` | **Lightweight Puppy-style Debian ISO** (the only recommended one, 1,693,972,480 bytes): boots live into Spanish Xfce with Chase v0.63 visible, Latin American keyboard, graphical WiFi and Go preinstalled, no preloaded model and no LibreOffice; there is no terminal-only edition in this release |
+| `chaseos-0.64-debian-x86_64.iso` | **Lightweight Puppy-style Debian ISO** (the only recommended one, 1,693,988,864 bytes): boots live into Spanish Xfce with Chase v0.64 visible, Latin American keyboard, graphical WiFi and Go preinstalled, no preloaded model and no LibreOffice; there is no terminal-only edition in this release |
 | `*.iso.sha256` | SHA-256 fingerprint of each ISO to verify the download arrived intact |
 
 Both boot via UEFI and BIOS (64-bit Intel/AMD PCs), Alpine Linux
-3.25.1 diskless base + Chase v0.63. If your PC shows "Secure Boot
+3.25.1 diskless base + Chase v0.64. If your PC shows "Secure Boot
 Violation" with the regular ISO, build the `-secureboot` variant
 locally (section 6; it is not part of the v0.52 release): it carries
 the standard signed Linux chain (Microsoft-signed shim, Canonical-
@@ -43,9 +43,9 @@ whole stick**: back up anything on it first.
 Before writing, check the file is exactly the published one:
 
 - **Windows (PowerShell):**
-  `Get-FileHash .\chaseos-0.63-debian-x86_64.iso -Algorithm SHA256`
-- **Linux:** `sha256sum -c chaseos-0.63-debian-x86_64.iso.sha256`
-- **macOS:** `shasum -a 256 chaseos-0.63-debian-x86_64.iso`
+  `Get-FileHash .\chaseos-0.64-debian-x86_64.iso -Algorithm SHA256`
+- **Linux:** `sha256sum -c chaseos-0.64-debian-x86_64.iso.sha256`
+- **macOS:** `shasum -a 256 chaseos-0.64-debian-x86_64.iso`
 
 The result must match the `.sha256` published next to the ISO,
 character for character. If it does not match, do not write it:
@@ -59,7 +59,7 @@ download again.
    [balenaEtcher](https://etcher.balena.io).
 2. Pick the right USB stick — double-check the letter and size,
    because it gets fully erased.
-3. Select `chaseos-0.63-debian-x86_64.iso`. If Rufus asks for a mode,
+3. Select `chaseos-0.64-debian-x86_64.iso`. If Rufus asks for a mode,
    choose **DD mode** (disk image): that is the tested mode for this
    hybrid ISO. In balenaEtcher there is nothing to choose.
 4. Write it and wait for it to finish and verify.
@@ -69,7 +69,7 @@ download again.
 With `dd` (replace `/dev/sdX` with your stick, check it with `lsblk`):
 
 ```sh
-sudo dd if=chaseos-0.63-debian-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=chaseos-0.64-debian-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Or with [Ventoy](https://www.ventoy.net): install Ventoy on the stick
@@ -82,7 +82,7 @@ files on the same stick.
 Use balenaEtcher as on Windows, or from a terminal: `diskutil list` to
 identify the stick (for example `/dev/disk4`),
 `diskutil unmountDisk /dev/disk4`, then
-`sudo dd if=chaseos-0.63-debian-x86_64.iso of=/dev/rdisk4 bs=4m`.
+`sudo dd if=chaseos-0.64-debian-x86_64.iso of=/dev/rdisk4 bs=4m`.
 
 ## 3. Boot from USB and try it live
 
@@ -98,11 +98,11 @@ identify the stick (for example `/dev/disk4`),
    touching the internal disk or Windows: Spanish Xfce desktop, Latin
    American keyboard by default, graphical WiFi with a windowed
    assistant (internet first, then the model), Go preinstalled and
-   Chase v0.63 preloaded and visible. No preloaded model and no
+   Chase v0.64 preloaded and visible. No preloaded model and no
    LibreOffice, to stay light on humble machines.
 4. First time: the graphical assistant lets you choose the model
    source (Hugging Face, Ollama, API or automatic by machine, in the
-   standalone Chase v0.63 agent; the ISO ships Chase v0.63). Never
+   standalone Chase v0.64 agent; the ISO ships Chase v0.64). Never
    paste keys into chats or repos; they are stored on your stick.
 
 **Persistence.** Your configuration and brain live outside RAM: on a
@@ -207,11 +207,11 @@ scripts/build-iso.sh                       # lightweight desktop edition
 scripts/build-iso.sh --edition terminal    # terminal-only edition
 scripts/build-iso.sh --secure-boot         # desktop with Secure Boot
 scripts/build-iso.sh --edition terminal --secure-boot
-scripts/build-iso.sh --test-qemu chaseos-0.63-debian-x86_64.iso
-scripts/build-iso.sh --test-qemu-secureboot chaseos-0.63-debian-secureboot-x86_64.iso
+scripts/build-iso.sh --test-qemu chaseos-0.64-debian-x86_64.iso
+scripts/build-iso.sh --test-qemu-secureboot chaseos-0.64-debian-secureboot-x86_64.iso
 ```
 
-The script reads the manifest (Debian base, Chase v0.63 pin; published ISO ships Chase v0.63) from
+The script reads the manifest (Debian base, Chase v0.64 pin; published ISO ships Chase v0.64) from
 `manifiesto.env` (single source with date and expiry), pins them by
 version and SHA-256, and rebuilds the apkovl from `rootfs/` (including
 `chase-install`) with the verified Chase binary from the release; the
