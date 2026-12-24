@@ -53,7 +53,14 @@ jobs:
           stat -c "ISO_BYTES=%s" "$ISO"
       - name: Mostrar el final del registro si la construccion fallo
         if: failure()
-        run: tail -n 120 lb.log || true
+        run: |
+          tail -n 120 lb.log || true
+          # Anotaciones legibles por API (M-440): el log completo exige
+          # redireccion autenticada; el final del registro queda visible
+          # en las anotaciones del check para diagnosticar sin bajarlo.
+          tail -n 40 lb.log 2>/dev/null | while IFS= read -r linea; do
+            echo "::error::$(echo "$linea" | sed 's/%/%25/g' | cut -c1-300)"
+          done || true
       - name: Verificar el contenido de la ISO (Chase, Go, espanol, asistente)
         run: |
           ISO="debian-live/chaseos-${{ inputs.version }}-debian-x86_64.iso"
