@@ -1,33 +1,33 @@
 {
   "generado_desde": "manifiesto.env",
   "generador": "scripts/generar-latest.sh",
-  "version": "0.58",
+  "version": "0.59",
   "chase_version": "0.59",
-  "chaseos_iso_version": "0.58",
+  "chaseos_iso_version": "0.59",
   "alpine_version": "3.25.1",
-  "estado": "obsoleto",
+  "estado": "vigente",
   "manifiesto_fecha": "2026-12-23",
   "manifiesto_caduca": "2026-12-30",
   "chase_release_url": "https://github.com/iglm/chase/releases/tag/v0.59",
-  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.58-debian",
-  "chaseos_tag": "v0.58-debian",
-  "chase_agente_version": "0.58",
+  "chaseos_release_url": "https://github.com/iglm/chase-os/releases/tag/v0.59-debian",
+  "chaseos_tag": "v0.59-debian",
+  "chase_agente_version": "0.59",
   "iso_sistema": "debian-trixie",
   "iso": {
     "desktop": {
-      "archivo": "chaseos-0.58-debian-x86_64.iso",
-      "url": "https://github.com/iglm/chase-os/releases/download/v0.58-debian/chaseos-0.58-debian-x86_64.iso",
-      "sha256": "af9cc0453d94cf8b3afb7a04fbd0ca52aa45a64b260f99fb213f093f02d9ade1",
-      "bytes": 1691969536,
-      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.58-debian/chaseos-0.58-debian-x86_64.iso.sha256"
+      "archivo": "chaseos-0.59-debian-x86_64.iso",
+      "url": "https://github.com/iglm/chase-os/releases/download/v0.59-debian/chaseos-0.59-debian-x86_64.iso",
+      "sha256": "9e568f22796633397418944a9011f39aa3eff554a9229a8c6c328f13645efdd3",
+      "bytes": 1693972480,
+      "sha256_url": "https://github.com/iglm/chase-os/releases/download/v0.59-debian/chaseos-0.59-debian-x86_64.iso.sha256"
     },
     "terminal": null,
     "secureboot_asset": false,
     "secureboot_nota": "La ISO normal no va firmada; si el PC exige Secure Boot, la guia de la vitrina (Rufus, HP Esc+F10 y Esc+F9) explica desactivarlo. No viene asset firmado en esta release."
   },
   "apk": {
-    "version": "0.58",
-    "url": "https://github.com/iglm/chase/releases/download/v0.58/Chase.apk",
+    "version": "0.59",
+    "url": "https://github.com/iglm/chase/releases/download/v0.59/Chase.apk",
     "nota": "APK fijado a la version publicada de Chase en manifiesto.env; nunca se enlaza releases/latest/download/Chase.apk sin version."
   }
 }

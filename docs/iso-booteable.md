@@ -4,10 +4,10 @@
 
 Autor: Lucas Mateo Tabares Franco · Licencia MIT · 2026-12-16
 
-> ✅ **ISO publicada vigente (2026-12-23):** `chaseos-0.58-debian-x86_64.iso`
-> trae Chase v0.58 precargado y coincide con `manifiesto.env` (caduca
-> 2026-12-30), en la [release ChaseOS v0.58-debian](https://github.com/iglm/chase-os/releases/tag/v0.58-debian).
-> El agente suelto vigente es Chase v0.58: declarado sin maquillar, la
+> ✅ **ISO publicada vigente (2026-12-23):** `chaseos-0.59-debian-x86_64.iso`
+> trae Chase v0.59 precargado y coincide con `manifiesto.env` (caduca
+> 2026-12-30), en la [release ChaseOS v0.59-debian](https://github.com/iglm/chase-os/releases/tag/v0.59-debian).
+> El agente suelto vigente es Chase v0.59: declarado sin maquillar, la
 > ISO reconstruida fijando esa versión, desfase cerrado. Construida y publicada por CI con
 > arranque verificado en QEMU UEFI; la prueba de esta ISO en hardware
 > real y VirtualBox sigue pendiente. No viene asset firmado: si el PC
@@ -24,15 +24,15 @@ listo para grabar, sin armar la USB a mano.
 
 | Archivo | Qué es |
 |---|---|
-| `chaseos-0.58-debian-x86_64.iso` | **ISO Debian liviana estilo Puppy** (la única recomendada, 1.691.969.536 bytes): arranca en vivo a Xfce en español con Chase v0.58 visible, teclado latinoamericano, WiFi gráfico y Go preinstalado, sin modelo precargado y sin LibreOffice; no hay edición solo terminal en esta release |
+| `chaseos-0.59-debian-x86_64.iso` | **ISO Debian liviana estilo Puppy** (la única recomendada, 1.693.972.480 bytes): arranca en vivo a Xfce en español con Chase v0.59 visible, teclado latinoamericano, WiFi gráfico y Go preinstalado, sin modelo precargado y sin LibreOffice; no hay edición solo terminal en esta release |
 | `*.iso.sha256` | Huella SHA-256 de cada ISO para verificar que la descarga llegó íntegra |
 
 Es booteable UEFI y BIOS (PC Intel/AMD 64 bits), base Debian trixie
-live liviana estilo Puppy + Chase v0.58 precargado, Go preinstalado,
+live liviana estilo Puppy + Chase v0.59 precargado, Go preinstalado,
 WiFi gráfico y teclado latinoamericano, sin modelo precargado y sin
 LibreOffice. **Si tu PC muestra «Secure Boot
 Violation» con la ISO normal, construye en local la variante
-`-secureboot`** (sección 6; no viene en la release v0.58-debian): trae la
+`-secureboot`** (sección 6; no viene en la release v0.59-debian): trae la
 cadena firmada estándar de Linux (shim firmado por Microsoft → GRUB
 firmado por Canonical → kernel Ubuntu 7.0.0-44 firmado por Canonical,
 con módulos firmados) y arranca con Secure Boot activado, sin
@@ -41,7 +41,7 @@ siendo ChaseOS sobre Alpine; solo cambian el cargador y el kernel. **RAM honesta
 liviano desde 2 GB (recomendado 4 GB si además descargas un modelo
 local); solo terminal desde 1 GB.
 
-Necesitas una USB de **8 GB o más** (la ISO pesa 1.691.969.536 bytes; 8 GB o más si además guardarás tu
+Necesitas una USB de **8 GB o más** (la ISO pesa 1.693.972.480 bytes; 8 GB o más si además guardarás tu
 persistencia en la misma USB). **Grabar la ISO borra todo el contenido
 de la USB**: respalda antes lo que tenga.
 
@@ -50,9 +50,9 @@ de la USB**: respalda antes lo que tenga.
 Antes de grabar, comprueba que el archivo es exactamente el publicado:
 
 - **Windows (PowerShell):**
-  `Get-FileHash .\chaseos-0.58-debian-x86_64.iso -Algorithm SHA256`
-- **Linux:** `sha256sum -c chaseos-0.58-debian-x86_64.iso.sha256`
-- **macOS:** `shasum -a 256 chaseos-0.58-debian-x86_64.iso`
+  `Get-FileHash .\chaseos-0.59-debian-x86_64.iso -Algorithm SHA256`
+- **Linux:** `sha256sum -c chaseos-0.59-debian-x86_64.iso.sha256`
+- **macOS:** `shasum -a 256 chaseos-0.59-debian-x86_64.iso`
 
 El resultado debe coincidir carácter por carácter con el `.sha256`
 publicado junto a la ISO. Si no coincide, no grabes: vuelve a descargar.
@@ -65,7 +65,7 @@ publicado junto a la ISO. Si no coincide, no grabes: vuelve a descargar.
    [balenaEtcher](https://etcher.balena.io).
 2. Elige la USB correcta — revisa dos veces la letra y el tamaño,
    porque se borra completa.
-3. Selecciona `chaseos-0.58-debian-x86_64.iso` y sigue la guía Rufus
+3. Selecciona `chaseos-0.59-debian-x86_64.iso` y sigue la guía Rufus
    paso a paso de la vitrina (USB de 8 GB o más, MBR, BIOS o UEFI,
    FAT32, EMPEZAR, PREPARADO): https://chase.lucasmateo.cloud/#usb-rufus
 4. Graba y espera a que termine y verifique.
@@ -75,7 +75,7 @@ publicado junto a la ISO. Si no coincide, no grabes: vuelve a descargar.
 Con `dd` (sustituye `/dev/sdX` por tu USB, verifícala con `lsblk`):
 
 ```sh
-sudo dd if=chaseos-0.58-debian-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=chaseos-0.59-debian-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 O con [Ventoy](https://www.ventoy.net): instala Ventoy en la USB una
@@ -88,7 +88,7 @@ guardar otros archivos en la misma USB.
 Usa balenaEtcher igual que en Windows, o por terminal:
 `diskutil list` para identificar la USB (por ejemplo `/dev/disk4`),
 `diskutil unmountDisk /dev/disk4` y luego
-`sudo dd if=chaseos-0.58-debian-x86_64.iso of=/dev/rdisk4 bs=4m`.
+`sudo dd if=chaseos-0.59-debian-x86_64.iso of=/dev/rdisk4 bs=4m`.
 
 ## 3. Arrancar desde la USB y probar en vivo
 
@@ -103,11 +103,11 @@ Usa balenaEtcher igual que en Windows, o por terminal:
    tocar el disco interno ni Windows: escritorio Xfce en español,
    teclado latinoamericano por defecto, WiFi gráfico con asistente en
    ventanas (primero internet, después el modelo), Go preinstalado y
-   Chase v0.58 precargado y visible. Sin modelo precargado y sin
+   Chase v0.59 precargado y visible. Sin modelo precargado y sin
    LibreOffice, para pesar poco en equipos humildes.
 4. Primera vez: el asistente gráfico te deja escoger la fuente del
    modelo (Hugging Face, Ollama, API o automático según el equipo, en
-   el agente suelto Chase v0.58; la ISO trae Chase v0.58). No pegues
+   el agente suelto Chase v0.59; la ISO trae Chase v0.59). No pegues
    claves en chats ni repos; quedan guardadas en tu USB.
 
 **Persistencia.** Tu configuración y tu cerebro viven fuera de la RAM:
@@ -183,7 +183,7 @@ prometer lo no probado.
   shim/GRUB/kernel firmados) y un PC con Secure Boot activado la
   rechaza con «Secure Boot Violation». Para esos equipos está la
   variante `-secureboot` construida en local (no es asset de la
-  release v0.58-debian): cadena firmada de Ubuntu 24.04
+  release v0.59-debian): cadena firmada de Ubuntu 24.04
   LTS (shim-signed 1.58+15.8-0ubuntu1 firmado por Microsoft UEFI CA
   2011, grub-efi-amd64-signed 1.202.5+2.12-1ubuntu7.3 y kernel
   7.0.0-44-generic firmados por Canonical), probada en QEMU/OVMF con
@@ -214,11 +214,11 @@ scripts/build-iso.sh                       # edicion escritorio liviano
 scripts/build-iso.sh --edition terminal    # edicion solo terminal
 scripts/build-iso.sh --secure-boot         # escritorio con Secure Boot
 scripts/build-iso.sh --edition terminal --secure-boot
-scripts/build-iso.sh --test-qemu chaseos-0.58-debian-x86_64.iso
-scripts/build-iso.sh --test-qemu-secureboot chaseos-0.58-debian-secureboot-x86_64.iso
+scripts/build-iso.sh --test-qemu chaseos-0.59-debian-x86_64.iso
+scripts/build-iso.sh --test-qemu-secureboot chaseos-0.59-debian-secureboot-x86_64.iso
 ```
 
-El script lee el manifiesto (base Debian, pin Chase v0.58; la ISO publicada trae Chase v0.58) de `manifiesto.env`
+El script lee el manifiesto (base Debian, pin Chase v0.59; la ISO publicada trae Chase v0.59) de `manifiesto.env`
 (fuente única con fecha y caducidad) y los fija por versión y SHA-256,
 reconstruye el apkovl desde `rootfs/` (incluye `chase-install`) con el
 binario Chase verificado de la release; la edición escritorio suma los
