@@ -20,7 +20,7 @@ if hay_internet; then NET="Internet: conectado."; else NET="Internet: aun sin co
 OP=$(zenity --list --radiolist --title="Configura Chase" --width=620 --height=360 \
   --text="$NET\n\nComo quieres que piense Chase?" \
   --column="" --column="Opcion" --column="Que significa" \
-  TRUE "Modelo local" "Gratis en tu equipo; se descarga una vez y luego trabaja sin internet" \
+  TRUE "Modelo local" "Chase sugiere el tamano segun tu RAM/CPU; se descarga una vez verificado y luego sin internet" \
   FALSE "API en la nube" "Con tu clave de 7api, OpenRouter u otra; piensa mas fuerte" \
   FALSE "Solo herramientas" "Sin modelo, 0 tokens: archivos, cuentas y comandos locales" \
   FALSE "Salir por ahora" "Puedes volver con el icono Configura Chase" 2>/dev/null)

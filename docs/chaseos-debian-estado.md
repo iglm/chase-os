@@ -48,8 +48,8 @@ aserciones; si no llega al escritorio, no se publica):
   Qwen2.5 GGUF (Apache-2.0) con descarga guiada verificada por
   SHA-256 desde el asistente o el Centro; no precargado por tamaño,
   declarado sin fingir.
-- Centro ChaseOS gráfico: WiFi, configuración, instalador, tienda de
-  aplicaciones en español (GNOME Software), respaldo de la carpeta
+- Centro ChaseOS gráfico: WiFi, configuración, instalador, tienda ligera de
+  aplicaciones en español (Synaptic), respaldo de la carpeta
   personal (Deja Dup, rsync, Timeshift), actualización de Chase
   reversible con respaldo y verificación SHA-256
   (`chase-actualizar --revertir`), accesibilidad (letra grande, Orca,
@@ -61,3 +61,17 @@ con licencias permisivas vive dentro de Chase. La persistencia
 necesita que la partición exista en la USB (Rufus puede crearla al
 grabar); la ISO no la crea sola en una USB ya grabada. Nada se anuncia
 como probado en hardware real hasta la prueba de Lucas en su equipo.
+
+## ISO liviana (corrección de Lucas, 2026-12-23 19:26)
+
+Sin modelo precargado y sin runtime de modelo en la ISO: el asistente
+detecta el equipo y sugiere el modelo local descargable según RAM/CPU
+(con tamaño y huella SHA-256) o pegar una API. Sin LibreOffice
+(fuera task-spanish-desktop que lo arrastraba), sin GNOME Software
+(tienda ligera Synaptic), sin printer-driver-all ni Foomatic completo
+(CUPS básico funcional: HPLIP, Gutenprint, foo2zjs, escáner AirScan),
+sin Timeshift ni metapaquetes de firmware que inflan (firmware
+específico WiFi/vídeo/audio sí va). Navegador: Firefox ESR en español,
+elegido por ligero, seguro y con paquete de idioma; Chromium pesaba
+más y sin ventaja clara. Básico funcional con drivers, Live USB con
+persistencia e instalable a disco con Calamares.

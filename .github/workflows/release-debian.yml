@@ -88,6 +88,10 @@ jobs:
           grep -q "lib/firmware/amdgpu" /tmp/iso-x/lista.txt && echo "OK firmware AMD"
           grep -q "lib/firmware/nvidia" /tmp/iso-x/lista.txt && echo "OK firmware NVIDIA (nouveau)"
           grep -Eq "usr/lib/cups|etc/cups" /tmp/iso-x/lista.txt && echo "OK CUPS impresoras"
+          for pesado in libreoffice gnome-software printer-driver-all timeshift; do
+            if grep -qE "/s?bin/$pesado$" /tmp/iso-x/lista.txt; then echo "ERROR: paquete pesado en ISO ligera: $pesado"; exit 1; fi
+          done
+          echo "OK ISO ligera: sin LibreOffice ni paquetes pesados"
           echo "Contenido verificado: Chase ${{ inputs.chase_version }}, Go, latam, es_CO, asistente grafico, NetworkManager, Calamares."
       - name: Arranque QEMU UEFI con aserciones (falla si no llega al escritorio)
         run: |
