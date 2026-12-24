@@ -3,7 +3,7 @@
 # ISO. Nada de esto se descarga al arrancar: todo queda precargado.
 # Autor: Lucas Mateo Tabares Franco - Licencia MIT
 set -eu
-CHASE_VERSION=0.57
+CHASE_VERSION=0.58
 BASE="https://github.com/iglm/chase/releases/download/v${CHASE_VERSION}"
 cd /tmp
 curl -fsSL "${BASE}/chase-linux-amd64.tar.gz" -o chase-linux-amd64.tar.gz
@@ -20,8 +20,8 @@ VER=$(/usr/local/bin/chase --version)
 echo "Chase instalado: $VER"
 case "$VER" in *"$CHASE_VERSION"*) ;; *) echo "ERROR: Chase $VER no es $CHASE_VERSION"; exit 1;; esac
 HOME=/tmp /usr/local/bin/chase doctor --json >/tmp/chase-doctor.json 2>/tmp/chase-doctor.err || { cat /tmp/chase-doctor.err; echo "ERROR: chase doctor --json fallo"; exit 1; }
-jq -e '.ok == true and .version == "0.57"' /tmp/chase-doctor.json >/dev/null || { head -20 /tmp/chase-doctor.json; echo "ERROR: doctor --json no declara ok/version"; exit 1; }
-echo "chase doctor --json: ok=true version=0.57"
+jq -e '.ok == true and .version == "0.58"' /tmp/chase-doctor.json >/dev/null || { head -20 /tmp/chase-doctor.json; echo "ERROR: doctor --json no declara ok/version"; exit 1; }
+echo "chase doctor --json: ok=true version=0.58"
 printf '%s\n' "$CHASE_VERSION" > /etc/chaseos-chase-version
 # Go y dependencias de compilacion preinstalados: prueba compilando.
 go version
