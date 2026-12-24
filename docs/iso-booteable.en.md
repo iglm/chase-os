@@ -90,21 +90,20 @@ identify the stick (for example `/dev/disk4`),
    manufacturer's boot menu (usually `F12`, `F8`, `Esc` or `F2`
    depending on the brand; pick the **UEFI** entry for your stick if
    two entries appear).
-2. You will see the boot menu with two options: **"ChaseOS live –
-   escritorio liviano"** (lightweight desktop, the default, boots by
-   itself in 5 seconds) and **"ChaseOS live – solo terminal"**
-   (terminal only).
-3. ChaseOS loads into RAM (Alpine diskless). **The internal disk and
-   Windows are not touched.** On the lightweight desktop (Xorg +
-   Openbox + tint2 panel, no heavy environment) Chase is already open
-   two ways: the **Chase Desktop** interface in the lightweight
-   browser (NetSurf, served only on `127.0.0.1:8765` inside your
-   machine) and a terminal with the Chase chat. Right-clicking the
-   desktop gives the ChaseOS menu: Chase, Chase Desktop, **Instalar
-   ChaseOS** (install) and a rescue terminal.
-4. First time: Chase offers to download a local model sized to the
-   machine's RAM (offline, no per-use cost) or to paste your API key.
-   Never paste keys into chats or repos; they are stored on your stick.
+2. Pick the USB boot entry. If the PC says "Secure Boot Violation",
+   the normal ISO is unsigned: follow the Rufus and Secure Boot guide
+   on the showcase (on HP, Esc+F10 to disable secure boot, then
+   Esc+F9 to boot from USB).
+3. ChaseOS boots live on lightweight Puppy-style Debian without
+   touching the internal disk or Windows: Spanish Xfce desktop, Latin
+   American keyboard by default, graphical WiFi with a windowed
+   assistant (internet first, then the model), Go preinstalled and
+   Chase v0.57 preloaded and visible. No preloaded model and no
+   LibreOffice, to stay light on humble machines.
+4. First time: the graphical assistant lets you choose the model
+   source (Hugging Face, Ollama, API or automatic by machine, in the
+   standalone Chase v0.58 agent; the ISO ships Chase v0.57). Never
+   paste keys into chats or repos; they are stored on your stick.
 
 **Persistence.** Your configuration and brain live outside RAM: on a
 partition labelled `CHASEDATA` if one exists, or in a writable

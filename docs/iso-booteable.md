@@ -65,9 +65,9 @@ publicado junto a la ISO. Si no coincide, no grabes: vuelve a descargar.
    [balenaEtcher](https://etcher.balena.io).
 2. Elige la USB correcta — revisa dos veces la letra y el tamaño,
    porque se borra completa.
-3. Selecciona `chaseos-0.57-debian-x86_64.iso`. Si Rufus pregunta el modo,
-   elige **modo DD** (imagen de disco): es el modo probado para esta
-   ISO híbrida. En balenaEtcher no hay que elegir nada.
+3. Selecciona `chaseos-0.57-debian-x86_64.iso` y sigue la guía Rufus
+   paso a paso de la vitrina (USB de 8 GB o más, MBR, BIOS o UEFI,
+   FAT32, EMPEZAR, PREPARADO): https://chase.lucasmateo.cloud/#usb-rufus
 4. Graba y espera a que termine y verifique.
 
 ### Linux — dd o Ventoy
@@ -95,20 +95,20 @@ Usa balenaEtcher igual que en Windows, o por terminal:
 1. Apaga el computador, enchufa la USB y enciéndelo abriendo el menú de
    arranque del fabricante (suele ser `F12`, `F8`, `Esc` o `F2` según
    la marca; elige la entrada **UEFI** de tu USB si aparecen dos).
-2. Verás el menú de arranque con dos opciones: **«ChaseOS live –
-   escritorio liviano»** (por defecto, arranca solo en 5 segundos) y
-   **«ChaseOS live – solo terminal»**.
-3. ChaseOS carga en RAM (Alpine diskless). **El disco interno y
-   Windows no se tocan.** En el escritorio liviano (Xorg + Openbox +
-   panel tint2, sin entorno pesado) Chase ya viene abierto de dos
-   formas: la interfaz **Chase Desktop** en el navegador liviano
-   (NetSurf, servida solo en `127.0.0.1:8765` dentro de tu equipo) y
-   una terminal con el chat de Chase. Con clic derecho en el
-   escritorio tienes el menú ChaseOS: Chase, Chase Desktop,
-   **Instalar ChaseOS** y terminal de rescate.
-4. Primera vez: Chase te ofrece descargar un modelo local según la RAM
-   del equipo (sin internet y sin costo por uso) o pegar tu clave API.
-   No pegues claves en chats ni repos; quedan guardadas en tu USB.
+2. Elige la entrada de arranque de la USB. Si el PC dice «Secure Boot
+   Violation», la ISO normal no va firmada: sigue la guía Rufus y
+   Secure Boot de la vitrina (en HP, Esc+F10 para desactivar el
+   arranque seguro y Esc+F9 para arrancar desde la USB).
+3. ChaseOS arranca en vivo sobre Debian liviano estilo Puppy, sin
+   tocar el disco interno ni Windows: escritorio Xfce en español,
+   teclado latinoamericano por defecto, WiFi gráfico con asistente en
+   ventanas (primero internet, después el modelo), Go preinstalado y
+   Chase v0.57 precargado y visible. Sin modelo precargado y sin
+   LibreOffice, para pesar poco en equipos humildes.
+4. Primera vez: el asistente gráfico te deja escoger la fuente del
+   modelo (Hugging Face, Ollama, API o automático según el equipo, en
+   el agente suelto Chase v0.58; la ISO trae Chase v0.57). No pegues
+   claves en chats ni repos; quedan guardadas en tu USB.
 
 **Persistencia.** Tu configuración y tu cerebro viven fuera de la RAM:
 en una partición etiquetada `CHASEDATA` si existe, o en una carpeta
