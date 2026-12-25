@@ -55,6 +55,7 @@ jobs:
       - name: Guardar capturas QEMU como evidencia
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: qemu-capturas
           path: |
             qemu-desktop/*.ppm
