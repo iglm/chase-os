@@ -147,11 +147,13 @@ jobs:
           echo "QEMU OK: $(grep CHASEOS_LISTO qemu-serial.log | head -1)"
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: chaseos-debian-iso
           path: "debian-live/chaseos-${{ inputs.version }}-debian-x86_64.iso*"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: chaseos-debian-evidencia
           path: |
             lb.log
