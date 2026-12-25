@@ -30,7 +30,7 @@
     "url": "https://github.com/iglm/chase/releases/download/v0.64/Chase.apk",
     "nota": "APK fijado a la version publicada de Chase en manifiesto.env; nunca se enlaza releases/latest/download/Chase.apk sin version."
   },
-  "chase_linux_version": "0.65",
-  "chase_linux_release_url": "https://github.com/iglm/chase/releases/tag/v0.65",
-  "chase_linux_nota": "Chase v0.65 pre-mortem automatico solo Linux hoy 2026-12-25; resto instaladores e ISO a las 19:00 America/Bogota. ISO/APK siguen v0.64 hasta esa hora."
+  "chase_linux_version": "0.66",
+  "chase_linux_release_url": "https://github.com/iglm/chase/releases/tag/v0.66",
+  "chase_linux_nota": "Chase v0.66 red segura y puerta de auditoria solo Linux hoy 2026-12-25; resto instaladores e ISO a las 19:00 America/Bogota. ISO/APK siguen v0.64 hasta esa hora."
 }
