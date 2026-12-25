@@ -492,3 +492,15 @@ grep -q 'bienvenida.html' "$ROOT/rootfs-desktop/etc/xdg/openbox/autostart"
 [ -f "$ROOT/rootfs-desktop/usr/share/chaseos/fondo-chaseos.jpg" ]
 [ -f "$ROOT/rootfs-desktop/usr/share/applications/chase-archivos.desktop" ]
 echo "m375 sin bucle + escritorio Chase tests ok"
+
+# Auditoria: validar latest.json como JSON estricto y verificar que el
+# SHA-256 publicado en manifiesto.env aparezca en site/index.html.
+M_DESK_SHA=$(awk -F= '$1 == "ISO_DESKTOP_SHA256" {print $2; exit}' "$ROOT/manifiesto.env")
+test -n "$M_DESK_SHA"
+if command -v python3 >/dev/null 2>&1; then
+  python3 -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); assert d["iso"]["desktop"]["sha256"] == sys.argv[2]' \
+    "$ROOT/site/latest.json" "$M_DESK_SHA"
+  echo "latest.json JSON estricto ok"
+fi
+grep -q "$M_DESK_SHA" "$ROOT/site/index.html"
+echo "site/index.html SHA-256 sincronizado con manifiesto ok"

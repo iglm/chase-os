@@ -233,9 +233,11 @@ func realRunCmd(ctx context.Context, pathEnv, name string, args ...string) (stri
 // ---------- Enmascarado (salida apta para pegar en un chat) ----------
 
 var (
-	macRe  = regexp.MustCompile(`(?i)\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b`)
-	ipv4Re = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
-	ipv6Re = regexp.MustCompile(`(?i)\b(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}\b`)
+	macRe      = regexp.MustCompile(`(?i)\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b`)
+	ipv4Re     = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
+	ipv6Re     = regexp.MustCompile(`(?i)\b(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}\b`)
+	partNvmeRe = regexp.MustCompile(`p\d+$`)
+	partStdRe  = regexp.MustCompile(`\d+$`)
 )
 
 // maskMAC deja solo el último octeto: **:**:**:**:**:ab
@@ -1099,9 +1101,9 @@ func deviceRemovable(cfg *Config, source string) (removable, known bool) {
 	disk := name
 	switch {
 	case strings.HasPrefix(name, "nvme") || strings.HasPrefix(name, "mmcblk"):
-		disk = regexp.MustCompile(`p\d+$`).ReplaceAllString(name, "")
+		disk = partNvmeRe.ReplaceAllString(name, "")
 	default:
-		disk = regexp.MustCompile(`\d+$`).ReplaceAllString(name, "")
+		disk = partStdRe.ReplaceAllString(name, "")
 	}
 	value, ok := readTrim(filepath.Join(cfg.SysRoot, "block", disk, "removable"))
 	if !ok {
