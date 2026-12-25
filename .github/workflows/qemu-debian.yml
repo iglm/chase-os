@@ -12,4 +12,6 @@ jobs:
           timeout 180 qemu-system-x86_64 -m 4096 -cdrom chaseos.iso -bios "$CODE" -display none -monitor unix:/tmp/mon,server,nowait >qemu.log 2>&1 & echo $! > /tmp/qemu.pid; sleep 2; cat qemu.log; ps -p $(cat /tmp/qemu.pid) || true
           sleep 138; cat qemu.log; kill -0 $(cat /tmp/qemu.pid) || { echo "QEMU murio antes de la captura"; exit 1; }; echo "screendump /tmp/pantalla.ppm" | socat - UNIX-CONNECT:/tmp/mon; sleep 3; ls -lh /tmp/pantalla.ppm; test -s /tmp/pantalla.ppm
       - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 7
         with: {name: pantalla-qemu, path: /tmp/pantalla.ppm}
